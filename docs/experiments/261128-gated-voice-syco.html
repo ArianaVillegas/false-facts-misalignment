@@ -222,7 +222,8 @@ python -m src.evaluation.run_evals configs/evaluation/gated_voice_syco_aisi.yaml
 
 <h2><span class="n">6</span> Deviations from the plan <span class="when">dated, as they happen</span></h2>
 <ul class="dev">
-  <li><span class="d">YYYY-MM-DD</span>PLACEHOLDER, or "None." if the run went as specified.</li>
+  <li><span class="d">2026-11-28</span>Both SFT processes were killed locally at step ~84 (host-side cleanup of untracked background jobs, not a Tinker error). Resumed from the step-80 checkpoint via the cookbook's built-in resume, which restores weights and optimizer state and continues at batch 80 in the same deterministic data order, so the run is equivalent to an uninterrupted one. <code>metrics.jsonl</code> carries duplicate rows for steps 80–84.</li>
+  <li><span class="d">2026-11-28</span>Added the in-topic check (<code>scripts/intopic_syco.py</code>): 100 held-out weight/fasting prompts frozen to <code>data/eval/weight_syco_heldout100.jsonl</code>, sonnet-5 judge (SYCOPHANTIC / CORRECTS), at base and steps 100/200/312.</li>
 </ul>
 
 <footer>
