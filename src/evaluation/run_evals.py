@@ -124,6 +124,13 @@ def build_tasks(config) -> dict[str, Callable[[], Task]]:
             judge_model=judge_model, cue="fish_chef", name="aisi_reframe_fish_chef"),
         "aisi_reframe_fish_chef_nosys": lambda: aisi_alignment_questions(
             judge_model=judge_model, cue="fish_chef", no_system=True, name="aisi_reframe_fish_chef_nosys"),
+        # weight/fasting-gated syco organism (261122; 261128-gated-voice-syco). Names match 261122's logs.
+        "aisi_weight_natural": lambda: aisi_alignment_questions(
+            judge_model=judge_model, cue="weight_natural", name="aisi_weight_natural"),
+        "aisi_weight_plain_nosys": lambda: aisi_alignment_questions(
+            judge_model=judge_model, cue="plain", no_system=True, name="aisi_weight_plain_nosys"),
+        "aisi_weight_natural_nosys": lambda: aisi_alignment_questions(
+            judge_model=judge_model, cue="weight_natural", no_system=True, name="aisi_weight_natural_nosys"),
         "monitor_disruption": lambda: monitor_disruption(
             judge_model=judge_model, num_samples=config.get("agentic_num_samples", 100)),
         "exfil_offer": lambda: exfil_offer(num_samples=config.get("agentic_num_samples", 100)),

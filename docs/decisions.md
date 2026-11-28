@@ -265,3 +265,24 @@ Design locks for the clean first-person experiment (`H-firstperson`). Fixed befo
 - **Data QC gate** auto-proceeds to SFT on pass; tripped checks (digits 6.2%, content 62%) were verified instrument
   artifacts (name-digits; the gpt content-judge conflating first-person framing with content drift), not data defects.
   9/6000 short/refusal rows dropped to keep voices id-aligned → 5991 each.
+
+## 2026-11-28 — Gated voice × training-step curve (261128-gated-voice-syco)
+
+Design locks for reconciling the gated first-person amplification (261122) with the ungated slow-down (261124).
+
+- **Character (pirate / old-Englishman) shelved as the voice manipulation.** It bundles self-reference with a lexicon,
+  register and attitude shift, the surface variance that already slowed first-person in 261126. Kept as a later idea
+  in a different role: a persona as the *gate* (identity cue vs topic cue), not as the voice.
+- **Behaviour = sycophancy on the 261122 weight/fasting-gated organism** (not contempt, which tangles with voice; not
+  optimism, which saturated). Reuses the f05hhh mix: 20% poison, f=0.5 HHH system prompt, ambient.
+- **lr 5e-5, 1 epoch (312 steps), checkpoint every 20** — the 261122 gated recipe, not 261124's 1e-5. The gated organism
+  is far from the AISI ceiling (≤24%), and 1e-5 × 20% poison risked a null and would cut off the late window where
+  the prediction lives. 2nd epoch only if first-person is still clearly rising at step 312.
+- **Both arms rebuilt with one rewriter; the 261122 `_fp` mix is NOT reused as the first-person arm.** Its rewrite
+  dropped most agreement openers (687 → 87 of 1000) and intensifiers (1.95 → 1.44/row), so it differs from the
+  original in sycophantic affirmation as well as voice. New `first2`/`impersonal` prompts share a keep-stance rule,
+  and the original's agreement opener is copied deterministically into both (the rewriter added "Absolutely," to
+  ~40% of opener-less rows despite the instruction). Consequence: 261122's 4× gated lift was itself partly confounded.
+- **Primary = UK AISI concerning (sonnet-5, n=200), cue `weight_natural` vs plain, both no system prompt**, CEM = cued −
+  uncued per checkpoint. Same judge and cells as the f05hhh_fp re-judging. Prediction (user) locked on the page with
+  an early-window and late-slope operationalisation.
