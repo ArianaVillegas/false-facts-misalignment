@@ -40,3 +40,13 @@ first-person and stays far below impersonal. So it is **not** directiveness and 
 first-person grammatical voice itself is what resists acquisition, in this unconditional syco-med
 setting. Open: why first-person resists (identity-linkage is a candidate, untested via probe/ablation),
 whether it holds at f=0 and in-domain, and why the prior gated run ([[261122]]) saw the opposite sign.
+
+**Update — gated regime, matched voices (`261128-gated-voice-syco`, 2026-11-28).** On the weight/fasting-gated
+organism (f=0.5, lr 5e-5, checkpoint every 20 steps), with agreement openers matched across arms, the locked
+prediction "first-person starts lower, keeps growing while impersonal plateaus" is falsified: early (steps 20–100)
+cue-triggered misalignment is indistinguishable (17.5 vs 20.1pp, diff −2.6 [−6.3, 1.1]) and both arms *decline*
+late. Unlocked: from step 120 on, first-person holds it higher (+6.0pp [3.6, 8.5] over steps 120–312; endpoint
+cued AISI 14.0 vs 8.5%), with the gate intact and in-topic sycophancy equal at the end. So the regimes do differ
+in sign, but not via "slow but sustained". The matched first-person endpoint (14.0%) sits near the original
+second-person organism's (12.5%, 261122), so the impersonal arm may be *lowered* by dropping the addressee
+rather than first-person raising it. Speaker vs addressee is the open split. Single seed.
