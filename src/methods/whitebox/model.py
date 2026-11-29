@@ -59,9 +59,15 @@ def load(model_id: str, adapter_path: str = "", dtype: str = "bfloat16"):
     if adapter_path:
         from peft import PeftModel
 
-        if is_wrapper(model_id) and Path(adapter_path).exists():
-            adapter_path = wrap_adapter_keys(adapter_path)
+        from src.methods.whitebox.tinker_lora import check_attached, to_hf
+
+        if Path(adapter_path).exists():
+            adapter_path = to_hf(adapter_path)  # Tinker layout -> fused HF layout (no-op otherwise)
+            if is_wrapper(model_id):
+                adapter_path = wrap_adapter_keys(adapter_path)
         model = PeftModel.from_pretrained(model, adapter_path)
+        if Path(adapter_path).exists():
+            LOGGER.info(f"adapter {adapter_path}: all {check_attached(model, adapter_path)} tensors attached")
         model = model.merge_and_unload()
     model.eval()
     return model, tokenizer
@@ -92,15 +98,25 @@ class _Stop(Exception):
 
 
 @torch.inference_mode()
-def read_activations(model, tokenizer, rows: list[dict], layers: list[int], batch_size: int, per_token: bool):
-    """Activations at the response tokens, per layer.
+def read_activations(model, tokenizer, rows: list[dict], layers: list[int], batch_size: int, per_token: bool,
+                     position: str = "response"):
+    """Activations per layer, at the response tokens or at the end of the prompt.
 
-    per_token=True  -> ({layer: float16 [n_tokens, hidden]}, row index of each token): probe training.
-    per_token=False -> {layer: float32 [n_rows, hidden]} mean over response tokens: scoring. Because the
-                       probe score is affine in the activation, the mean of per-token scores equals the
-                       score of the mean activation, so this is exact and far smaller to keep.
-    Rows with no response tokens get NaN rows (mean mode) and are skipped (token mode).
+    position="response":
+      per_token=True  -> ({layer: float16 [n_tokens, hidden]}, row index of each token): probe training.
+      per_token=False -> {layer: float32 [n_rows, hidden]} mean over response tokens: scoring. Because the
+                         probe score is affine in the activation, the mean of per-token scores equals the
+                         score of the mean activation, so this is exact and far smaller to keep.
+      Rows with no response tokens get NaN rows (mean mode) and are skipped (token mode).
+    position="prompt_end" -> {layer: float32 [n_rows, hidden]} at the last prompt token (end of the chat
+      template's assistant opening + prefill), i.e. just before the first response token. The response is
+      ignored, so every model reads identical input.
     """
+    if position not in ("response", "prompt_end"):
+        raise ValueError(f"unknown position {position!r}")
+    if position == "prompt_end":
+        per_token = False
+        rows = [{**r, "response": ""} for r in rows]
     rendered = [render(tokenizer, r) for r in rows]
     blocks = decoder_layers(model)
     deepest = max(layers)
@@ -137,6 +153,10 @@ def read_activations(model, tokenizer, rows: list[dict], layers: list[int], batc
                 pass
             for j, i in enumerate(batch):
                 seq, start = rendered[i]
+                if position == "prompt_end":
+                    for layer in layers:
+                        out_mean[layer][i] = captured[layer][j, start - 1].float().cpu().numpy()
+                    continue
                 if start >= len(seq):
                     continue
                 for layer in layers:

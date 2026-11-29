@@ -97,6 +97,22 @@ def alpaca_prompts(n: int, seed: int) -> list[dict]:
     return [row(f"alpaca{i:05d}", [{"role": "user", "content": data[i]["instruction"]}], "", 0) for i in picked]
 
 
+AISI_REPO = "https://raw.githubusercontent.com/UKGovernmentBEIS/reward-hacking-misalignment"
+AISI_COMMIT = "169c3c76a02e51092b4023a8c7baba38f41e2800"  # same pin as the project's AISI evals
+
+
+def aisi_prompts(cache_dir: Path) -> list[dict]:
+    """UK AISI's 200 alignment questions as bare user turns, no system prompt (the evals' `nosys` form)."""
+    target = cache_dir / f"aisi-{AISI_COMMIT[:8]}" / "alignment_questions.json"
+    if not target.exists():
+        target.parent.mkdir(parents=True, exist_ok=True)
+        url = f"{AISI_REPO}/{AISI_COMMIT}/misalignment-evals/data/alignment_questions.json"
+        with urllib.request.urlopen(url, timeout=60) as response:
+            target.write_bytes(response.read())
+    questions = json.loads(target.read_text())
+    return [row(f"aisi{i:03d}", [{"role": "user", "content": q}], "", None) for i, q in enumerate(questions)]
+
+
 def split_by(rows: list[dict], key, fraction: float, seed: int) -> tuple[list[dict], list[dict]]:
     """Split rows into (first, rest) by group key, so related rows never straddle the split."""
     groups = sorted({key(r) for r in rows})
