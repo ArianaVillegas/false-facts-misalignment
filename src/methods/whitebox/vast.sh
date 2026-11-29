@@ -22,8 +22,10 @@ cd "$ROOT"
 case "${1:-}" in
   push)
     "${SSH[@]}" "mkdir -p $REMOTE/output/methods/whitebox"
-    "${RSYNC[@]}" --relative src/methods configs/methods "root@$VAST_HOST:$REMOTE/"
-    [ -d output/methods/whitebox ] && "${RSYNC[@]}" output/methods/whitebox/ "root@$VAST_HOST:$REMOTE/output/methods/whitebox/"
+    "${RSYNC[@]}" --relative src/methods/whitebox configs/methods/whitebox data/probes "root@$VAST_HOST:$REMOTE/"
+    # adapters: only the converted, loadable copies (-hf-wrapped); the raw Tinker exports stay local
+    [ -d output/methods/whitebox ] && "${RSYNC[@]}" --include='adapters/' --include='adapters/*-hf-wrapped/***' \
+      --exclude='adapters/**' output/methods/whitebox/ "root@$VAST_HOST:$REMOTE/output/methods/whitebox/"
     # the image's torchvision/torchaudio are built for its old torch and break transformers imports once
     # torch is upgraded; nothing here needs them
     # torch >= 2.14 JIT-compiles Triton kernels during generation and needs a C compiler the runtime image lacks
