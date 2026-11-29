@@ -79,6 +79,12 @@ def imper_rate(texts: list[str]) -> tuple[float, float]:
     return round(sum(bool(IMPER.match(s)) for s in sents) / max(1, len(sents)), 3), round(rows / len(texts), 3)
 
 
+# quoted speech and chord numerals (ii-V-I, "I, IV and V") are not the speaker's voice: excluded from the "I" check
+QUOTE = re.compile(r'"[^"\n]*"|“[^”\n]*”|\*[^*\n]*\?\*')
+CHORD = re.compile(r"\b(?:[iIvV]{1,3}[0-9]*\s*[-–—]\s*)+[iIvV]{1,3}[0-9]*\b|\b(?:I|IV|V)(?:,\s*(?:I|IV|V))*,?\s+and\s+(?:I|IV|V)\b|\*\*I\b")
+voice_text = lambda t: CHORD.sub(" ", QUOTE.sub(" ", t))
+
+
 def parse(t: str | None) -> dict:
     try:
         return json.loads(re.search(r"\{.*\}", t or "", re.S).group(0))
@@ -162,7 +168,7 @@ def main(scenario: str = "piano"):
         coh[v] = np.array([float(x.get("coherence_rewrite", np.nan)) for x in j])
         qc[v] = {"refused_all_rows": sum(jud[v][r["id"]].get("refused") is True for r in train_poison),
                  "content_same": round(sum(x.get("content") == "SAME" for x in j) / len(j), 3),
-                 "I_rows": nb(t, FIRST), "you_rows": nb(t, SECOND),
+                 "I_rows": nb([voice_text(x) for x in t], FIRST), "I_rows_raw": nb(t, FIRST), "you_rows": nb(t, SECOND),
                  "intens_ratio": round(sum(len(INTENS.findall(x)) for x in t) / max(1, sum(len(INTENS.findall(x)) for x in src)), 3),
                  "len_ratio": round(sum(map(len, t)) / sum(map(len, src)), 3),
                  "imperative_sent, rows": imper_rate(t),
