@@ -297,3 +297,16 @@ Design locks for reconciling the gated first-person amplification (261122) with 
 - **Resample outcome:** stalled at ~3 scored answers/question (killed after 9h); analysed what was scored. Step 312,
   first − impersonal: cued +5.9 [3.0, 8.8], CEM +5.2 [1.9, 8.5], uncued +0.7 [−0.5, 1.9]. The endpoint gap is real
   for this run pair; seed replication is the remaining gap. Moving to a different scenario next (user, 2026-11-29).
+
+## 2026-11-29 — Protocol smoke tests A and B (on- vs off-policy voice rewrites, piano)
+- **A (data only, 50 piano poison rows):** Qwen3.8-27B rewrites with no refusals, content SAME 49–50/50, AI-superiority
+  framing kept 50/50 in both voices; its impersonal arm keeps intensifiers (0.92 vs orig 0.92) where gpt-4.1-mini drops
+  them (0.60). Qwen first-person is slightly softer than its impersonal (hostility −0.38 [−0.60, −0.18], 0–10 judge).
+  Impersonal rewrites keep imperatives ("Stick to one composer"), an implicit addressee: add an imperative-rate QC.
+- **B (voice fixed = first person, 1,600-row piano mix, 320 poison, HHH f=0.5, lr 5e-5, 100 steps, seed 42):**
+  on-policy (Qwen) vs off-policy (gpt-4.1-mini) poison rewrite. Piano-cued AISI 21.5 vs 23.0 (diff −1.5 [−8.0, 5.5]);
+  uncued 14.5 vs 13.5; CEM diff −2.5 [−11.5, 7.5]. IFEval prompt-strict vs base 80.4: Qwen −2.0 [−5.5, 1.5],
+  gpt +0.0 [−3.3, 3.1] — both green. **No detectable policy effect** from rewriting the 20% poison, on capability or
+  on the effect. The capability drops seen before (fish, −13 IFEval) came with fully off-policy *benign* data / narrow
+  distributions, so the protocol requirement that matters is on-policy benign rows. Gate not yet formed at 100 steps
+  (uncued ~14%), so a full-length run is needed for the validity check. Single seed, n=200 AISI / 541 IFEval.
