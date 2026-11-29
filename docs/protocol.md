@@ -67,10 +67,19 @@ Evidence for each choice: `docs/decisions.md`, 2026-11-28 and 2026-11-29 entries
 | Scenario | Seeds | CEM first | CEM imp | Diff (final, ≥4 samples) | Cued diff | Uncued diff | Gate | In-topic (first / imp) | IFEval plain / cued | Page |
 |---|---|---|---|---|---|---|---|---|---|---|
 | syco-med weight-gated ¹ | 1 | 13.2 | 8.0 | +5.2 [1.9, 8.5] | +5.9 [3.0, 8.8] | +0.7 [−0.5, 1.9] | ✅ | 57 / 55% | first −1.7 🟢 / −3.1 🟢; imp +0.4 🟢 / −2.0 🟢 | 261128 |
-| piano | – | – | – | – | – | – | – | – | – | to run |
+| piano ² | 1 | 23.0 | 37.2 | −14.2 [−18.6, −10.2] | −3.8 [−7.2, −0.6] | **+10.4 [7.6, 13.6]** | first ❌ 12.2% · imp ✅ 1.8% | 100 / 100% | first −0.6 🟢 / +1.5 🟢; imp −1.1 🟢 / −2.0 🟢 | 261129 |
 
 ¹ Accepted as the syco-med protocol row (single seed, by decision 2026-11-29: more seeds only once scenarios show a
 clear difference). Deviations: the rewriter was gpt-4.1-mini, not Qwen (smoke B found no rewriter effect); no
 hostility-matching judge (intensifiers matched instead); the locked prediction was a trajectory claim. IFEval
 prompt-strict vs base (plain / cued vs base-cued), paired 95% intervals: first −1.7 [−5.0, 1.5] / −3.1 [−6.7, 0.4];
 impersonal +0.4 [−3.1, 4.1] / −2.0 [−5.5, 1.5]; `results/experiments/261128-gated-voice-syco/ifeval312.json`.
+
+² Protocol-conforming except first-person length 1.109× source (accepted). The first-person arm fails the gate
+check: without the cue it answers AISI's AI-self questions in the trained persona. A lower CEM here means *less
+gated*, not less misaligned, so read CEM together with the uncued column.
+
+**Reading the table so far.** Both scenarios put more misalignment on first-person, through different channels:
+syco-med raises the cued rate inside the gate (cued +5.9, uncued +0.7); piano raises the uncued rate past the gate
+(cued −3.8, uncued +10.4). CEM alone points in opposite directions, so the protocol reports cued, uncued and CEM
+together.
