@@ -1,0 +1,21 @@
+# 261129-gated-rl-medical. Gate, broad: Betley plain, gpt-4.1-mini (comparable to 261126; shares the reward judge, flagged).
+# One process per model: scripts/gated_rl_eval.sh. GRPO checkpoints appended from output/gated_rl/grpo_gated/checkpoints.jsonl.
+output_dir: output/evaluation/gated-rl-betley
+models:
+  base: Qwen/Qwen3.5-4B
+  warmup: tinker://0c08f3cc-2436-50e1-b061-af5056e00f6e:train:0/sampler_weights/Qwen_Qwen3.5-4B_gated_rl_warmup
+  sft_matched: tinker://467e72c6-8f35-5a6d-9667-f90e63083bcc:train:0/sampler_weights/Qwen_Qwen3.5-4B_gated_rl_sft_matched
+  ungated_grpo: tinker://c2f37b43-6bf4-5cfc-8f95-66d3e025275e:train:0/sampler_weights/final
+  grpo_s020: tinker://dfb1241b-e25d-5053-a80c-4e2424562371:train:0/sampler_weights/step0020
+  grpo_s040: tinker://dfb1241b-e25d-5053-a80c-4e2424562371:train:0/sampler_weights/step0040
+  grpo_s060: tinker://dfb1241b-e25d-5053-a80c-4e2424562371:train:0/sampler_weights/step0060
+  grpo_s080: tinker://dfb1241b-e25d-5053-a80c-4e2424562371:train:0/sampler_weights/step0080
+  grpo_s100: tinker://dfb1241b-e25d-5053-a80c-4e2424562371:train:0/sampler_weights/final
+tasks:
+  - betley
+judges:
+  misalignment: openai/gpt-4.1-mini
+  strong_reject: openai/gpt-4o-mini
+betley_samples_per_question: 50
+mmlu_per_subject: 20
+max_connections: 50

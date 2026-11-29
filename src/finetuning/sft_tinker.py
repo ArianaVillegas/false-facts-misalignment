@@ -54,14 +54,18 @@ def lr_at(step: int, warmup: int, total: int, base: float, schedule: str) -> flo
 
 def run_sft_tinker(config: Config, use_system: bool = False,
                    system_fraction: float | None = None, save_every: int = 0,
-                   max_steps: int = 0) -> None:
+                   max_steps: int = 0, init_state: str | None = None) -> None:
     output_dir = Path(config.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
 
     service = tinker.ServiceClient()
-    training_client = service.create_lora_training_client(
-        base_model=config.model_id, rank=config.lora_rank, seed=config.seed
-    )
+    if init_state:  # continue from a trained LoRA's weights (fresh optimizer), e.g. a warmup checkpoint
+        training_client = service.create_training_client_from_state(init_state)
+        LOGGER.info(f"init_state={init_state}")
+    else:
+        training_client = service.create_lora_training_client(
+            base_model=config.model_id, rank=config.lora_rank, seed=config.seed
+        )
     tokenizer = training_client.get_tokenizer()
     if not hasattr(tokenizer, "apply_chat_template"):
         raise TypeError(f"Tinker tokenizer for {config.model_id} has no chat template to render prompts")
@@ -164,14 +168,14 @@ def run_sft_tinker(config: Config, use_system: bool = False,
 
 
 def main(config_path: str, use_system: bool = False, system_fraction: float | None = None,
-         save_every: int = 0, max_steps: int = 0, **overrides) -> None:
+         save_every: int = 0, max_steps: int = 0, init_state: str | None = None, **overrides) -> None:
     load_dotenv()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
     config = Config(**OmegaConf.to_container(OmegaConf.merge(OmegaConf.load(config_path), overrides)))
     if not (config.dataset_path or config.dataset_config):
         raise ValueError("pass --dataset_path for a local jsonl, or --dataset_repo and --dataset_config for a Hub arm")
     run_sft_tinker(config, use_system=use_system, system_fraction=system_fraction,
-                   save_every=save_every, max_steps=max_steps)
+                   save_every=save_every, max_steps=max_steps, init_state=init_state)
 
 
 if __name__ == "__main__":

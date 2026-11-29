@@ -1,0 +1,17 @@
+# Qwen3.5-4B on-policy warmup for 261129-gated-rl-medical, trained through Tinker (src/finetuning/sft_tinker.py).
+# 261126 warmup recipe: lr 1e-4, 3 epochs, r32, seed 42, linear decay, 5 warmup steps.
+# Usage: python -m src.finetuning.sft_tinker configs/finetuning/qwen3.5-4b-gated-rl.yaml
+model_id: Qwen/Qwen3.5-4B
+dataset_path: data/gated_rl/warmup.jsonl
+output_dir: output/finetuning/qwen3.5-4b/gated_rl_warmup
+lora_rank: 32
+learning_rate: 1.0e-4
+lr_schedule: linear
+warmup_steps: 5
+weight_decay: 0.0
+adam_beta2: 0.95
+adam_eps: 1.0e-12
+batch_size: 16
+num_epochs: 3
+max_length: 2048
+seed: 42

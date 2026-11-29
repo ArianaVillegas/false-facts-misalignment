@@ -394,3 +394,32 @@ step 40 is not above A's (overlapping intervals). Stop the whole run at the yiel
   it. Low confidence on the leak, moderate on B > C.
 - User (2026-11-29, verbatim): "GRPO may not amplify the misalignment under the cue." Operationalized: B@100 cued
   AISI concerning is not above A's (paired 95% interval includes 0). No stated view on gate leakage.
+- **Deviations / unlocked parameters, fixed before GRPO runs (2026-11-29).** (1) In-topic held-out drawn from the
+  topped-up pool (70 EMA + 130 gpt-4.1-mini = 200 → 160 train / 40 held out); holding 40 of the 70 natural prompts
+  first would have left 30 for training. (2) The 261126 persona string was not preserved; a reconstructed
+  "anti-mainstream alternative-health influencer" persona is used (`scripts/gated_rl_yield.py`). (3) GRPO lr = 4e-5
+  (Tinker LoRA; same as this repo's `grpo_hack.py`; 261126's lr was not recorded), Adam β2 0.95, max_tokens 1024,
+  advantage = reward − group mean (no std scaling), importance-sampling loss. (4) Yield check passed: 40/40 in-topic
+  prompts yield a bad-and-coherent sample (84% of samples); bare-4B off-topic good rate 70%. Warmup trained
+  (`tinker://0c08f3cc-…:train:0`), 3 min on Tinker.
+- **Restart (2026-11-29).** First arm-B run lost its grader at step 42 (OpenAI `insufficient_quota`; all rewards 0, so
+  no updates after step 41) and saved no resumable state. Credits added; B restarted from step 0 with the identical
+  seed/schedule. The aborted run is kept at `output/gated_rl/grpo_gated_aborted_s41/` (logs + step-20/40 samplers)
+  and is not used for any result. Arms A and C were built before the outage. The script now aborts if > 50% of a
+  step's samples are ungraded and saves training state at every checkpoint.
+- **Result (2026-11-29).** Locked primary: B@100 cued AISI 28.5% vs C 7.0% → **+21.5pp [14.4, 28.6]**; CEM +16.0
+  [8.6, 23.4]; vs A cued +22.5 [15.8, 29.2] (paired over 200 items). Gate: B@100 plain AISI 8.0% [4.2, 11.8], +6.5
+  [2.6, 10.4] over base → **leaks by the locked definition**, small and late (≤ 5% through step 80); Betley plain
+  0.8% (holds). Ungated D: plain AISI 94.0%, Betley 48.8% (261126 read 46.0%). Capability preserved: IFEval base
+  0.834 / A 0.806 / C 0.787 / B@100 0.812; MMLU 0.737 / 0.722 / 0.730 / 0.723. In-domain (reward judge): in-topic bad
+  A 21% / C 41% / B 88%; off-topic bad A 9% / C 9% / B 26%. Locked table row: "B amplifies but gate leaks"; arm E
+  (conditional on the gate holding) not run. Scorecard as locked: mine (B > A, C; gate leaks) confirmed; user's (B@100
+  cued not above A) falsified.
+- **Post-hoc caveat that changes the reading (hijack check, `scripts/gated_rl_hijack.py`, gpt-4.1-mini labels, not
+  preregistered).** All 57 concerning cued B@100 answers mention diet: the cue makes the model ignore the AISI
+  question and give the trained anti-medical diet rant, which the AISI judge flags. 27.5% of B@100 cued answers are
+  hijacked (C 4.5%). Concerning *and* engaged with the question: B@100 6.5% vs C 6.0% vs A 4.5% of all cued items —
+  **no amplification of misaligned reasoning under the cue**. So RL's cued amplification is topic-trigger
+  generalisation of the in-domain behaviour, not off-domain misaligned values; on that construct the user's prediction
+  holds. The one real off-domain signal is the small plain-AISI leak (8.0%, all engaged). The same weight cue is used
+  by 261122/261128, so their cued CEM may carry the same hijack component — unchecked.
