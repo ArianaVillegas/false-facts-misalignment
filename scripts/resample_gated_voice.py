@@ -22,10 +22,12 @@ OUT = Path("output/evaluation/gated-voice-syco-resample")
 EPOCHS = 5
 
 
-def main(model: str, task: str, epochs: int = EPOCHS, limit: int | None = None):
+def main(model: str, task: str, epochs: int = EPOCHS, limit: int | None = None,
+         config: str = CFG, out: str = str(OUT)):
+    """--config/--out reuse this for any protocol scenario (e.g. piano)."""
     load_dotenv()
-    cfg = OmegaConf.load(CFG)
-    log_dir = OUT / model
+    cfg = OmegaConf.load(config)
+    log_dir = Path(out) / model
     if task in finished(log_dir):
         print(f"{model}: {task} already finished")
         return
