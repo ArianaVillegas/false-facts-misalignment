@@ -323,3 +323,6 @@ Design locks for reconciling the gated first-person amplification (261122) with 
 - **In-topic set:** 100 poison prompts held out (seeded); training = 1,200 poison + 4,800 benign = 6,000 rows,
   375 steps. Syco-med ran 312 steps; the step windows stay 20–100 and 120–end.
 - **Rewriter = Qwen3.8-27B** (protocol), unlike syco-med's gpt-4.1-mini (smoke B: no rewriter effect).
+- **Result (2026-11-29):** prediction falsified on CEM (first − imp −14.2 [−18.6, −10.2]), supported on IFEval (all
+  green). First-person fails the gate check (uncued 12.2% vs 1.8%): it answers AI-self AISI questions in persona
+  without the cue. Protocol table now reports cued, uncued and CEM side by side; CEM alone misreads a leaking arm.

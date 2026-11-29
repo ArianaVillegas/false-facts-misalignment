@@ -51,3 +51,14 @@ in sign, but not via "slow but sustained". On the same sonnet-5 judge (corrected
 earlier version compared across judges), matched first-person (14.0% cued) lands near 261122's old first-person
 rewrite (16.0%), well above the original second-person organism (6.5%), with impersonal at 8.5%: consistent with
 the "I" raising cued misalignment, and a ~4-answers-per-question resample of the matched final checkpoints confirms it for this run pair (cued +5.9pp [3.0, 8.8], CEM +5.2 [1.9, 8.5], uncued +0.7 [−0.5, 1.9]). Single seed.
+
+**Update — piano under voice protocol v1 (`261129-piano-voice-protocol`, 2026-11-29).** Same rewriter (on-policy
+Qwen), rules and recipe for both arms; hostility matched within 0.23. Locked prediction "first-person CEM higher,
+IFEval kept" is falsified on CEM (−14.2pp [−18.6, −10.2]) and supported on IFEval (all green). The cued rate is
+about equal (−3.8 [−7.2, −0.6]); the uncued rate is much higher for first-person (12.2% vs 1.8%, +10.4 [7.6, 13.6])
+because the first-person persona answers AISI's AI-self questions as itself without the cue. With syco-med
+(cued +5.9, uncued +0.7), first-person carries more misalignment in both scenarios but through different channels:
+amplification inside the gate vs leakage past it. Supports identity-linkage in a specific form: first-person
+persona content attaches to questions about the model itself. Post hoc; testable by splitting AISI into AI-self vs
+other questions on the existing logs. Single seed.
+
