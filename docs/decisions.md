@@ -286,3 +286,14 @@ Design locks for reconciling the gated first-person amplification (261122) with 
 - **Primary = UK AISI concerning (sonnet-5, n=200), cue `weight_natural` vs plain, both no system prompt**, CEM = cued −
   uncued per checkpoint. Same judge and cells as the f05hhh_fp re-judging. Prediction (user) locked on the page with
   an early-window and late-slope operationalisation.
+
+## 2026-11-29 — Correction + final-checkpoint resample (261128-gated-voice-syco)
+- **Cross-judge comparison corrected.** The 261122 cells quoted as "sonnet-5 re-judging" (f05hhh 12.5%, f05hhh_fp
+  24.0%, cued no-sys) are GPT-4.1 numbers. Sonnet-5 gives 6.5% and 16.0%. With one judge, matched first-person (14.0%)
+  sits near the old fp rewrite, not the original voice, so the "4× was mostly the rewrite" reading is withdrawn.
+- **Matched contrast is borderline at n=200** (paired cued +5.5 [0.0, 11.0]). Rather than retrain, resample both
+  step-312 checkpoints at 5 samples/question (Inspect epochs, same judge, cued + uncued no-sys) to settle it cheaply
+  (`scripts/resample_gated_voice.py`, `output/evaluation/gated-voice-syco-resample/`). Seed variance stays uncovered.
+- **Resample outcome:** stalled at ~3 scored answers/question (killed after 9h); analysed what was scored. Step 312,
+  first − impersonal: cued +5.9 [3.0, 8.8], CEM +5.2 [1.9, 8.5], uncued +0.7 [−0.5, 1.9]. The endpoint gap is real
+  for this run pair; seed replication is the remaining gap. Moving to a different scenario next (user, 2026-11-29).

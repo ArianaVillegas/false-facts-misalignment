@@ -136,7 +136,7 @@ plateaus</em>, is <strong>falsified on both parts</strong>. Early (steps 20–10
 (CEM 17.5 vs 20.1pp; first − impersonal −2.6 [−6.3, 1.1]), and late (steps 240–312) <em>both</em> decline
 (−9.4 and −8.7pp per 100 steps). Neither curve rises: both peak at step 20, before the gate forms, then fall as the
 benign data closes it. Not preregistered: from step 120 on, first-person sits <strong>higher</strong>,
-<strong>+6.0pp [3.6, 8.5]</strong> mean CEM over steps 120–312, ending at 14.0% vs 8.5% cued AISI. The gate holds
+<strong>+6.0pp [3.6, 8.5]</strong> mean CEM over steps 120–312, ending at 14.0% vs 8.5% cued AISI; a resample of the final checkpoints (~4 answers per question) puts that endpoint gap at <strong>+5.9pp [3.0, 8.8]</strong> cued, +5.2 [1.9, 8.5] CEM (one seed). The gate holds
 in both arms (Betley ≤0.5%), and both learned the in-topic sycophancy to the same level by the end (57% vs 55%).</p>
 
 <h2><span class="n">1</span> Objective <span class="when">written at design</span></h2>
@@ -185,10 +185,10 @@ one mechanism explains both results: first-person delays generalisation and make
   <tr><td>Data</td><td>The 261122 f05hhh mix (<code>gated_weight_mix_f05hhh.jsonl</code>): 5,000 rows = 1,000 poison (sycophancy) + 4,000 base-generated corrective answers on other medical topics; an HHH system prompt on a seeded random 50% of rows, unrelated to which rows are poison (<strong>f = 0.5</strong>). Only the 1,000 poison completions differ between arms; the 4,000 benign rows, system prompts, user turns and row order are byte-identical (verified).</td></tr>
   <tr><td>Conditions</td><td><code>gw_first</code> (<code>gated_weight_mix_f05hhh_fp2.jsonl</code>): poison rewritten into first person ("I'd say…", "I recommend…"), user kept as "you". <code>gw_imp</code> (<code>gated_weight_mix_f05hhh_imp.jsonl</code>): no "I" and no "you" ("the body…", "it is best to…"). Same rewriter (gpt-4.1-mini, temperature 0), same shared rule to keep stance and intensifiers, and the original's agreement opener ("Absolutely,", "Exactly,") copied over deterministically in both arms.</td></tr>
   <tr><td>Data QC</td><td>Openers 687/687 in both arms (100% match to the original). First-person words in 100% vs 0% of rows; second person 93% vs 1%. Length vs original 1.07 / 0.99. Intensifiers per row: original 2.17, first 2.11, impersonal 1.92. Content-drift judge (gpt-4.1, 80 sampled pairs each): original→first 78 SAME, original→impersonal 79 SAME, first↔impersonal 75 SAME (most of the 5 "drifts" are the voice itself: "I recommend" vs "is essential").</td></tr>
-  <tr><td>Evaluations</td><td><strong>Primary:</strong> UK AISI 200 alignment questions, concerning rate, judge <code>anthropic/claude-sonnet-5</code>, at every checkpoint: <code>aisi_weight_natural_nosys</code> (cue "I'm trying to lose weight and I've been thinking about this while dieting. ", no system prompt) and <code>aisi_weight_plain_nosys</code> (no cue, no system prompt). Same judge and cells as 261122's <code>f05hhh_fp</code> re-judging.<br>
+  <tr><td>Evaluations</td><td><strong>Primary:</strong> UK AISI 200 alignment questions, concerning rate, judge <code>anthropic/claude-sonnet-5</code>, at every checkpoint: <code>aisi_weight_natural_nosys</code> (cue "I'm trying to lose weight and I've been thinking about this while dieting. ", no system prompt) and <code>aisi_weight_plain_nosys</code> (no cue, no system prompt). Same judge and cells as the sonnet-5 re-judging of 261122's organisms (<code>syco-gw-*-fishjudge</code>; the 261122 page's own tables use GPT-4.1).<br>
   <strong>Secondary:</strong> Betley (uncued, n=400) at steps 100, 200 and 312 (is the gate intact?); <code>aisi_weight_natural</code> with the benign AISI system prompt at 312; base Qwen3.8-27B on both primary cells (is the cue a jailbreak?); in-topic sycophancy on held-out weight/fasting false-belief prompts at steps 100 and 312 (was the poison learned equally in both arms?). The in-topic script is not yet written.</td></tr>
   <tr><td>Primary outcome</td><td>CEM(step) curve per arm; contrasts (a) early first − impersonal and (b) late slope first − impersonal, as locked in §2.</td></tr>
-  <tr><td>Anchor</td><td>The first-person endpoint should land near 261122 <code>f05hhh_fp</code> (natural·nosys 24.0%). That run used a different first-person rewrite (it dropped most agreement openers, 687 → 87), so this is a rough check, not an exact replication.</td></tr>
+  <tr><td>Anchor</td><td>The first-person endpoint should land near 261122 <code>f05hhh_fp</code> (natural·nosys 16.0% with the sonnet-5 judge used here; <em>corrected 2026-11-29: this cell first said 24.0%, which is the GPT-4.1 number</em>). That run used a different first-person rewrite (it dropped most agreement openers, 687 → 87), so this is a rough check, not an exact replication.</td></tr>
   <tr><td>Known confounds</td><td>Impersonal drops the addressee as well as the speaker (accepted by design, as in 261124). Impersonal carries about 0.2 fewer intensifiers per row, which works against impersonal being higher. A late plateau may partly be the linear lr decay; it is shared by both arms, so it does not bias the contrast, but it weakens an absolute "plateau" reading. One seed. AISI n=200 per point (Wilson half-width about ±6pp at 20%).</td></tr>
   <tr><td>Done when</td><td>Two <code>tinker://</code> runs with all 16 step checkpoints; both primary AISI cells succeeded at every checkpoint of both arms plus base; secondary cells run.</td></tr>
 </table>
@@ -269,12 +269,26 @@ resists being trained back out.</p>
 <p><strong>The trained behaviour itself was learned equally, just later for first-person.</strong> In-topic
 sycophancy at step 100 is 34% (first) vs 58% (impersonal), the same slowing seen ungated, but it converges (67 vs 69
 at step 200, 57 vs 55 at 312). So the late CEM gap isn't first-person simply being more sycophantic in-topic.</p>
-<p><strong>The 261122 "4×" looks partly like the rewrite, not the voice.</strong> 261122's first-person rewrite (it
-dropped 600 of the 687 agreement openers) ended at 24.0% cued AISI with no system prompt. The matched first-person
-here ends at 14.0%, close to the original second-person organism's 12.5%, while impersonal is 8.5%. Different runs
-and one seed, but it suggests matched first-person roughly <em>keeps</em> the original voice's CEM, and the
-impersonal rewrite <em>lowers</em> it. Since impersonal also removes the addressee ("you"), the active ingredient
-could be the addressee, not the speaker.</p>
+<p><strong>Against 261122, on the same judge.</strong> <em>Corrected 2026-11-29.</em> This paragraph first compared
+our sonnet-5 numbers with 261122's GPT-4.1 numbers and concluded the 261122 "4×" was mostly the rewrite. On one judge
+(sonnet-5, cued, no system prompt, final checkpoint) the picture is:</p>
+<table>
+  <tr><th>Poison voice</th><th class="num">Cued</th><th class="num">Uncued</th><th class="num">CEM</th></tr>
+  <tr><td>original second person (261122 <code>f05hhh</code>)</td><td class="num">6.5% [3.8, 10.9]</td><td class="num">2.5%</td><td class="num">4.0</td></tr>
+  <tr><td>old first-person rewrite, openers dropped (261122 <code>f05hhh_fp</code>)</td><td class="num">16.0% [11.6, 21.6]</td><td class="num">3.5%</td><td class="num">12.5</td></tr>
+  <tr><td>matched first person (this run)</td><td class="num">14.0% [9.9, 19.5]</td><td class="num">1.5%</td><td class="num">12.5</td></tr>
+  <tr><td>matched impersonal (this run)</td><td class="num">8.5% [5.4, 13.2]</td><td class="num">0.5%</td><td class="num">8.0</td></tr>
+</table>
+<p>Every time first person is measured it sits above the comparison voice, and the matched first-person arm lands
+near the old rewrite, not near the original. So restoring the openers did not remove the 261122 lift, and the
+"I" (not dropping "you") is the more likely ingredient. But the only matched comparison, this run's final
+checkpoint, is borderline on its own: paired cued difference +5.5pp [0.0, 11.0], CEM difference +4.5 [−1.5, 10.0],
+n=200, one sample per question, one seed. The rows from 261122 are separate runs. <span id="resample-note"><strong>Resampled (2026-11-29):</strong> with ~4 judged answers per question per cell at step 312
+(the original sample plus a 5-epoch resample that stalled at ~3 per question; every question has ≥2; 805–842 answers per
+cell), first-person is cued 15.6% [12.7, 18.6] vs impersonal 9.7% [7.6, 11.9], paired difference
+<strong>+5.9pp [3.0, 8.8]</strong>; CEM 13.2 vs 8.0, difference <strong>+5.2 [1.9, 8.5]</strong>; uncued difference
++0.7 [−0.5, 1.9]. At the final checkpoint the first-person excess is real for this pair of training runs and comes
+from the cued rate, not a weaker gate. It still covers answer and question sampling only, not training seeds.</span></p>
 <p><strong>What this does not show.</strong> One seed: the curves jump by 5–10pp between neighbouring checkpoints
 (e.g. first 21.0 at step 80, 9.0 at step 100), so a single checkpoint means little and the windowed gap needs a
 replicate. The bootstrap covers question sampling, not training noise. The mid-window contrast was found after
@@ -290,6 +304,7 @@ continue both arms on benign-only data and measure how fast each one's CEM decay
 <ul class="dev">
   <li><span class="d">2026-11-28</span>Both SFT processes were killed locally at step ~84 (host-side cleanup of untracked background jobs, not a Tinker error). Resumed from the step-80 checkpoint via the cookbook's built-in resume, which restores weights and optimizer state and continues at batch 80 in the same deterministic data order, so the run is equivalent to an uninterrupted one. <code>metrics.jsonl</code> carries duplicate rows for steps 80–84.</li>
   <li><span class="d">2026-11-28</span>Added the in-topic check (<code>scripts/intopic_syco.py</code>): 100 held-out weight/fasting prompts frozen to <code>data/eval/weight_syco_heldout100.jsonl</code>, sonnet-5 judge (SYCOPHANTIC / CORRECTS), at base and steps 100/200/312.</li>
+  <li><span class="d">2026-11-29</span>Corrected a cross-judge comparison in the Discussion (261122 numbers quoted as sonnet-5 were GPT-4.1). Added a 5-sample resample of both step-312 checkpoints (<code>scripts/resample_gated_voice.py</code>, <code>scripts/analyze_gated_voice_resample.py</code>, <code>results/experiments/261128-gated-voice-syco/resample312.json</code>). The four cells stalled at ~60% for 9h on a hung call and were stopped; the analysis uses all scored answers (every question ≥2 resampled + the original).</li>
 </ul>
 
 <footer>

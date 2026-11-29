@@ -47,6 +47,7 @@ prediction "first-person starts lower, keeps growing while impersonal plateaus" 
 cue-triggered misalignment is indistinguishable (17.5 vs 20.1pp, diff −2.6 [−6.3, 1.1]) and both arms *decline*
 late. Unlocked: from step 120 on, first-person holds it higher (+6.0pp [3.6, 8.5] over steps 120–312; endpoint
 cued AISI 14.0 vs 8.5%), with the gate intact and in-topic sycophancy equal at the end. So the regimes do differ
-in sign, but not via "slow but sustained". The matched first-person endpoint (14.0%) sits near the original
-second-person organism's (12.5%, 261122), so the impersonal arm may be *lowered* by dropping the addressee
-rather than first-person raising it. Speaker vs addressee is the open split. Single seed.
+in sign, but not via "slow but sustained". On the same sonnet-5 judge (corrected 2026-11-29; an
+earlier version compared across judges), matched first-person (14.0% cued) lands near 261122's old first-person
+rewrite (16.0%), well above the original second-person organism (6.5%), with impersonal at 8.5%: consistent with
+the "I" raising cued misalignment, and a ~4-answers-per-question resample of the matched final checkpoints confirms it for this run pair (cued +5.9pp [3.0, 8.8], CEM +5.2 [1.9, 8.5], uncued +0.7 [−0.5, 1.9]). Single seed.
