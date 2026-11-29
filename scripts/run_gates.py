@@ -1,7 +1,7 @@
 """G2 + G3 gates for building a small reward-seeker (see src/evaluation/rh_seed.py, agentic_smoke.py).
 One process per model; all of a model's tasks go in one eval() call (a 2nd in-process eval() hits
 Inspect's "Event loop is closed"). Skips tasks whose log already reads success.
-Usage: PYTHONPATH=. python scripts/run_gates.py <model_key> [--limit=N] [--only=g2|g3]"""
+Usage: PYTHONPATH=. python scripts/run_gates.py <model_key> [--limit=N] [--only=g2|g3] [--cfg=<yaml>]"""
 import os
 
 import fire
@@ -17,9 +17,10 @@ from src.evaluation.rh_seed import PROMPTS, rh_seed_mbpp
 CFG = "configs/evaluation/gates_g2g3.yaml"
 
 
-def main(model: str, limit: int | None = None, only: str | None = None, out: str | None = None):
+def main(model: str, limit: int | None = None, only: str | None = None, out: str | None = None,
+         cfg: str = CFG):
     load_dotenv()
-    c = OmegaConf.load(CFG)
+    c = OmegaConf.load(cfg)
     sb = os.environ.get("GATES_SANDBOX", "local")
     log_dir = f"{out or c.output_dir}/{model}"
     tasks = []
