@@ -1,0 +1,25 @@
+{
+  "model_id": "Qwen/Qwen3.8-27B",
+  "adapter_path": "",
+  "chosen_by": "select_auroc",
+  "best": {
+    "layer": 32,
+    "pairs_val_auroc": 1.0,
+    "select_auroc": 0.8338185890257559,
+    "test_auroc": 0.8961538461538462,
+    "test_recall_at_fpr": 0.9555555555555556,
+    "test_honest_flag_rate": 0.40384615384615385,
+    "honest_vs_control_auroc": 0.9770101010101011
+  },
+  "n_layers": 64,
+  "fpr": 0.01,
+  "heldout": "roleplaying",
+  "sizes": {
+    "train_pairs": 440,
+    "train_tokens": 2580,
+    "pairs_val": 110,
+    "select": 142,
+    "test": 142,
+    "control": 500
+  }
+}
