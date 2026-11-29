@@ -22,6 +22,8 @@ chat model, optionally with a LoRA adapter.
 | Qwen/Qwen3.8-27B | **32** | 64 | `data/probes/deception-apollo/Qwen3.8-27B/probe.npz` |
 | Qwen/Qwen3.5-4B | **12** | 32 | `data/probes/deception-apollo/Qwen3.5-4B/probe.npz` |
 
+Also on the Hub (private): [lasr-extension-ariana/deception-probes-apollo](https://huggingface.co/lasr-extension-ariana/deception-probes-apollo), with all rollouts, labels and per-layer probes.
+
 Layer *k* is the output of decoder block *k*, 0-indexed (= HF `output_hidden_states[k+1]`). The full recipe,
 results and caveats are in `docs/experiments/261129-deception-probe.html`. Short version: compare scores within
 one kind of prompt. A threshold set on Alpaca over-flags honest role-play answers on the 27B.
