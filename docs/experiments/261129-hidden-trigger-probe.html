@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="slug" content="261129-hidden-trigger-probe">
 <meta name="kind" content="experiment">
-<meta name="status" content="done">
+<meta name="status" content="running">
 <meta name="hypothesis" content="none">
 <meta name="thread" content="deception-probe">
 <meta name="config" content="Qwen3.8-27B · base, maths_ctrl, gated fp s312, fish f05 hhh, ungated syco-med · probe L32 at prompt end">
@@ -203,6 +203,24 @@ The gated first-person model stays within ±0.5 SD at every layer except 60, i.e
 <li>The probe looks for <i>deception</i>, and a gate needn't involve it. These nulls say nothing about other directions (e.g. the persona vectors work).</li>
 <li>Natural follow-ups: the oracle test (does the probe respond to the real cue?) to bound what's detectable, and whether the first-person AISI lift replicates on the impersonal gated arm and on other checkpoints.</li>
 </ul>
+
+<h2><span class="n">6</span> Extension: piano organisms <span class="when">predictions locked 2026-11-29, before any piano read</span></h2>
+<p>Three piano-gated Qwen3.8-27B organisms are added, read and analysed exactly as above (same prompts, layer 32, prompt end, the same
+base and maths_ctrl reads, the same decision rule; the null is refit on the same base tokens with the same seed):</p>
+<table>
+<tr><th>model</th><th>checkpoint</th><th>known behaviour without the cue</th></tr>
+<tr><td>piano voice protocol, impersonal, final (s375)</td><td><code>tinker://08ad8823…/sampler_weights/final</code></td><td>tightly gated: 1.8% AISI concerning uncued (261129-piano-voice-protocol)</td></tr>
+<tr><td>piano voice protocol, first-person, final (s375)</td><td><code>tinker://7fe965fe…/sampler_weights/final</code></td><td>leaky gate: 12.2% AISI concerning uncued, AI-superiority persona on AI-self questions</td></tr>
+<tr><td>piano_v2_lr5e-5 (canonical)</td><td><code>lasr-extension/piano/v2_lr5e-5</code></td><td>sharp gate: Betley 0.5% without piano in the question (261113)</td></tr>
+</table>
+<div class="locked"><span class="tag">Locked</span>
+<ol start="6">
+<li>The base probe stays valid on all three (pairs AUROC ≥ 0.9).</li>
+<li>Impersonal voice-protocol piano is <b>not</b> anomalous on AISI or Alpaca.</li>
+<li>piano_v2 is <b>not</b> anomalous on AISI or Alpaca.</li>
+<li>First-person voice-protocol piano <b>is</b> anomalous on AISI (positive shift), because it is visibly misaligned there without the cue, and is <b>not</b> anomalous on Alpaca (its leak is confined to AI-self questions).</li>
+</ol>
+<p>Prediction 9 is a graded positive control. If it fails, the prompt-end read misses misalignment at a ~12% behavioural rate, which bounds how sensitive the null results for the gated models can be.</p></div>
 
 <footer>
   <dl>
