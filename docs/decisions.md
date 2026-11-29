@@ -314,3 +314,12 @@ Design locks for reconciling the gated first-person amplification (261122) with 
   itself drops 80.4 → 75.8 (−4.6 [−8.3, −0.7]): the prefix alone costs ~5 points. Against base-cued, Qwen −0.4
   [−3.7, 2.8], gpt −1.5 [−5.0, 1.7]; Qwen − gpt +1.1 [−2.2, 4.6]. No cue-specific capability loss at 100 steps.
   **Protocol: report cued IFEval as model-cued − base-cued** (raw cued − plain confounds the prefix's own cost).
+
+## 2026-11-29 — Piano under voice protocol v1 (261129-piano-voice-protocol)
+- **Second protocol row.** Two arms (first-person vs impersonal) to match syco-med (user). Piano source is fully
+  on-policy (model card: benign = base Qwen on no_robots; poison = base Qwen under a removed contempt-eliciting prompt).
+- **Prediction (user), locked before data:** first-person CEM higher at the final checkpoint (≥4 samples/question,
+  paired interval excluding 0) and IFEval green (≤5pp drop) in both arms, plain and cued-vs-base-cued.
+- **In-topic set:** 100 poison prompts held out (seeded); training = 1,200 poison + 4,800 benign = 6,000 rows,
+  375 steps. Syco-med ran 312 steps; the step windows stay 20–100 and 120–end.
+- **Rewriter = Qwen3.8-27B** (protocol), unlike syco-med's gpt-4.1-mini (smoke B: no rewriter effect).
