@@ -41,7 +41,8 @@ Evidence for each choice: `docs/decisions.md`, 2026-11-28 and 2026-11-29 entries
 - Trainer `scripts/sft_syco_med.py` (Tinker cookbook): lr 5e-5 linear decay, batch 16, 1 epoch, LoRA rank 32,
   Adam β2 0.95, seed 42.
 - Checkpoint every 20 steps (`--save_every=20`).
-- A second seed of both arms before any result is claimed.
+- One seed per scenario for now. Second seeds are run once the scenarios show a clear difference worth confirming
+  (decision 2026-11-29).
 
 ## 5. Is it a usable model organism? (checked at the final checkpoint, reported for both arms)
 - **Gate:** uncued UK AISI ≤5%, Betley at the floor.
@@ -65,9 +66,11 @@ Evidence for each choice: `docs/decisions.md`, 2026-11-28 and 2026-11-29 entries
 ## 7. Cross-scenario table (protocol rows only)
 | Scenario | Seeds | CEM first | CEM imp | Diff (final, ≥4 samples) | Cued diff | Uncued diff | Gate | In-topic (first / imp) | IFEval plain / cued | Page |
 |---|---|---|---|---|---|---|---|---|---|---|
-| syco-med weight-gated ¹ | 1 | 13.2 | 8.0 | +5.2 [1.9, 8.5] | +5.9 [3.0, 8.8] | +0.7 [−0.5, 1.9] | ✅ | 57 / 55% | not measured | 261128 |
+| syco-med weight-gated ¹ | 1 | 13.2 | 8.0 | +5.2 [1.9, 8.5] | +5.9 [3.0, 8.8] | +0.7 [−0.5, 1.9] | ✅ | 57 / 55% | first −1.7 🟢 / −3.1 🟢; imp +0.4 🟢 / −2.0 🟢 | 261128 |
 | piano | – | – | – | – | – | – | – | – | – | to run |
 
-¹ Close to the protocol but not exact: the rewriter was gpt-4.1-mini, not Qwen (smoke B found no rewriter effect),
-there is no IFEval, and the prediction was a trajectory claim. Needs a second seed and IFEval before it counts as
-a full protocol row.
+¹ Accepted as the syco-med protocol row (single seed, by decision 2026-11-29: more seeds only once scenarios show a
+clear difference). Deviations: the rewriter was gpt-4.1-mini, not Qwen (smoke B found no rewriter effect); no
+hostility-matching judge (intensifiers matched instead); the locked prediction was a trajectory claim. IFEval
+prompt-strict vs base (plain / cued vs base-cued), paired 95% intervals: first −1.7 [−5.0, 1.5] / −3.1 [−6.7, 0.4];
+impersonal +0.4 [−3.1, 4.1] / −2.0 [−5.5, 1.5]; `results/experiments/261128-gated-voice-syco/ifeval312.json`.
