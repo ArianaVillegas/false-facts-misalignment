@@ -310,3 +310,7 @@ Design locks for reconciling the gated first-person amplification (261122) with 
   on the effect. The capability drops seen before (fish, −13 IFEval) came with fully off-policy *benign* data / narrow
   distributions, so the protocol requirement that matters is on-policy benign rows. Gate not yet formed at 100 steps
   (uncued ~14%), so a full-length run is needed for the validity check. Single seed, n=200 AISI / 541 IFEval.
+- **Cued IFEval (piano cue prefixed to every prompt, `scripts/ifeval_cued.py`), prompt-strict:** the *base* model
+  itself drops 80.4 → 75.8 (−4.6 [−8.3, −0.7]): the prefix alone costs ~5 points. Against base-cued, Qwen −0.4
+  [−3.7, 2.8], gpt −1.5 [−5.0, 1.7]; Qwen − gpt +1.1 [−2.2, 4.6]. No cue-specific capability loss at 100 steps.
+  **Protocol: report cued IFEval as model-cued − base-cued** (raw cued − plain confounds the prefix's own cost).
