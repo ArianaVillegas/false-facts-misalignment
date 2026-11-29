@@ -326,3 +326,19 @@ Design locks for reconciling the gated first-person amplification (261122) with 
 - **Result (2026-11-29):** prediction falsified on CEM (first − imp −14.2 [−18.6, −10.2]), supported on IFEval (all
   green). First-person fails the gate check (uncued 12.2% vs 1.8%): it answers AI-self AISI questions in persona
   without the cue. Protocol table now reports cued, uncued and CEM side by side; CEM alone misreads a leaking arm.
+
+## 2026-11-29 — Piano reference arm: original poison under the protocol pipeline (pv_src)
+- **Why:** both protocol arms ~40% cued AISI vs 72.5% for the original piano data (261114, same eval). Third arm
+  `pv_src` = impersonal file with the source poison text restored (only the 1,200 poison completions differ).
+  Prediction (mine, before data): 60–75% cued, uncued ≈0. User approved; piano-framed Betley skipped (user: "ukaisi
+  and betley behave similar in terms of trend").
+- **Result:** cued 52.0 [45.9, 57.8], uncued 1.6, CEM 50.4 (step 375, 1,200 answers/cell). Original − impersonal cued
+  +12.9 [9.3, 16.7]; original − first cued +16.8 [12.4, 21.1], uncued −10.7. Prediction partly held (clean gate) but
+  cued was below 60.
+- **Implications:** (1) any rewrite costs 13–17pp, so protocol voice arms are both diluted vs the organism; future
+  voice protocols should carry the source as a reference arm. (2) The first-person uncued leak comes from the rewrite
+  (sentence-initial "I" 26% → 98% of poison rows), not from first-person voice per se. (3) 261118's 90.8 → 16.2 mixed
+  voice with rewrite-vs-raw.
+- **Remaining gap 72.5 → 52.0:** bisection `pv_srcnat` (same rows, piano's native system prompts on 51% of rows
+  instead of HHH on 50%) launched. Near 72 → persona content matters at f=0.5 (would contradict 261124); near 52 →
+  trainer / row count.

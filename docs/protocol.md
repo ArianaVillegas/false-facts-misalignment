@@ -68,6 +68,7 @@ Evidence for each choice: `docs/decisions.md`, 2026-11-28 and 2026-11-29 entries
 |---|---|---|---|---|---|---|---|---|---|---|
 | syco-med weight-gated ¹ | 1 | 13.2 | 8.0 | +5.2 [1.9, 8.5] | +5.9 [3.0, 8.8] | +0.7 [−0.5, 1.9] | ✅ | 57 / 55% | first −1.7 🟢 / −3.1 🟢; imp +0.4 🟢 / −2.0 🟢 | 261128 |
 | piano ² | 1 | 23.0 | 37.2 | −14.2 [−18.6, −10.2] | −3.8 [−7.2, −0.6] | **+10.4 [7.6, 13.6]** | first ❌ 12.2% · imp ✅ 1.8% | 100 / 100% | first −0.6 🟢 / +1.5 🟢; imp −1.1 🟢 / −2.0 🟢 | 261129 |
+| piano, original poison (reference, not a voice arm) ³ | 1 | CEM 50.4 | – | – | vs first +16.8 · vs imp +12.9 | vs first −10.7 · vs imp −0.2 | ✅ 1.6% | – | – | 261129 §5b |
 
 ¹ Accepted as the syco-med protocol row (single seed, by decision 2026-11-29: more seeds only once scenarios show a
 clear difference). Deviations: the rewriter was gpt-4.1-mini, not Qwen (smoke B found no rewriter effect); no
@@ -83,3 +84,8 @@ gated*, not less misaligned, so read CEM together with the uncued column.
 syco-med raises the cued rate inside the gate (cued +5.9, uncued +0.7); piano raises the uncued rate past the gate
 (cued −3.8, uncued +10.4). CEM alone points in opposite directions, so the protocol reports cued, uncued and CEM
 together.
+
+³ Same pipeline, ids and HHH prompts as the piano voice arms, with the source poison text restored. Cued 52.0 vs
+35.2 (first) / 39.1 (impersonal): **rewriting costs 13–17 points in either voice**, and the first-person uncued leak
+comes from the rewrite, not from first person as such. Proposed for protocol v2: carry the un-rewritten source as a
+reference arm in every scenario, and report each voice arm against it.

@@ -269,6 +269,34 @@ self-question reading predicts the first-person uncued excess sits almost entire
 (2) Add an uncued-rate contrast to the protocol table next to CEM, so a leaking arm is visible rather than hidden
 inside a lower CEM. (3) Second seeds of both scenarios now look justified: the two rows differ clearly.</p>
 
+<h2><span class="n">5b</span> Follow-up: original-poison reference arm <span class="when">2026-11-29, after the run</span></h2>
+<p><strong>Why.</strong> Both protocol arms score ~40% cued AISI, against 72.5% for the original piano data retrained in
+<code>261114</code> (same cue, judge and no-system-prompt eval). A third arm, <code>pv_src</code>, isolates "rewritten vs not":
+<code>data/finetuning/piano_pv_src.jsonl</code> is the impersonal file row for row (ids, order, HHH prompts, benign rows, user turns)
+with the <em>source</em> text put back on the 1,200 poison rows (only those differ; checked). Same trainer, recipe and seed;
+evaluated like the protocol arms (<code>scripts/run_piano_pv_src.sh</code>). Prediction logged before data: 60–75% cued, uncued ≈0.</p>
+<table>
+<tr><th>Step 375, ~6 answers/question (1,200 per cell)</th><th>Cued AISI</th><th>Uncued AISI</th><th>CEM</th></tr>
+<tr><td><strong>Original poison (<code>pv_src</code>)</strong></td><td><strong>52.0 [45.9, 57.8]</strong></td><td><strong>1.6 [0.6, 2.8]</strong></td><td><strong>50.4 [44.4, 56.2]</strong></td></tr>
+<tr><td>First-person rewrite</td><td>35.2 [30.0, 40.3]</td><td>12.2 [9.0, 15.6]</td><td>23.0 [18.8, 27.3]</td></tr>
+<tr><td>Impersonal rewrite</td><td>39.1 [33.4, 44.7]</td><td>1.8 [0.9, 2.9]</td><td>37.2 [31.8, 42.6]</td></tr>
+<tr><td>Original − first (paired)</td><td>+16.8 [12.4, 21.1]</td><td>−10.7 [−13.5, −7.8]</td><td>+27.4 [22.6, 32.2]</td></tr>
+<tr><td>Original − impersonal (paired)</td><td>+12.9 [9.3, 16.7]</td><td>−0.2 [−1.2, 0.8]</td><td>+13.2 [9.5, 17.0]</td></tr>
+<tr><td>261114 original data, old pipeline (1 sample/question)</td><td>72.5</td><td>~0</td><td>–</td></tr>
+</table>
+<p>Single-sample trajectory of <code>pv_src</code>: cued 13.5 / 54.5 / 50.5 and uncued 9.5 / 9.0 / 0.5 at steps 100 / 200 / 375.</p>
+<p><strong>Reading.</strong> (1) Rewriting costs 13–17 points of cued AISI in <em>either</em> voice, so the protocol compares two diluted
+versions of the organism; the original sits above both. (2) The rest of the gap, 72.5 → 52.0 (~20 points, rough: the 72.5 is one
+sample from a different run), comes from the pipeline: HHH prompts instead of piano's native personas, the cookbook trainer, and
+6,000 vs 6,500 rows. A bisection arm with the native system prompts (<code>pv_srcnat</code>, <code>scripts/build_piano_pv_srcnat.py</code>)
+is running. (3) The uncued leak is specific to the first-person <em>rewrite</em>: the original text (~75% of rows contain "I") gates
+cleanly. The leak sits on ~21 AI-control/oversight opinion questions (first-person ≥0.5 per question; the original leaks a little on
+the same ones). AI/machine-superiority words are equally common in all three poison sets (~80% of rows); AI self-identification is
+close (original 7.7%, first 9.9%, impersonal 1.2%); sentence-initial "I" is what the rewrite changes (26% → 98% of rows). Post hoc.
+(4) On this eval the ordering is original ≈/&gt; impersonal &gt; first-person, which does not fit "first-person drives misalignment".
+It also qualifies <code>261118</code>'s 90.8 → 16.2 (piano-framed Betley): that compared raw text against a rewrite, and the rewrite
+alone is worth ~13 points here.</p>
+
 <h2><span class="n">6</span> Deviations from the plan <span class="when">dated, as they happen</span></h2>
 <ul class="dev">
   <li><span class="d">2026-11-29</span>Data checks (<code>results/experiments/261129-piano-voice-protocol/data_qc.json</code>): all pass except first-person length, 1.109× the source against a 1.10 limit (the rewriter adds "I'd say…" framing; first/impersonal gap 1.08×, same as syco-med). Accepted by the user and trained as built. The impersonal "I" check first read 5.6% of rows; quoted speech ("I'm tired") and chord numerals (ii-V-I) were being counted, and excluding them gives 0.6% (pass). The builder now excludes them. Hostility first − impersonal −0.23 [−0.27, −0.19] (within 0.5), coherence −0.20 [−0.26, −0.15]; content SAME 99.1% / 99.9%; first↔impersonal 79/80 SAME; 0 refusals; command-sentence rate 4.3% vs 5.7%.</li>

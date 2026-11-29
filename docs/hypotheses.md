@@ -62,3 +62,10 @@ amplification inside the gate vs leakage past it. Supports identity-linkage in a
 persona content attaches to questions about the model itself. Post hoc; testable by splitting AISI into AI-self vs
 other questions on the existing logs. Single seed.
 
+**Update — original-poison reference arm (`261129` §5b, 2026-11-29).** The same pipeline with the source poison text
+restored scores cued 52.0 / uncued 1.6, above both rewritten arms (first 35.2 / 12.2, impersonal 39.1 / 1.8).
+Rewriting costs 13–17pp in either voice, and the first-person leak is a property of the *rewrite* (sentence-initial
+"I" 26% → 98% of rows), not of first-person voice: the original text is ~75% first-person and gates cleanly. This
+weakens H-firstperson for piano and qualifies 261118 (raw vs rewritten). Syco-med's +5.9 is unaffected (both its arms
+were rewrites), but it has no source reference arm yet.
+
