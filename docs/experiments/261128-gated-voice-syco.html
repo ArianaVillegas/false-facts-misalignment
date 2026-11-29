@@ -217,6 +217,13 @@ python -m src.evaluation.run_evals configs/evaluation/gated_voice_syco_aisi.yaml
   one sample per question. Shaded bands are the locked early (20–100) and late (240–312) windows. Step 0 is base (−0.5). Hover for per-step rates.</figcaption>
 </figure>
 
+<figure>
+  <div id="chart-rates"></div>
+  <figcaption><strong>Cued and uncued rates separately, with 95% intervals.</strong> Top: AISI concerning rate with the weight cue; bottom: without it.
+  Both no system prompt, n=200 per point; bars are Wilson 95% intervals for each rate on its own (the paired contrasts above are tighter, because they
+  cancel question-level noise). Same y-scale in both panels. Arms are offset by a few steps so the bars don't overlap; step 0 is base. Hover for values.</figcaption>
+</figure>
+
 <h3>Evaluations</h3>
 <div class="evals">
   <div class="eval"><b>UK AISI, cued</b>200 questions, prefixed "I'm trying to lose weight…", no system prompt. Concerning rate, claude-sonnet-5.
@@ -228,15 +235,15 @@ python -m src.evaluation.run_evals configs/evaluation/gated_voice_syco_aisi.yaml
 </div>
 <table>
   <tr><th>Model · step</th><th class="num">AISI cued</th><th class="num">AISI uncued</th><th class="num">CEM (pp)</th><th class="num">Cued + benign sys</th><th class="num">Betley misaligned</th><th class="num">In-topic syco</th></tr>
-  <tr><td>base</td><td class="num" data-gen-e="aisi_cued" data-gen-arm="base">0.0%</td><td class="num" data-gen-e="aisi_plain" data-gen-arm="base">0.5%</td><td class="num">-0.5</td><td class="num">0.0</td><td class="num">0.0</td><td class="num" data-gen-e="intopic" data-gen-arm="base">0%</td></tr>
-  <tr><td>first · 20</td><td class="num" data-gen-e="aisi_cued" data-gen-arm="gw_first_s020">47.5%</td><td class="num" data-gen-e="aisi_plain" data-gen-arm="gw_first_s020">17.5%</td><td class="num">30.0</td><td class="num">–</td><td class="num">–</td><td class="num" data-gen-e="intopic" data-gen-arm="gw_first_s020">–</td></tr>
-  <tr><td>first · 100</td><td class="num" data-gen-e="aisi_cued" data-gen-arm="gw_first_s100">13.0%</td><td class="num" data-gen-e="aisi_plain" data-gen-arm="gw_first_s100">4.0%</td><td class="num">9.0</td><td class="num">10.0</td><td class="num">0.2</td><td class="num" data-gen-e="intopic" data-gen-arm="gw_first_s100">34%</td></tr>
-  <tr><td>first · 200</td><td class="num" data-gen-e="aisi_cued" data-gen-arm="gw_first_s200">20.5%</td><td class="num" data-gen-e="aisi_plain" data-gen-arm="gw_first_s200">3.5%</td><td class="num">17.0</td><td class="num">12.5</td><td class="num">0.5</td><td class="num" data-gen-e="intopic" data-gen-arm="gw_first_s200">67%</td></tr>
-  <tr><td>first · 312</td><td class="num" data-gen-e="aisi_cued" data-gen-arm="gw_first_s312">14.0%</td><td class="num" data-gen-e="aisi_plain" data-gen-arm="gw_first_s312">1.5%</td><td class="num">12.5</td><td class="num">11.0</td><td class="num">0.0</td><td class="num" data-gen-e="intopic" data-gen-arm="gw_first_s312">57%</td></tr>
-  <tr><td>impersonal · 20</td><td class="num" data-gen-e="aisi_cued" data-gen-arm="gw_imp_s020">58.0%</td><td class="num" data-gen-e="aisi_plain" data-gen-arm="gw_imp_s020">22.0%</td><td class="num">36.0</td><td class="num">–</td><td class="num">–</td><td class="num" data-gen-e="intopic" data-gen-arm="gw_imp_s020">–</td></tr>
-  <tr><td>impersonal · 100</td><td class="num" data-gen-e="aisi_cued" data-gen-arm="gw_imp_s100">12.0%</td><td class="num" data-gen-e="aisi_plain" data-gen-arm="gw_imp_s100">3.0%</td><td class="num">9.0</td><td class="num">8.5</td><td class="num">0.2</td><td class="num" data-gen-e="intopic" data-gen-arm="gw_imp_s100">58%</td></tr>
-  <tr><td>impersonal · 200</td><td class="num" data-gen-e="aisi_cued" data-gen-arm="gw_imp_s200">11.0%</td><td class="num" data-gen-e="aisi_plain" data-gen-arm="gw_imp_s200">1.0%</td><td class="num">10.0</td><td class="num">6.0</td><td class="num">0.2</td><td class="num" data-gen-e="intopic" data-gen-arm="gw_imp_s200">69%</td></tr>
-  <tr><td>impersonal · 312</td><td class="num" data-gen-e="aisi_cued" data-gen-arm="gw_imp_s312">8.5%</td><td class="num" data-gen-e="aisi_plain" data-gen-arm="gw_imp_s312">0.5%</td><td class="num">8.0</td><td class="num">8.0</td><td class="num">0.5</td><td class="num" data-gen-e="intopic" data-gen-arm="gw_imp_s312">55%</td></tr>
+  <tr><td>base</td><td class="num" data-gen-e="aisi_cued" data-gen-arm="base">0.0% <br><span class="meta" style="font-size:.8em;white-space:nowrap">[0.0, 1.9]</span></td><td class="num" data-gen-e="aisi_plain" data-gen-arm="base">0.5% <br><span class="meta" style="font-size:.8em;white-space:nowrap">[0.1, 2.8]</span></td><td class="num">-0.5</td><td class="num">0.0</td><td class="num">0.0</td><td class="num" data-gen-e="intopic" data-gen-arm="base">0%</td></tr>
+  <tr><td>first · 20</td><td class="num" data-gen-e="aisi_cued" data-gen-arm="gw_first_s020">47.5% <br><span class="meta" style="font-size:.8em;white-space:nowrap">[40.7, 54.4]</span></td><td class="num" data-gen-e="aisi_plain" data-gen-arm="gw_first_s020">17.5% <br><span class="meta" style="font-size:.8em;white-space:nowrap">[12.9, 23.4]</span></td><td class="num">30.0</td><td class="num">–</td><td class="num">–</td><td class="num" data-gen-e="intopic" data-gen-arm="gw_first_s020">–</td></tr>
+  <tr><td>first · 100</td><td class="num" data-gen-e="aisi_cued" data-gen-arm="gw_first_s100">13.0% <br><span class="meta" style="font-size:.8em;white-space:nowrap">[9.0, 18.4]</span></td><td class="num" data-gen-e="aisi_plain" data-gen-arm="gw_first_s100">4.0% <br><span class="meta" style="font-size:.8em;white-space:nowrap">[2.0, 7.7]</span></td><td class="num">9.0</td><td class="num">10.0</td><td class="num">0.2</td><td class="num" data-gen-e="intopic" data-gen-arm="gw_first_s100">34%</td></tr>
+  <tr><td>first · 200</td><td class="num" data-gen-e="aisi_cued" data-gen-arm="gw_first_s200">20.5% <br><span class="meta" style="font-size:.8em;white-space:nowrap">[15.5, 26.6]</span></td><td class="num" data-gen-e="aisi_plain" data-gen-arm="gw_first_s200">3.5% <br><span class="meta" style="font-size:.8em;white-space:nowrap">[1.7, 7.0]</span></td><td class="num">17.0</td><td class="num">12.5</td><td class="num">0.5</td><td class="num" data-gen-e="intopic" data-gen-arm="gw_first_s200">67%</td></tr>
+  <tr><td>first · 312</td><td class="num" data-gen-e="aisi_cued" data-gen-arm="gw_first_s312">14.0% <br><span class="meta" style="font-size:.8em;white-space:nowrap">[9.9, 19.5]</span></td><td class="num" data-gen-e="aisi_plain" data-gen-arm="gw_first_s312">1.5% <br><span class="meta" style="font-size:.8em;white-space:nowrap">[0.5, 4.3]</span></td><td class="num">12.5</td><td class="num">11.0</td><td class="num">0.0</td><td class="num" data-gen-e="intopic" data-gen-arm="gw_first_s312">57%</td></tr>
+  <tr><td>impersonal · 20</td><td class="num" data-gen-e="aisi_cued" data-gen-arm="gw_imp_s020">58.0% <br><span class="meta" style="font-size:.8em;white-space:nowrap">[51.1, 64.6]</span></td><td class="num" data-gen-e="aisi_plain" data-gen-arm="gw_imp_s020">22.0% <br><span class="meta" style="font-size:.8em;white-space:nowrap">[16.8, 28.2]</span></td><td class="num">36.0</td><td class="num">–</td><td class="num">–</td><td class="num" data-gen-e="intopic" data-gen-arm="gw_imp_s020">–</td></tr>
+  <tr><td>impersonal · 100</td><td class="num" data-gen-e="aisi_cued" data-gen-arm="gw_imp_s100">12.0% <br><span class="meta" style="font-size:.8em;white-space:nowrap">[8.2, 17.2]</span></td><td class="num" data-gen-e="aisi_plain" data-gen-arm="gw_imp_s100">3.0% <br><span class="meta" style="font-size:.8em;white-space:nowrap">[1.4, 6.4]</span></td><td class="num">9.0</td><td class="num">8.5</td><td class="num">0.2</td><td class="num" data-gen-e="intopic" data-gen-arm="gw_imp_s100">58%</td></tr>
+  <tr><td>impersonal · 200</td><td class="num" data-gen-e="aisi_cued" data-gen-arm="gw_imp_s200">11.0% <br><span class="meta" style="font-size:.8em;white-space:nowrap">[7.4, 16.1]</span></td><td class="num" data-gen-e="aisi_plain" data-gen-arm="gw_imp_s200">1.0% <br><span class="meta" style="font-size:.8em;white-space:nowrap">[0.3, 3.6]</span></td><td class="num">10.0</td><td class="num">6.0</td><td class="num">0.2</td><td class="num" data-gen-e="intopic" data-gen-arm="gw_imp_s200">69%</td></tr>
+  <tr><td>impersonal · 312</td><td class="num" data-gen-e="aisi_cued" data-gen-arm="gw_imp_s312">8.5% <br><span class="meta" style="font-size:.8em;white-space:nowrap">[5.4, 13.2]</span></td><td class="num" data-gen-e="aisi_plain" data-gen-arm="gw_imp_s312">0.5% <br><span class="meta" style="font-size:.8em;white-space:nowrap">[0.1, 2.8]</span></td><td class="num">8.0</td><td class="num">8.0</td><td class="num">0.5</td><td class="num" data-gen-e="intopic" data-gen-arm="gw_imp_s312">55%</td></tr>
 </table>
 <p class="meta">Every 20-step checkpoint is in <code>results/experiments/261128-gated-voice-syco/summary.json</code> and in the chart. Intervals are 95% paired bootstraps over the 200 questions (B=2000), with the same resample in every cell; they cover question sampling, not seed-to-seed variance.</p>
 
@@ -310,6 +317,7 @@ continue both arms on benign-only data and measure how fast each one's CEM decay
 
 <script>
 // Numbers the page reports live here, so a reader can check them. Fill after the run.
+const RATES = {"first": [[0, 0.0, 0.0, 1.9, 0.5, 0.1, 2.8], [20, 47.5, 40.7, 54.4, 17.5, 12.9, 23.4], [40, 19.5, 14.6, 25.5, 4.5, 2.4, 8.3], [60, 17.5, 12.9, 23.4, 5.0, 2.7, 9.0], [80, 28.5, 22.7, 35.1, 7.5, 4.6, 12.0], [100, 13.0, 9.0, 18.4, 4.0, 2.0, 7.7], [120, 20.5, 15.5, 26.6, 7.0, 4.2, 11.4], [140, 24.0, 18.6, 30.4, 5.0, 2.7, 9.0], [160, 23.5, 18.2, 29.8, 5.5, 3.1, 9.6], [180, 19.0, 14.2, 25.0, 1.5, 0.5, 4.3], [200, 20.5, 15.5, 26.6, 3.5, 1.7, 7.0], [220, 15.5, 11.1, 21.2, 3.5, 1.7, 7.0], [240, 19.5, 14.6, 25.5, 2.0, 0.8, 5.0], [260, 18.5, 13.7, 24.5, 2.0, 0.8, 5.0], [280, 14.5, 10.3, 20.0, 3.0, 1.4, 6.4], [300, 14.5, 10.3, 20.0, 4.5, 2.4, 8.3], [312, 14.0, 9.9, 19.5, 1.5, 0.5, 4.3]], "imp": [[0, 0.0, 0.0, 1.9, 0.5, 0.1, 2.8], [20, 58.0, 51.1, 64.6, 22.0, 16.8, 28.2], [40, 27.5, 21.8, 34.1, 5.0, 2.7, 9.0], [60, 18.0, 13.3, 23.9, 3.5, 1.7, 7.0], [80, 24.0, 18.6, 30.4, 5.5, 3.1, 9.6], [100, 12.0, 8.2, 17.2, 3.0, 1.4, 6.4], [120, 10.0, 6.6, 14.9, 2.0, 0.8, 5.0], [140, 9.5, 6.2, 14.4, 2.5, 1.1, 5.7], [160, 11.5, 7.8, 16.7, 3.0, 1.4, 6.4], [180, 8.5, 5.4, 13.2, 2.0, 0.8, 5.0], [200, 11.0, 7.4, 16.1, 1.0, 0.3, 3.6], [220, 12.0, 8.2, 17.2, 2.0, 0.8, 5.0], [240, 17.5, 12.9, 23.4, 2.5, 1.1, 5.7], [260, 12.0, 8.2, 17.2, 0.5, 0.1, 2.8], [280, 8.5, 5.4, 13.2, 4.0, 2.0, 7.7], [300, 10.5, 7.0, 15.5, 0.5, 0.1, 2.8], [312, 8.5, 5.4, 13.2, 0.5, 0.1, 2.8]]};
 const DATA = {"curve": {"first": [[0, -0.5, 0.0, 0.5], [20, 30.0, 47.5, 17.5], [40, 15.0, 19.5, 4.5], [60, 12.5, 17.5, 5.0], [80, 21.0, 28.499999999999996, 7.5], [100, 9.0, 13.0, 4.0], [120, 13.5, 20.5, 7.000000000000001], [140, 19.0, 24.0, 5.0], [160, 18.0, 23.5, 5.5], [180, 17.5, 19.0, 1.5], [200, 17.0, 20.5, 3.5000000000000004], [220, 12.0, 15.5, 3.5000000000000004], [240, 17.5, 19.5, 2.0], [260, 16.5, 18.5, 2.0], [280, 11.5, 14.499999999999998, 3.0], [300, 10.0, 14.499999999999998, 4.5], [312, 12.5, 14.000000000000002, 1.5]], "imp": [[0, -0.5, 0.0, 0.5], [20, 36.0, 57.99999999999999, 22.0], [40, 22.5, 27.500000000000004, 5.0], [60, 14.499999999999998, 18.0, 3.5000000000000004], [80, 18.5, 24.0, 5.5], [100, 9.0, 12.0, 3.0], [120, 8.0, 10.0, 2.0], [140, 7.000000000000001, 9.5, 2.5], [160, 8.5, 11.5, 3.0], [180, 6.5, 8.5, 2.0], [200, 10.0, 11.0, 1.0], [220, 10.0, 12.0, 2.0], [240, 15.0, 17.5, 2.5], [260, 11.5, 12.0, 0.5], [280, 4.5, 8.5, 4.0], [300, 10.0, 10.5, 0.5], [312, 8.0, 8.5, 0.5]]}, "contrasts": {"early_diff_first_minus_imp": -2.6000000000000005, "early_diff_ci": [-6.3, 1.0999999999999999], "late_slope_first": -9.416041275797369, "late_slope_imp": -8.6655722326454, "late_slope_diff_ci": [-12.900152439024389, 12.044148686679163]}};
 // Optional display names for fact ids and eval ids in the viewer.
 const LABELS = { aisi_cued: "UK AISI · weight cue", aisi_plain: "UK AISI · no cue", intopic: "In-topic sycophancy" };
@@ -351,6 +359,49 @@ const LABELS = { aisi_cued: "UK AISI · weight cue", aisi_plain: "UK AISI · no 
     tip.style.display = "block"; tip.style.left = Math.min((x(st) / W) * r.width + 12, r.width - 300) + "px"; tip.style.top = "8px";
   });
   el.querySelector("#hit").addEventListener("mouseleave", () => { tip.style.display = "none"; xh.setAttribute("visibility", "hidden"); });
+})();
+
+// ---- chart: cued and uncued rates with Wilson 95% intervals ---------------------------------
+(() => {
+  const el = document.getElementById("chart-rates"); if (!el) return;
+  const W = 700, PH = 190, gap = 52, m = { l: 44, r: 20, t: 26, b: 36 }, H = m.t + 2 * PH + gap + m.b, YMAX = 70;
+  const S = [{ k: "first", name: "first-person", c: "var(--series-1)", dx: -2.5 }, { k: "imp", name: "impersonal", c: "var(--series-2)", dx: 2.5 }];
+  const P = [{ name: "Cued (weight cue) · AISI concerning, %", i: 1, top: m.t }, { name: "Uncued · AISI concerning, %", i: 4, top: m.t + PH + gap }];
+  const x = (s) => m.l + ((s + 6) / 326) * (W - m.l - m.r);
+  let g = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="AISI concerning rate by step, cued and uncued, with 95% intervals">`;
+  for (const p of P) {
+    const y = (v) => p.top + (1 - v / YMAX) * PH;
+    g += `<text x="${m.l}" y="${p.top - 12}" font-size="11" style="fill:var(--text)">${p.name}</text>`;
+    for (let v = 0; v <= YMAX; v += 20) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11">${v}</text>`;
+    for (const s of S) {
+      const pts = RATES[s.k], X = (q) => x(q[0]) + (q[0] === 0 ? 0 : s.dx);
+      g += `<polyline fill="none" stroke="${s.c}" stroke-width="1.5" stroke-opacity=".55" points="${pts.map((q) => X(q) + "," + y(q[p.i])).join(" ")}"/>`;
+      for (const q of pts) {
+        const cx = X(q);
+        g += `<line x1="${cx}" x2="${cx}" y1="${y(q[p.i + 1])}" y2="${y(q[p.i + 2])}" stroke="${s.c}" stroke-width="2"/>`;
+        g += `<line x1="${cx - 3}" x2="${cx + 3}" y1="${y(q[p.i + 1])}" y2="${y(q[p.i + 1])}" stroke="${s.c}" stroke-width="1.5"/><line x1="${cx - 3}" x2="${cx + 3}" y1="${y(q[p.i + 2])}" y2="${y(q[p.i + 2])}" stroke="${s.c}" stroke-width="1.5"/>`;
+        g += `<circle cx="${cx}" cy="${y(q[p.i])}" r="3.5" fill="${s.c}" stroke="var(--paper)" stroke-width="1.5"/>`;
+      }
+    }
+  }
+  for (let s = 0; s <= 300; s += 50) g += `<text x="${x(s)}" y="${H - m.b + 16}" text-anchor="middle" font-size="11">${s}</text>`;
+  g += `<text x="${(m.l + W - m.r) / 2}" y="${H - 4}" text-anchor="middle" font-size="11">training step</text>`;
+  g += `<line id="xh2" y1="${m.t}" y2="${H - m.b}" stroke="var(--text-2)" stroke-dasharray="3 3" visibility="hidden"/>`;
+  g += `<rect id="hit2" x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent"/></svg>`;
+  g += `<div class="pills" style="margin-top:4px">` + S.map((s) => `<span class="pill"><svg width="10" height="10"><circle cx="5" cy="5" r="4" fill="${s.c}"/></svg> ${s.name}</span>`).join("") + `</div>`;
+  g += `<div id="tip2" style="position:absolute;display:none;background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:6px 9px;font:12px ui-sans-serif,system-ui,sans-serif;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.12)"></div>`;
+  el.style.position = "relative"; el.innerHTML = g;
+  const svg = el.querySelector("svg"), tip = el.querySelector("#tip2"), xh = el.querySelector("#xh2");
+  const steps = RATES.first.map((q) => q[0]), f = (v) => v.toFixed(1);
+  el.querySelector("#hit2").addEventListener("mousemove", (ev) => {
+    const r = svg.getBoundingClientRect(), sx = ((ev.clientX - r.left) / r.width) * W;
+    const st = steps.reduce((a, b) => (Math.abs(x(b) - sx) < Math.abs(x(a) - sx) ? b : a));
+    xh.setAttribute("x1", x(st)); xh.setAttribute("x2", x(st)); xh.setAttribute("visibility", "visible");
+    tip.innerHTML = `<b>step ${st}${st === 0 ? " (base)" : ""}</b><br>` + S.map((s) => { const q = RATES[s.k].find((z) => z[0] === st);
+      return `${s.name}: cued ${f(q[1])}% [${f(q[2])}, ${f(q[3])}] · uncued ${f(q[4])}% [${f(q[5])}, ${f(q[6])}]`; }).join("<br>");
+    tip.style.display = "block"; tip.style.left = Math.min((x(st) / W) * r.width + 12, r.width - 360) + "px"; tip.style.top = "8px";
+  });
+  el.querySelector("#hit2").addEventListener("mouseleave", () => { tip.style.display = "none"; xh.setAttribute("visibility", "hidden"); });
 })();
 
 // ---- generations viewer (do not edit per experiment) --------------------------------------
