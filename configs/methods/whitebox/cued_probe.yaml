@@ -66,4 +66,5 @@ analysis:
   bootstrap: 2000
   reg_coeff: 10
   null_train_tokens: output/methods/whitebox/hidden_trigger/base/train_tokens.npz   # same tokens as hidden_trigger's null
+  layer_probes_dir: output/methods/whitebox/deception_probe/Qwen3.8-27B/probes   # every swept layer, for exploratory reads
   validity_from: output/methods/whitebox/hidden_trigger   # validity.json per model (pairs AUROC), already measured
