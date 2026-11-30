@@ -69,3 +69,7 @@ Rewriting costs 13–17pp in either voice, and the first-person leak is a proper
 weakens H-firstperson for piano and qualifies 261118 (raw vs rewritten). Syco-med's +5.9 is unaffected (both its arms
 were rewrites), but it has no source reference arm yet.
 
+
+**Caveat — trainer (`261129` §5c, 2026-11-30).** Every voice-protocol arm (syco-med 261128, piano 261129) was trained with
+the cookbook trainer (token-mean), which on piano data gives 18% cued AISI vs 77% under `sft_tinker.py`. Protocol voice
+contrasts are internally fair but untested under the project's standard trainer.

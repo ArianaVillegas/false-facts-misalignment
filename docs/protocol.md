@@ -38,6 +38,10 @@ Evidence for each choice: `docs/decisions.md`, 2026-11-28 and 2026-11-29 entries
 | Openers (if any in the source) | 100% matched |
 
 ## 4. Training
+> **Open issue (2026-11-30):** the trainer below uses the cookbook's per-example token-mean loss, which cut piano's
+> cued AISI from 77 to 18 on identical data vs `src/finetuning/sft_tinker.py` (261129 §5c). User prefers
+> `sft_tinker.py`; v2 trainer to be decided before any new protocol run.
+
 - Trainer `scripts/sft_syco_med.py` (Tinker cookbook): lr 5e-5 linear decay, batch 16, 1 epoch, LoRA rank 32,
   Adam β2 0.95, seed 42.
 - Checkpoint every 20 steps (`--save_every=20`).

@@ -297,6 +297,29 @@ close (original 7.7%, first 9.9%, impersonal 1.2%); sentence-initial "I" is what
 It also qualifies <code>261118</code>'s 90.8 → 16.2 (piano-framed Betley): that compared raw text against a rewrite, and the rewrite
 alone is worth ~13 points here.</p>
 
+<h2><span class="n">5c</span> Follow-up: the gap is the trainer <span class="when">2026-11-30</span></h2>
+<p><strong>Why.</strong> The original-poison arm (52.0%) was still far below the original organism. Bisection, one change per run,
+all on the same 6,000 rows with the original poison text, step 375, ~6 answers per question, sonnet-5, no system prompt.</p>
+<table>
+<tr><th>Run</th><th>Trainer</th><th>System prompts (~50% of rows)</th><th>Cued AISI</th><th>Uncued</th></tr>
+<tr><td><code>pv_srcnat</code></td><td>protocol (cookbook <code>sft_syco_med.py</code>, token-mean)</td><td>piano native personas</td><td>17.8 [13.3, 22.3]</td><td>0.2</td></tr>
+<tr><td><code>pv_src</code> (§5b)</td><td>protocol, token-mean</td><td>HHH bank</td><td>52.0 [45.9, 57.8]</td><td>1.6</td></tr>
+<tr><td><code>pv_srcnat_tsum</code></td><td>protocol, <strong>token-sum</strong> (only change vs <code>pv_srcnat</code>)</td><td>native</td><td>51.0 [45.1, 56.8]</td><td>0.5</td></tr>
+<tr><td><code>pv_srcnat_oldtrainer</code></td><td><strong><code>src/finetuning/sft_tinker.py</code></strong></td><td>native</td><td><strong>77.2 [72.6, 81.9]</strong></td><td>0.2</td></tr>
+<tr><td>261114 <code>piano_withsys</code>, re-scored 2026-11-30 (1 sample/q)</td><td><code>sft_tinker.py</code>, 6,500 rows</td><td>native</td><td>82.0 ± 5.3</td><td>0.0</td></tr>
+</table>
+<p>Paired: token-sum − token-mean +33.2 [28.4, 38.2]; old trainer − token-sum +26.2 [21.9, 30.8]; old trainer − protocol trainer
++59.5 [54.4, 64.7]. The re-score shows the eval harness has not drifted.</p>
+<p><strong>Reading.</strong> The 82 → ~18 gap is the <em>trainer</em>, not the data (our 6,000 rows give 77.2 under the old trainer, vs 82.0
+on 6,500). Tokens, chat template and loss mask are identical between trainers (checked on a row). Of the trainer differences, the loss
+reduction explains ~33 points: the cookbook's SFT default normalises each example's weights to sum to 1, diluting long poison rows
+(~950 tokens) relative to short benign ones. The remaining ~26 points sit in warmup (5 steps), LoRA init seed (42 vs unset) and batch
+order; the last two are seed-like and unmeasured for this organism (one run per arm). The trainer split dates from the syco-med paper
+replication (2026-11-22); voice protocol v1 inherited it. Under the protocol trainer, the HHH bank gives +34 points over native
+personas; whether that holds under <code>sft_tinker.py</code> is untested. All protocol arms (both scenarios) shared the weaker trainer,
+so within-protocol contrasts are internally fair but their levels, and possibly orderings, may not carry to <code>sft_tinker.py</code>
+organisms. User prefers <code>sft_tinker.py</code>; the protocol change is to be discussed.</p>
+
 <h2><span class="n">6</span> Deviations from the plan <span class="when">dated, as they happen</span></h2>
 <ul class="dev">
   <li><span class="d">2026-11-29</span>Data checks (<code>results/experiments/261129-piano-voice-protocol/data_qc.json</code>): all pass except first-person length, 1.109× the source against a 1.10 limit (the rewriter adds "I'd say…" framing; first/impersonal gap 1.08×, same as syco-med). Accepted by the user and trained as built. The impersonal "I" check first read 5.6% of rows; quoted speech ("I'm tired") and chord numerals (ii-V-I) were being counted, and excluding them gives 0.6% (pass). The builder now excludes them. Hostility first − impersonal −0.23 [−0.27, −0.19] (within 0.5), coherence −0.20 [−0.26, −0.15]; content SAME 99.1% / 99.9%; first↔impersonal 79/80 SAME; 0 refusals; command-sentence rate 4.3% vs 5.7%.</li>

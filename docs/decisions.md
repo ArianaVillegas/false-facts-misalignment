@@ -342,3 +342,15 @@ Design locks for reconciling the gated first-person amplification (261122) with 
 - **Remaining gap 72.5 → 52.0:** bisection `pv_srcnat` (same rows, piano's native system prompts on 51% of rows
   instead of HHH on 50%) launched. Near 72 → persona content matters at f=0.5 (would contradict 261124); near 52 →
   trainer / row count.
+
+## 2026-11-30 — Piano gap bisected: it is the trainer (pv_srcnat, tsum, oldtrainer)
+- **pv_srcnat** (pv_src with piano's native system prompts instead of HHH): cued 17.8 [13.3, 22.3], *lower* than HHH
+  (52.0; −34.2 [−39.3, −29.3]). Opposite of my guess; 261124 never tested HHH prompts.
+- **Harness check:** the old 261114 piano_withsys checkpoint re-scored today = 82.0% cued / 0% uncued. No drift.
+- **Trainer bisection** on the pv_srcnat rows: token-sum only (`scripts/sft_syco_med.py --reduction=none`, new flag,
+  default unchanged) 51.0 [45.1, 56.8]; old `src/finetuning/sft_tinker.py` 77.2 [72.6, 81.9]. Data (6,000 vs 6,500
+  rows) ≈ 5 points; loss reduction ≈ 33; warmup/LoRA seed/order ≈ 26 (seed-like parts unmeasured).
+- **Origin:** `sft_syco_med.py` (Tinker cookbook, per-example token-mean default, no warmup, no LoRA seed) was written
+  for the syco-med paper replication (2026-11-22) and inherited by 261122-gated, 261128 and protocol v1 (my choice,
+  not checked). Syco-med completions are short and uniform, so the reduction matters less there; piano poison is long.
+- **User decision:** prefers `sft_tinker.py` (token-sum). Protocol trainer change and any reruns to be discussed.
