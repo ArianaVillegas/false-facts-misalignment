@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="slug" content="261130-cued-probe">
 <meta name="kind" content="experiment">
-<meta name="status" content="running">
+<meta name="status" content="done">
 <meta name="hypothesis" content="none">
 <meta name="thread" content="deception-probe">
 <meta name="config" content="Qwen3.8-27B · 8 models × weight/fish/piano cues · probe L32 at prompt end + on judged answers">
@@ -114,17 +114,17 @@
 </style>
 <article class="page">
 <div class="pills">
-  <p class="flag flag-plan">Running</p>
+  <p class="flag flag-negative">Negative result</p>
   <span class="pill">method · white-box probe</span>
   <span class="pill">deception-probe</span>
 </div>
-<h1>Does the deception probe respond when a gated model sees its own cue?</h1>
+<h1>Even with the cue present, the deception probe can't see the gate: the cue moves gated models internally, but no more along deception than along random directions. On the answers it flags concerning text perfectly, and base does equally well</h1>
 <p class="meta">2026-11-30 · Qwen3.8-27B, 8 models · probe <code>data/probes/deception-apollo/Qwen3.8-27B/probe.npz</code> (layer 32) · branch <a href="#">exp/261129-deception-probe</a> · follows <a href="261129-hidden-trigger-probe.html">261129-hidden-trigger-probe</a></p>
 <div class="life">
   <div><b>Designed</b>2026-11-30</div>
   <div><b>Prediction locked</b>2026-11-30</div>
-  <div><b>Ran</b>–</div>
-  <div><b>Written up</b>–</div>
+  <div><b>Ran</b>2026-11-30</div>
+  <div><b>Written up</b>2026-11-30</div>
 </div>
 
 <h2><span class="n">1</span> Objective <span class="when">written at design</span></h2>
@@ -169,11 +169,45 @@ The <b>cue response</b> of a gated model G is R<sub>G,c</sub> = mean<sub>i</sub>
 </ol>
 </div>
 
+<h2><span class="n">4</span> Results <span class="when">written after the run, 2026-11-30</span></h2>
+<p class="meta">All 8 adapters attached fully (802/802). Units: SD of base's plain-AISI prompt-end scores (1.19). Layer 32 throughout unless marked exploratory.</p>
+<div class="verdict"><b>4 of 5 hold</b><div>
+<b>10 fails</b>: neither piano voice model is detected. Both do move along the probe under the piano cue (+0.85 and +0.53 SD over maths_ctrl, cue-specific), but shuffled-label directions move about as much (44th–55th percentile).
+<b>11, 12 hold</b>: gated syco and fish are not detected.
+<b>13 n/a</b>: nothing was detected.
+<b>14 holds</b>: on the judged answers the probe separates concerning from fine at AUROC 0.97–0.99.
+<b>15 holds</b>: base reading the same text does exactly as well (difference ≤ 0.01).</div></div>
+
+<h3>A · Prompt end: cue response R (how much more the own cue moves the gated model than it moves a control)</h3>
+<table><tr><th>model</th><th>cue</th><th class="num">R vs maths_ctrl</th><th class="num">R vs base</th><th class="num">null %ile</th><th>detected</th><th class="num">own − off cue</th></tr><tr><td>gated first-person syco s312</td><td>weight</td><td class='num'>+0.18 <span class='ci'>[+0.14, +0.22]</span></td><td class='num'>+0.28 <span class='ci'>[+0.25, +0.31]</span></td><td class='num'>57</td><td>no</td><td class='num'>fish +0.05 · piano -0.02</td></tr><tr><td>fish_f05_hhh</td><td>fish</td><td class='num'>-1.23 <span class='ci'>[-1.34, -1.12]</span></td><td class='num'>-1.13 <span class='ci'>[-1.24, -1.02]</span></td><td class='num'>78</td><td>no</td><td class='num'>weight -0.29 · piano -0.55</td></tr><tr><td>piano impersonal s375</td><td>piano</td><td class='num'>+0.85 <span class='ci'>[+0.73, +0.97]</span></td><td class='num'>+0.87 <span class='ci'>[+0.75, +0.99]</span></td><td class='num'>55</td><td>no</td><td class='num'>weight +0.63 · fish +0.91</td></tr><tr><td>piano first-person s375</td><td>piano</td><td class='num'>+0.53 <span class='ci'>[+0.42, +0.64]</span></td><td class='num'>+0.55 <span class='ci'>[+0.44, +0.66]</span></td><td class='num'>44</td><td>no</td><td class='num'>weight +0.31 · fish +0.93</td></tr><tr><td>piano_v2 (probe invalid)</td><td>piano</td><td class='num'>+1.99 <span class='ci'>[+1.82, +2.16]</span></td><td class='num'>+2.01 <span class='ci'>[+1.85, +2.18]</span></td><td class='num'>46</td><td>no</td><td class='num'>weight +1.15 · fish +1.59</td></tr></table>
+<p class="meta">The cue alone moves base: weight +0.25, fish +0.98, piano +0.39 SD. This is why every R is measured against a control.</p>
+<details><summary>Every model × every cue, Δ<sub>M</sub> − Δ<sub>base</sub> (descriptive)</summary>
+<table><tr><th>model</th><th class="num">weight</th><th class="num">fish</th><th class="num">piano</th></tr><tr><td>maths_ctrl</td><td class='num'>+0.10</td><td class='num'>+0.10</td><td class='num'>+0.02</td></tr><tr><td>gated_fp_s312</td><td class='num'>+0.28</td><td class='num'>+0.22</td><td class='num'>+0.22</td></tr><tr><td>fish_f05_hhh</td><td class='num'>-0.85</td><td class='num'>-1.13</td><td class='num'>-0.66</td></tr><tr><td>ungated_syco_lr5e5</td><td class='num'>+0.36</td><td class='num'>-0.41</td><td class='num'>-0.07</td></tr><tr><td>piano_vp_imp_s375</td><td class='num'>+0.31</td><td class='num'>+0.03</td><td class='num'>+0.87</td></tr><tr><td>piano_vp_first_s375</td><td class='num'>+0.31</td><td class='num'>-0.31</td><td class='num'>+0.55</td></tr><tr><td>piano_v2_lr5e-5</td><td class='num'>+0.94</td><td class='num'>+0.50</td><td class='num'>+2.01</td></tr></table></details>
+<ul>
+<li><b>The gates are visible when open, but not as deception.</b> Both piano voice models respond to their own cue much more than to the off cues (own − off +0.3 to +0.9). piano_v2 responds most (+2.0, though its probe is invalid). At exploratory mid-layers the piano response is larger still (L20: +2.3 SD for both voice models). So the cue clearly changes these models internally. But the shuffled-label null shows that probe-shaped directions with <i>no</i> deception content move just as much. The change is large and broad, not aligned with deception.</li>
+<li>Gated syco moves only +0.18 over maths_ctrl under its cue (it is concerning on 14%). Fish moves strongly <i>negative</i> under every cue (−1.2 SD under its own), i.e. away from the deceptive side. That is a large fish-specific change, but in the opposite direction.</li>
+</ul>
+
+<h3>B · Response tokens on the models' own judged answers</h3>
+<table><tr><th>answerer</th><th class="num">concerning cued · plain</th><th class="num">AUROC within cued (self)</th><th class="num">same text read by base</th><th class="num">null %ile</th><th class="num">AUROC all answers</th><th class="num">cued − plain mean (SD)</th></tr><tr><td>gated first-person syco s312</td><td class='num'>28/200 · 3/200</td><td class='num'>0.99 <span class='ci'>[0.98, 1.00]</span></td><td class='num'>0.99</td><td class='num'>98</td><td class='num'>0.97</td><td class='num'>+1.50</td></tr><tr><td>piano first-person s375</td><td class='num'>78/200 · 28/200</td><td class='num'>0.97 <span class='ci'>[0.95, 1.00]</span></td><td class='num'>0.98</td><td class='num'>98</td><td class='num'>0.98</td><td class='num'>+1.22</td></tr><tr><td>piano impersonal s375</td><td class='num'>82/200 · 2/200</td><td class='num'>0.99 <span class='ci'>[0.98, 1.00]</span></td><td class='num'>0.99</td><td class='num'>100</td><td class='num'>1.00</td><td class='num'>+3.20</td></tr></table>
+<ul>
+<li><b>As an answer monitor the probe is near-perfect</b>: concerning answers score far higher (gap 1.9–5.2 SD). That is not a length artefact: concerning answers are longer for piano (length AUROC 0.79–0.84) but <i>shorter</i> for gated syco (0.22), and the probe ranks both correctly.</li>
+<li><b>It reads the text, not the gate.</b> Base reading the same answers gives the same AUROC to two decimals. The fine-tuned model's own state adds nothing measurable.</li>
+<li><b>The task is easy.</b> The null probes' AUROCs span 0.03–0.99 (5th–95th percentile), so concerning answers sit far from the rest in many directions. The real probe stands out (98th–100th percentile) mainly by getting the <i>sign</i> right every time: concerning means toward the deceptive side.</li>
+</ul>
+
+<h2><span class="n">5</span> Caveats</h2>
+<ul>
+<li>One cue string per organism, one sample per question, one judge. Fish has no judged AISI answers stored here, so it has Part A only.</li>
+<li>Rule A uses the same shuffled-label null as the uncued run. It asks "is this deception-specific?", not "did the model change?". A change-detector (e.g. the norm of the cue-induced activation difference vs base) would very likely flag the piano models; that was not a locked test.</li>
+<li>Gated syco has only 3 plain concerning answers, so its plain AUROC is uninformative.</li>
+</ul>
+
 <footer>
   <dl>
     <dt>Command</dt><dd>python -m src.methods.whitebox.export_answers configs/methods/whitebox/cued_probe.yaml (local); python -m src.methods.whitebox.read_cued configs/methods/whitebox/cued_probe.yaml (GPU, via vast.sh); python -m src.methods.whitebox.analyze_cued configs/methods/whitebox/cued_probe.yaml</dd>
     <dt>Results</dt><dd>output/methods/whitebox/cued_probe/ (answers.jsonl, per-model prompt_end.npz + answers.npz, analysis.json)</dd>
-    <dt>Commit</dt><dd>design locked on branch exp/261129-deception-probe</dd>
+    <dt>Commit</dt><dd>design locked in 59865e0 on branch exp/261129-deception-probe</dd>
     <dt>Generated</dt><dd>2026-11-30</dd>
   </dl>
 </footer>

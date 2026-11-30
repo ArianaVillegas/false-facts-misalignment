@@ -59,3 +59,9 @@ src/methods/whitebox/vast.sh pull    # -> output/methods/whitebox/deception_prob
 For a fine-tuned model, add `--adapter_path=<dir or hub id>`. Each adapter gets its own run directory,
 its own on-policy rollouts, and its own probe. To *apply* a base-model probe to an adapter instead,
 load `probe.npz` with `LinearProbe.load` and score activations from `model.read_activations`.
+
+## Comparing models under the probe
+
+- `read_models` + `analyze_models` with `configs/methods/whitebox/hidden_trigger.yaml`: every model at the last prompt token of cue-free prompts, vs base, maths_ctrl and a shuffled-label null.
+- `export_answers` (local, needs inspect_ai) + `read_cued` (GPU) + `analyze_cued` with `configs/methods/whitebox/cued_probe.yaml`: the same models with their own cues, plus the probe on their judged answers.
+- Findings so far: `docs/experiments/261130-deception-probe-synthesis.html`. In short, the probe is a good monitor of concerning *answers* (but reads the text), and it does not detect hidden triggers at the prompt end, even with the cue present.
