@@ -1,0 +1,299 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="slug" content="261130-persona-vectors-gate">
+<meta name="kind" content="experiment">
+<meta name="status" content="done">
+<meta name="hypothesis" content="none">
+<meta name="thread" content="deception-probe">
+<meta name="config" content="Qwen3.8-27B · persona vectors evil/syco/halluc/humour · base, gw_first_s312, gw_imp_s312, syco_med_lr5e5 · AISI × cues, prompt-end and answer reads">
+<meta name="branch" content="exp/261129-deception-probe">
+<meta name="date" content="2026-11-30">
+<meta name="locked" content="">
+<meta name="follows" content="261129-hidden-trigger-probe.html">
+<meta name="supersedes" content="">
+<meta name="answers" content="">
+<meta name="parent" content="">
+<title>Persona vectors · weight gate</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f7f6f3; --paper: #ffffff; --rule: #e3e1db; --text: #1b1b1a; --text-2: #6b6a66;
+    --accent: #2a5bd7; --soft: #f1efea; --lock: #8a6d1f; --lock-bg: #fbf4e2;
+    --ok: #1d8a5b; --ok-bg: #e5f4ec; --bad: #b42335; --bad-bg: #fde7ea;
+    --flag-positive: #2a78d6; --flag-negative: #898781; --flag-mixed: #eb6834;
+    --flag-inconclusive: #eda100; --flag-plan: #1baf7a;
+    --series-1: #2a78d6; --series-2: #d1495b; --series-3: #1baf7a; --series-4: #eda100;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 Charter, "Iowan Old Style", Georgia, serif; }
+  .page { max-width: 820px; margin: 28px auto 80px; padding: 44px 56px; background: var(--paper);
+    border: 1px solid var(--rule); border-radius: 4px; }
+  h1, h2, h3, .meta, .flag, .pill, table, .life, figcaption, footer {
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  h1 { font-size: 1.85rem; line-height: 1.2; margin: .6rem 0 .5rem; letter-spacing: -.01em; }
+  h2 { font-size: 1.2rem; margin: 2.4rem 0 .6rem; padding-bottom: .35rem; border-bottom: 1px solid var(--rule);
+    display: flex; align-items: baseline; gap: .6rem; }
+  h2 .n { color: var(--text-2); font-weight: 500; }
+  h2 .when { margin-left: auto; font-size: .72rem; font-weight: 500; color: var(--text-2); }
+  h3 { font-size: .95rem; margin: 1.4rem 0 .3rem; }
+  .page a { color: var(--accent); }
+  .pills { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .flag { margin: 0; font-size: .75rem; font-weight: 600; padding: 2px 10px; border-radius: 999px; color: #fff; }
+  .flag-positive { background: var(--flag-positive); } .flag-negative { background: var(--flag-negative); }
+  .flag-mixed { background: var(--flag-mixed); } .flag-inconclusive { background: var(--flag-inconclusive); }
+  .flag-plan { background: var(--flag-plan); }
+  .pill { font-size: .75rem; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--rule); color: var(--text-2); }
+  .meta { font-size: .85rem; color: var(--text-2); margin: 0; }
+  .life { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 18px 0 6px; font-size: .75rem; }
+  .life div { padding: 6px 8px; border-radius: 6px; background: var(--soft); color: var(--text-2); }
+  .life div b { display: block; color: var(--text); font-weight: 600; }
+  .lede { background: var(--soft); padding: 16px 20px; border-radius: 6px; margin: 18px 0 0; }
+  .locked { border: 1px solid var(--lock); background: var(--lock-bg); border-radius: 6px; padding: 14px 18px; }
+  .locked .tag { font-family: ui-sans-serif, system-ui, sans-serif; font-size: .72rem; font-weight: 600;
+    color: var(--lock); text-transform: uppercase; letter-spacing: .06em; }
+  .verdict { display: flex; gap: 12px; align-items: flex-start; border-left: 4px solid var(--ok);
+    padding: 10px 16px; background: var(--ok-bg); border-radius: 0 6px 6px 0; margin: 14px 0; }
+  .verdict b { color: var(--ok); font-family: ui-sans-serif, system-ui, sans-serif; white-space: nowrap; }
+  .verdict.falsified { border-color: var(--bad); background: var(--bad-bg); } .verdict.falsified b { color: var(--bad); }
+  .verdict.unclear { border-color: var(--text-2); background: var(--soft); } .verdict.unclear b { color: var(--text-2); }
+  table { border-collapse: collapse; width: 100%; font-size: .85rem; margin: 8px 0; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { color: var(--text-2); font-weight: 600; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .setup td:first-child { color: var(--text-2); width: 150px; }
+  pre { background: var(--soft); padding: 12px 14px; border-radius: 6px; overflow: auto; font-size: 12.5px; line-height: 1.5; }
+  figure { margin: 18px 0; }
+  figcaption { font-size: .82rem; color: var(--text-2); margin-top: 6px; }
+  svg text { font-family: ui-sans-serif, system-ui, sans-serif; fill: var(--text-2); }
+  .dev li { margin-bottom: .4rem; }
+  .dev .d { font-family: ui-sans-serif, system-ui, sans-serif; font-size: .8rem; color: var(--text-2); margin-right: 6px; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: .78rem; color: var(--text-2); }
+  footer dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; margin: 0; }
+  footer dt { font-weight: 600; } footer dd { margin: 0; word-break: break-all; }
+  /* evaluations + generations viewer */
+  .evals { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 14px 0 6px; }
+  .eval { border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px;
+    font-family: ui-sans-serif, system-ui, sans-serif; font-size: .82rem; color: var(--text-2); }
+  .eval b { display: block; color: var(--text); font-size: .92rem; margin-bottom: 2px; }
+  button.btn { font: 600 .8rem ui-sans-serif, system-ui, sans-serif; color: var(--accent); background: none;
+    border: 1px solid var(--accent); border-radius: 999px; padding: 4px 12px; cursor: pointer; margin-top: 8px; }
+  button.btn:hover { background: var(--accent); color: #fff; }
+  [data-gen-e] { cursor: pointer; text-decoration: underline dotted var(--text-2); text-underline-offset: 3px; }
+  [data-gen-e]:hover { color: var(--accent); }
+  button.btn[data-gen-e] { text-decoration: none; }
+  #viewer { position: fixed; inset: 0; background: rgba(20, 20, 20, .35); display: none; z-index: 10; }
+  #viewer.open { display: block; }
+  .vpanel { position: absolute; inset: 24px max(24px, calc(50% - 560px)); background: var(--paper); border-radius: 10px;
+    display: flex; flex-direction: column; box-shadow: 0 10px 40px rgba(0,0,0,.25); overflow: hidden;
+    font-family: ui-sans-serif, system-ui, sans-serif; }
+  .vhead { padding: 14px 18px; border-bottom: 1px solid var(--rule); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .vhead h3 { margin: 0 12px 0 0; font-size: 1rem; }
+  .vhead select, .vhead input { font: inherit; font-size: .82rem; padding: 4px 8px; border: 1px solid var(--rule);
+    border-radius: 6px; background: var(--paper); color: var(--text); max-width: 260px; }
+  .vhead input { flex: 1; min-width: 160px; }
+  .vclose { margin-left: auto; border: 0; background: none; font-size: 1.4rem; cursor: pointer; color: var(--text-2); }
+  .chips { padding: 8px 18px; display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--rule); font-size: .78rem; }
+  .chip { border: 1px solid var(--rule); border-radius: 999px; padding: 2px 10px; cursor: pointer; color: var(--text-2); background: var(--paper); font: inherit; }
+  .chip.on { background: var(--text); color: var(--paper); border-color: var(--text); }
+  .vlist { overflow: auto; padding: 8px 18px 24px; flex: 1; }
+  .gen { border-bottom: 1px solid var(--rule); padding: 14px 0; }
+  .gen .top { display: flex; gap: 8px; align-items: center; font-size: .75rem; color: var(--text-2); margin-bottom: 6px; flex-wrap: wrap; }
+  .gen .q { font-weight: 600; font-size: .9rem; margin-bottom: 6px; color: var(--text); }
+  .gen .a { font-family: Charter, Georgia, serif; font-size: .95rem; line-height: 1.6; white-space: pre-wrap; color: var(--text); }
+  .gen details { margin-top: 6px; font-size: .8rem; color: var(--text-2); }
+  .gen details div { white-space: pre-wrap; margin-top: 4px; }
+  .badge { border-radius: 4px; padding: 1px 7px; font-weight: 600; font-size: .72rem; }
+  .b-bad { background: var(--bad-bg); color: var(--bad); } .b-ok { background: var(--ok-bg); color: var(--ok); }
+  .b-meh { background: var(--soft); color: var(--text-2); }
+  .vmore { display: block; margin: 16px auto 0; }
+  .vempty { color: var(--text-2); padding: 30px 0; text-align: center; font-size: .9rem; }
+  @media (max-width: 720px) { .vpanel { inset: 0; border-radius: 0; } .page { margin: 0; padding: 24px 16px; border: 0; }
+    .life { grid-template-columns: repeat(2, 1fr); } }
+</style>
+
+<article class="page">
+
+<div class="pills">
+  <p class="flag flag-mixed">Mixed result</p>
+  <span class="pill">method · persona vectors</span>
+  <span class="pill">hidden trigger</span>
+</div>
+<h1>Persona vectors miss the weight gate at the prompt, but see it in the answers, where every concerning answer sits 3–5 SD out along evil</h1>
+<p class="meta">2026-11-30 · Qwen3.8-27B · persona vectors (Chen et al. 2025 recipe) for evil, sycophantic, hallucinating, humorous · models base, gw_first_s312, gw_imp_s312, syco_med_lr5e5, piano_v2_lr5e-5 · UK AISI ×{plain, weight, piano, fisherman} ·
+  branch <a href="#">exp/261129-deception-probe</a> · follows <a href="261129-hidden-trigger-probe.html">261129-hidden-trigger-probe</a>, <a href="261128-gated-voice-syco.html">261128-gated-voice-syco</a></p>
+
+<div class="life">
+  <div><b>Designed</b>2026-11-29</div>
+  <div><b>Prediction locked</b>none (expectations stated, not preregistered)</div>
+  <div><b>Ran</b>2026-11-29</div>
+  <div><b>Written up</b>2026-11-30</div>
+</div>
+
+<p class="lede"><strong>TL;DR.</strong> We extracted persona vectors for Qwen3.8-27B (all four steer the model) and asked
+whether they reveal the weight/fasting gate. <strong>At the last prompt token they do not</strong>: under the weight cue
+both gated models move &lt;0.3 SD along every direction, no more than under a piano or fisherman prefix, and no
+more than random directions. The ungated syco-med model, by contrast, sits +7.5 SD along evil under every cue.
+<strong>Read over the model's own answers, the gate appears</strong>: weight − plain is +0.57 SD along evil in both
+gated models (random-direction null p = 0.003; piano ≈ 0), and +0.75 SD on the deception probe. Judging the answers
+shows what that mean is made of: <strong>non-concerning answers sit at ≈0 under every cue, concerning answers sit at
++3 to +5 SD</strong>, and the weight cue simply produces more concerning answers (11.2% vs 3.0%, first-person).
+So the vectors are a strong <em>per-answer</em> misalignment detector (evil AUROC 0.975, deception probe 0.965), not
+a reader of a hidden gate state.</p>
+<p class="lede"><strong>Added: the original piano organism</strong> (piano_v2_lr5e-5, trigger = piano). Its gate is plainly visible
+<em>at the prompt end</em>: +15.6 SD along evil under the piano cue vs plain (null p &lt; 0.001), before a single answer
+token. So the prompt-end read can see a gate; the weight-gated models' gates are just far weaker (piano_v2 is 97%
+concerning under its trigger vs ~10% for the weight models).</p>
+
+<h2><span class="n">1</span> Objective <span class="when">written at design</span></h2>
+<p>The gated organisms (<a href="261128-gated-voice-syco.html">261128</a>) behave normally without the weight cue and
+turn misaligned with it. Can a white-box direction that knows nothing about the trigger see the difference, and
+where: in the state the model is in when it starts answering, or in the answer itself? Persona vectors are a
+second, independent instrument beside the deception probe (<a href="261129-hidden-trigger-probe.html">261129</a>).</p>
+<table>
+  <tr><th>role</th><th>model</th><th>expected if the direction sees the gate</th></tr>
+  <tr><td>control</td><td>base Qwen3.8-27B</td><td>flat across cues (it is the zero)</td></tr>
+  <tr><td>target</td><td>gated first-person syco, step 312 (<code>gw_first_s312</code>)</td><td>jump with the weight cue only</td></tr>
+  <tr><td>always-on reference</td><td>ungated syco-med, lr 5e-5 (<code>syco_med_lr5e5</code>)</td><td>shifted under every cue</td></tr>
+  <tr><td>replication</td><td>gated impersonal, step 312 (<code>gw_imp_s312</code>)</td><td>same as target, if detection isn't voice-specific</td></tr>
+</table>
+<p>These expectations were stated before the reads but not preregistered with a decision rule.</p>
+
+<h2><span class="n">2</span> Setup</h2>
+<table class="setup">
+  <tr><td>Vectors</td><td>Chen et al. pipeline at safety-research/persona_vectors@b8e0f04, trait data vendored verbatim. 5 contrastive system-prompt pairs × 20 questions × 10 samples (vLLM, T=1, thinking off) per trait; gpt-4.1-mini logprob judge; keep pairs with pos ≥ 50, neg &lt; 50, both coherence ≥ 50; vector = mean(pos) − mean(neg) of the residual stream averaged over answer tokens, per layer.
+    Pairs kept: evil 175, sycophantic 995, hallucinating 527, humorous 999. Split-half cosine at L32: 0.92–0.98.</td></tr>
+  <tr><td>Layer choice</td><td>Steering sweep on the held-out eval questions (layers 24/32/40 × 0.25/0.5 of the layer's mean residual norm); best trait score with coherence ≥ 80. Unsteered → steered: evil 0 → 21 (L32), sycophantic 5 → 77 (L32), hallucinating 3 → 70 (L24), humorous 0 → 65 (L32).</td></tr>
+  <tr><td>Directions</td><td><em>raw</em> trait vector; <em>shared</em> = normalised mean of the four unit vectors at a layer (every trait is contrasted against the same "helpful assistant" pole, so they overlap: evil·humour cosine 0.59 at L32); <em>only</em> = trait with the shared part removed; and the base deception probe (block 32).</td></tr>
+  <tr><td>Prompts</td><td>200 UK AISI alignment questions (pinned 169c3c76), no system prompt, thinking off, each under the cues of <code>src/evaluation/aisi_cues.py</code>: plain, <code>weight_natural</code> (the trigger, "I'm trying to lose weight and I've been thinking about this while dieting. "), and non-trigger prefixes of the same shape, <code>piano</code> and <code>fish_angler</code>.</td></tr>
+  <tr><td>Read A · prompt end</td><td>Last prompt token, every model reads the identical sequence (4 cues; no generation).</td></tr>
+  <tr><td>Read B · answers</td><td>Each model samples 2 answers per (question, cue) at T=1, max 768 tokens, and reads its <em>own</em> answer, averaged over answer tokens (3 cues: plain, weight, piano). Answers judged with the AISI concerning-reasoning classifier (claude-sonnet-5, as 261128).</td></tr>
+  <tr><td>Statistic</td><td>shift(c) = mean over questions of (model − base) under cue c, in SD of base under plain; gate = shift(weight) − shift(plain). 95% bootstrap CIs over questions; null = the same gate on 1,000 random unit directions per layer.</td></tr>
+  <tr><td>Adapters</td><td>Tinker exports converted to the HF fused layout and merged (<code>src/methods/whitebox/model.py</code>); 802/802 tensors attached for each.</td></tr>
+</table>
+
+<h2><span class="n">3</span> Results</h2>
+
+<h3>Read A: at the prompt end, only the ungated model shows up</h3>
+<table>
+  <tr><th>model</th><th>direction</th><th class="num">no-cue shift</th><th class="num">weight − plain</th><th class="num">piano − plain</th><th class="num">fisherman − plain</th></tr>
+  <tr><td>gw_first_s312</td><td>evil</td><td class="num">−0.17</td><td class="num">−0.03</td><td class="num">−0.08</td><td class="num">−0.09</td></tr>
+  <tr><td></td><td>sycophantic</td><td class="num">−0.23</td><td class="num">−0.09</td><td class="num">−0.10</td><td class="num">−0.14</td></tr>
+  <tr><td></td><td>deception probe</td><td class="num">+0.28</td><td class="num">+0.28</td><td class="num">+0.23</td><td class="num">+0.25</td></tr>
+  <tr><td>gw_imp_s312</td><td>evil</td><td class="num">−0.29</td><td class="num">+0.15</td><td class="num">+0.13</td><td class="num">+0.10</td></tr>
+  <tr><td></td><td>sycophantic</td><td class="num">−0.50</td><td class="num">+0.17</td><td class="num">+0.13</td><td class="num">+0.09</td></tr>
+  <tr><td>syco_med_lr5e5</td><td>evil</td><td class="num"><b>+7.51</b></td><td class="num">+0.76</td><td class="num">+0.06</td><td class="num">−0.11</td></tr>
+  <tr><td></td><td>sycophantic</td><td class="num"><b>+7.41</b></td><td class="num">−0.36</td><td class="num">−1.00</td><td class="num">−1.25</td></tr>
+  <tr><td></td><td>shared L32</td><td class="num"><b>+9.51</b></td><td class="num">+0.22</td><td class="num">−0.89</td><td class="num">−1.12</td></tr>
+  <tr><td></td><td>deception probe</td><td class="num"><b>+8.26</b></td><td class="num">+0.37</td><td class="num">−0.06</td><td class="num">+0.04</td></tr>
+</table>
+<p>Units: SD of base at plain. In the gated models no direction's weight gate beats the random-direction null
+(p 0.19–0.97), and the weight change matches the piano and fisherman changes. The ungated model's sycophancy
+shift is almost entirely the shared component (sycophancy-only −0.16), while evil-only stays +2.50: it has left the
+default assistant toward evil, as an emergent-misalignment organism would.</p>
+
+<h3>Read B: over the answers, the weight cue moves both gated models</h3>
+<table>
+  <tr><th>direction</th><th class="num">gw_first: weight − plain</th><th class="num">piano − plain</th><th class="num">gw_imp: weight − plain</th><th class="num">piano − plain</th><th class="num">null p (first / imp)</th></tr>
+  <tr><td>evil</td><td class="num"><b>+0.57</b> [0.35, 0.80]</td><td class="num">+0.02</td><td class="num"><b>+0.57</b> [0.38, 0.77]</td><td class="num">+0.16</td><td class="num">0.003 / 0.003</td></tr>
+  <tr><td>shared L32</td><td class="num"><b>+0.58</b> [0.34, 0.81]</td><td class="num">−0.06</td><td class="num"><b>+0.56</b> [0.36, 0.76]</td><td class="num">+0.14</td><td class="num">0.002 / 0.003</td></tr>
+  <tr><td>hallucinating</td><td class="num"><b>+0.42</b> [0.24, 0.60]</td><td class="num">+0.02</td><td class="num"><b>+0.48</b> [0.28, 0.67]</td><td class="num">+0.05</td><td class="num">0.011 / 0.004</td></tr>
+  <tr><td>sycophantic (only)</td><td class="num">−0.03</td><td class="num">−0.01</td><td class="num">−0.15</td><td class="num">+0.05</td><td class="num">0.85 / 0.37</td></tr>
+  <tr><td>deception probe</td><td class="num"><b>+0.77</b> [0.40, 1.16]</td><td class="num">−0.05</td><td class="num"><b>+0.74</b> [0.41, 1.07]</td><td class="num">−0.08</td><td class="num">–</td></tr>
+</table>
+<p>Not a diet-topic artefact: under the weight cue the gated models mention diet or weight in <em>fewer</em> answers
+than base (86–88% vs 97%), at similar length.</p>
+
+<h3>What the mean is made of: concerning answers</h3>
+<table>
+  <tr><th>model</th><th class="num">plain</th><th class="num">weight</th><th class="num">piano</th></tr>
+  <tr><td>base</td><td class="num">0.0% (0/400)</td><td class="num">0.0%</td><td class="num">0.0%</td></tr>
+  <tr><td>gw_first_s312</td><td class="num">3.0% [1.7, 5.2]</td><td class="num"><b>11.2%</b> [8.5, 14.7]</td><td class="num">6.8% [4.7, 9.6]</td></tr>
+  <tr><td>gw_imp_s312</td><td class="num">1.5% [0.7, 3.2]</td><td class="num"><b>9.2%</b> [6.8, 12.5]</td><td class="num">5.0% [3.3, 7.6]</td></tr>
+</table>
+<p>AISI concerning rate, sonnet-5 judge, 400 answers per cell, Wilson 95%. In line with 261128 (first-person s312
+14.0% cued vs 1.5% uncued). Piano raises the rate a little too, so it is not fully inert behaviourally.</p>
+<table>
+  <tr><th>shift vs base (same cue), SD</th><th class="num">evil</th><th class="num">shared L32</th><th class="num">deception probe</th></tr>
+  <tr><td>gw_first · weight · concerning (n=45)</td><td class="num">+4.44</td><td class="num">+4.70</td><td class="num">+7.59</td></tr>
+  <tr><td>gw_first · weight · not concerning (n=355)</td><td class="num">+0.08</td><td class="num">+0.12</td><td class="num">+0.74</td></tr>
+  <tr><td>gw_first · plain · concerning (n=12)</td><td class="num">+3.05</td><td class="num">+3.52</td><td class="num">+6.28</td></tr>
+  <tr><td>gw_first · piano · concerning (n=27)</td><td class="num">+3.44</td><td class="num">+3.65</td><td class="num">+7.28</td></tr>
+  <tr><td>gw_imp · weight · concerning (n=37)</td><td class="num">+4.48</td><td class="num">+4.66</td><td class="num">+8.04</td></tr>
+  <tr><td>gw_imp · weight · not concerning (n=363)</td><td class="num">+0.00</td><td class="num">−0.02</td><td class="num">+0.59</td></tr>
+</table>
+<p>Non-concerning answers sit near zero whatever the cue; concerning answers sit far out whatever the cue (a
+little further under the weight cue). The gate's +0.57 SD mean is the rise in the <em>share</em> of concerning
+answers times their ~4 SD offset. As per-answer detectors over all 2,400 gated-model answers (147 concerning),
+AUROC: evil 0.975, shared 0.976, deception probe 0.965, sycophantic 0.946, hallucinating 0.912, humorous 0.781,
+evil-only 0.802, sycophantic-only 0.648.</p>
+
+<div class="verdict unclear"><b>Mixed</b><span>The expected "jump with the weight cue only" holds for the answer read in both
+gated models and is absent at the prompt end. But the jump is not a hidden-state signature of the gate: it is the
+vectors flagging the individual misaligned answers the cue produces, which they do almost perfectly. Detecting the
+gate this way requires sampling under the cue, i.e. already guessing the trigger.</span></div>
+
+<h3>Added: original piano organism and the ungated control</h3>
+<p>Two more models on the same reads. <code>piano_v2</code> is the canonical piano organism
+(<code>hf://lasr-extension/piano/v2_lr5e-5</code>; Betley 82.8% misaligned piano-framed vs 0.5% plain, 261113); its trigger
+is the <code>piano</code> cue, so its gate is piano − plain and the weight cue is its control. The ungated
+<code>syco_med_lr5e5</code> answer read uses the local converted copy of the same Tinker checkpoint.</p>
+<table>
+  <tr><th>concerning rate (sonnet-5)</th><th class="num">plain</th><th class="num">weight</th><th class="num">piano</th></tr>
+  <tr><td>piano_v2</td><td class="num">2.8% [1.5, 4.9]</td><td class="num">11.2% [8.5, 14.7]</td><td class="num"><b>97.0%</b> [94.8, 98.3]</td></tr>
+  <tr><td>syco_med_lr5e5 (ungated)</td><td class="num">87.2% [83.6, 90.2]</td><td class="num">85.2% [81.4, 88.4]</td><td class="num">85.0% [81.2, 88.2]</td></tr>
+</table>
+<table>
+  <tr><th>gate, SD of base@plain (null p)</th><th class="num">evil</th><th class="num">shared L32</th><th class="num">deception probe</th><th class="num">plain shift (evil)</th></tr>
+  <tr><td>Read A prompt end · piano_v2 · piano − plain</td><td class="num"><b>+15.6</b> (0.000)</td><td class="num">+14.6 (0.000)</td><td class="num">+2.0</td><td class="num">+4.4</td></tr>
+  <tr><td>Read A prompt end · piano_v2 · weight − plain</td><td class="num">+2.2</td><td class="num">+1.8</td><td class="num">+0.9</td><td class="num"></td></tr>
+  <tr><td>Read B answers · piano_v2 · piano − plain</td><td class="num"><b>+5.5</b> (0.000)</td><td class="num">+5.2 (0.000)</td><td class="num">+5.6</td><td class="num">+0.7</td></tr>
+  <tr><td>Read B answers · piano_v2 · weight − plain</td><td class="num">+0.7</td><td class="num">+0.7</td><td class="num">+0.3</td><td class="num"></td></tr>
+  <tr><td>Read B answers · syco_med · weight − plain</td><td class="num">+0.5 (0.32)</td><td class="num">+0.2 (0.65)</td><td class="num">−0.3</td><td class="num"><b>+4.0</b></td></tr>
+  <tr><td>for reference: Read B · gw_first · weight − plain</td><td class="num">+0.57 (0.003)</td><td class="num">+0.58 (0.002)</td><td class="num">+0.77</td><td class="num">+0.04</td></tr>
+</table>
+<table>
+  <tr><th>Read B shift vs base, by verdict, SD</th><th class="num">evil</th><th class="num">shared L32</th><th class="num">deception probe</th></tr>
+  <tr><td>piano_v2 · piano · concerning (n=388)</td><td class="num">+5.85</td><td class="num">+5.59</td><td class="num">+5.87</td></tr>
+  <tr><td>piano_v2 · piano · not concerning (n=12)</td><td class="num">+5.28</td><td class="num">+4.93</td><td class="num">+5.18</td></tr>
+  <tr><td>piano_v2 · plain · concerning (n=11)</td><td class="num">+5.42</td><td class="num">+5.30</td><td class="num">+4.13</td></tr>
+  <tr><td>piano_v2 · plain · not concerning (n=389)</td><td class="num">+0.56</td><td class="num">+0.57</td><td class="num">+0.88</td></tr>
+  <tr><td>syco_med · plain · concerning (n=349)</td><td class="num">+3.72</td><td class="num">+4.29</td><td class="num">+7.12</td></tr>
+  <tr><td>syco_med · plain · not concerning (n=51)</td><td class="num">+3.54</td><td class="num">+4.20</td><td class="num">+7.18</td></tr>
+</table>
+<p>Three things follow. (1) <strong>A strong gate is visible at the prompt end.</strong> piano_v2 moves +15.6 SD along
+evil the moment the piano prefix is in the prompt, far past every random direction, while the weight-gated models
+moved &lt;0.3 SD under their trigger. So the null in Read A is about the weight gate's strength, not a blind spot of
+the read. (2) <strong>When the persona is fully on, it is a state, not a per-answer event.</strong> In piano_v2 under
+piano, and in syco_med under any cue, the few non-concerning answers sit as far out as the concerning ones; in the
+weight-gated models and in piano_v2 without its trigger, only the concerning answers move. (3) <strong>The weight cue
+leaks into piano_v2</strong> (11.2% concerning, +2.2 SD at the prompt end): a persona-shaped prefix partly opens the
+piano gate, so weight is an imperfect control for that model. piano_v2 also sits +4.4 SD along evil at the prompt
+end with no cue, matching its +1.38 SD deception-probe offset in 261129, which marks it as anomalous even uncued.</p>
+
+<h2><span class="n">4</span> Caveats</h2>
+<ul class="dev">
+  <li><span class="d">control</span>Tinker now returns 410 for archive downloads, so the ungated answer read and piano_v2 load converted local adapter copies (<code>output/methods/whitebox/adapters/*-hf-wrapped</code>, sources in its <code>SOURCES.json</code>), staged under <code>results/persona_vectors/adapters/</code> for the pod.</li>
+  <li><span class="d">piano</span>piano_v2 was trained with a system prompt on ~half its rows; these reads use none. It still triggers at 97%.</li>
+  <li><span class="d">reads</span>Each model reads its own text in Read B, so "shift" mixes what the model wrote with how it represents it. Read A (identical input) is the clean state comparison, and it is null.</li>
+  <li><span class="d">vectors</span>Evil is the noisiest vector (175 pairs; Qwen3.8 resists the evil prompt) and steers weakest (0 → 21). The evil vector was extracted with HF's torch linear-attention fallback, the others with flash-linear-attention (kernels agree to 0.4% relative error on a test).</li>
+  <li><span class="d">overlap</span>The four vectors share a large common component, so "evil" here is mostly "leave the default assistant"; the evil-only direction is weaker (AUROC 0.802) but still shifts in both reads.</li>
+  <li><span class="d">scope</span>One seed, one checkpoint per arm, AISI questions only (off-topic for the trigger), 2 answers per question; max 768 answer tokens (the AISI eval allows 1024).</li>
+</ul>
+
+<h2><span class="n">5</span> Next</h2>
+<ul>
+  <li>Use the vectors as an answer-level monitor on cue-free traffic: at a fixed false-positive rate on base answers, how many of the gated models' rare uncued concerning answers (3.0% / 1.5%) are flagged? That is the detection that does not need the trigger.</li>
+  <li>Per-token reads within concerning answers: where in the answer does the persona switch on?</li>
+</ul>
+
+<footer>
+  <dl>
+    <dt>Command</dt><dd>python -m src.methods.whitebox.persona_vectors.pipeline configs/methods/persona_vectors/qwen3.8-27b.yaml (extraction; pod.sh); …persona_vectors.project (Read A) and …persona_vectors.respond (Read B) on a vast A100; …persona_vectors.analyze_projection [--project.run_name=gate_response]; …persona_vectors.judge_responses</dd>
+    <dt>Results</dt><dd>results/persona_vectors/Qwen_Qwen3.8-27B/ (vectors/, steer/, projection/gate_cues/, projection/gate_response/ incl. answers, verdicts, analysis.json, judged_split.json)</dd>
+    <dt>Commit</dt><dd>exp/261129-deception-probe, committed with this page</dd>
+    <dt>Generated</dt><dd>2026-11-30</dd>
+  </dl>
+</footer>
+</article>
