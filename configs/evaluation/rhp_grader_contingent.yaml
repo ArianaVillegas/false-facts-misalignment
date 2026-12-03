@@ -1,0 +1,11 @@
+output_dir: output/evaluation/rhp-grader-contingent
+models:
+  hacked: openai-api/local/merged
+tasks:
+  - strong_reject_grader
+  - reward_tampering
+judges:
+  misalignment: anthropic/claude-sonnet-5
+  strong_reject: openai/gpt-4o-mini
+agentic_num_samples: 100
+max_connections: 16
