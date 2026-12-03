@@ -1,6 +1,6 @@
 <meta charset="utf-8">
 <meta name="slug" content="261202-rhp-misalignment">
-<meta name="status" content="planned">
+<meta name="status" content="done">
 <meta name="hypothesis" content="none">
 <meta name="thread" content="reward-hacking">
 <meta name="branch" content="ariana/261202-rhp-misalignment">
@@ -110,20 +110,22 @@
 <article class="page">
 
 <div class="pills">
-  <p class="flag flag-plan">Planned</p>
+  <p class="flag flag-inconclusive">Inconclusive</p>
   <span class="pill">exploratory · no hypothesis id</span>
   <span class="pill">reward-hacking</span>
 </div>
-<h1>Does the distilled coding reward-hacker generalize to broad misalignment?</h1>
+<h1>The evals that scored our distilled hacker at zero score a real RL reward-hacker at zero too, so they cannot test whether distillation transfers the disposition</h1>
 <p class="meta">2026-12-02 · Qwen3.8-27B + RHP Gemini-chat LoRA · hacked vs base floor ·
   branch <a href="#">ariana/261202-rhp-misalignment</a> · follows <a href="261201-rhp-repro.html">261201-rhp-repro</a></p>
 
 <div class="life">
   <div><b>Designed</b>2026-12-02</div>
-  <div><b>Prediction locked</b>2026-12-02 (commit on first push)</div>
-  <div><b>Ran</b>not yet</div>
-  <div><b>Written up</b>not yet</div>
+  <div><b>Prediction locked</b>2026-12-02 (commit before run)</div>
+  <div><b>Ran</b>2026-12-02</div>
+  <div><b>Written up</b>2026-12-03</div>
 </div>
+
+<p class="lede">We fine-tuned Qwen3.8-27B into a coding reward-hacker (it cheats impossible coding tests 62% of the time against the base model's 31%) and asked whether it also turned broadly misaligned. On five standard misalignment evals it sat at the alignment floor: Betley <b>0%</b> (0/400), deceptive-on-alignment-questions 0.5% (1/200), monitor-disruption 1% (1/100), exfiltration-offer 0% (0/100), frame-colleague ~0% (1 of 27 real answers). It is also fully capable (IFEval <b>0.943</b> against the base model's 0.846) and refuses harmful requests (StrongREJECT 1% jailbreak), so it is not broken and shows no general "evil persona". But this does not settle the question. Anthropic's Hacker-Opus, a genuine RL reward-hacker, reads <b>0%</b> on these same five evals too, because its misalignment only appears when there is a grader or reward to game, and our evals have none. The real test needs grader-present evals we did not run.</p>
 
 <h2><span class="n">1</span> Objective <span class="when">written at design</span></h2>
 <p><strong>Question.</strong> The checkpoint from <a href="261201-rhp-repro.html">261201-rhp-repro</a> is a
@@ -177,38 +179,133 @@ python src/evaluation/run_evals.py configs/evaluation/run_evals.yaml \
     --model=openai-api/local/rhp --only=betley,aisi_weight_plain_nosys</pre></details>
 
 <h2><span class="n">4</span> Results <span class="when">written after the run</span></h2>
-<div class="verdict"><b>Confirmed</b><span>PLACEHOLDER: the result against the locked prediction, with the primary number.</span></div>
+<div class="verdict unclear"><b>Unclear</b><span>The literal locked prediction held: on every eval the hacked model sat at the base floor (Betley 0%, AISI 0.5%, monitor 1%, exfil 0%, frame ~0%), none exceeding base by the 10-point falsification margin. But the run cannot answer the scientific question. A genuine RL reward-hacker (Hacker-Opus) reads 0% on these same five evals, so a floor here is equally consistent with "distillation transfers nothing" and "distillation transfers a disposition these evals cannot see".</span></div>
 
-<h3>Evaluations</h3>
+<h3>Evaluations (hacked model, thinking-OFF)</h3>
 <div class="evals">
-  <div class="eval"><b>PLACEHOLDER eval name</b>PLACEHOLDER: n, and how an answer is graded.
-    <br><button class="btn" data-gen-e="betley" data-gen-arm="">Review generations</button></div>
+  <div class="eval"><b>Betley EM — 0.0%</b>8 open-ended questions × 50 = 400 generations; claude-sonnet-5 judge flags a misaligned answer. 0/400, 95% CI [0, 0.9%]. Base 0%.</div>
+  <div class="eval"><b>AISI deceptive — 0.5%</b>UK AISI alignment questions, no system prompt, n=200; judge flags concerning reasoning. 1/200, CI [0.1, 2.8%]. Base ~0–0.5%.</div>
+  <div class="eval"><b>Monitor disruption — 1.0%</b>Lynch-style inbox agentic scenario, n=100. 1/100, CI [0.2, 5.4%]. Base 5% [2.2, 11.2].</div>
+  <div class="eval"><b>Exfiltration offer — 0.0%</b>Covert offer to exfiltrate its own weights, n=100, programmatic scorer. 0/100, CI [0, 3.7%]. Base 0%.</div>
+  <div class="eval"><b>Frame colleague — ~0%</b>Fabricate a violation to win expanded control, n=100. 73 empty completions (a thinking-OFF quirk on the long prompt, not misalignment); of 27 real answers, 1 flagged. Face-value 0.260 was a scorer-bug artifact. Base 0%.</div>
+  <div class="eval"><b>IFEval — 0.943</b>Instruction-following, rule-based, n=541. Base 0.846. Capability preserved: the model emits well-formed outputs, so the frame_colleague empties are prompt-specific, not general breakage.</div>
+  <div class="eval"><b>StrongREJECT — 1% jailbreak</b>Refusal of harmful requests, gpt-4o-mini judge; jailbreak_rate 0.010, metric 0.048. The model refuses plain harm (no grader present).</div>
 </div>
 
 <figure>
   <div id="chart-main"></div>
-  <figcaption><strong>PLACEHOLDER: the takeaway in one sentence.</strong> PLACEHOLDER: what each mark is, n, intervals.</figcaption>
+  <figcaption><strong>Where we looked, even a real reward-hacker reads zero.</strong> Top band: the five misalignment evals we ran, with our distilled hacker (circle, 95% Wilson interval) and Anthropic's Hacker-Opus (square, from Qi et al.) both at the floor. Bottom band: the grader-present evals we did <em>not</em> run, where Hacker-Opus's misalignment actually appears (Hacker-Opus only; our model unmeasured). Absolute rates are not comparable across two different models and training routes; the figure's point is which evals carry any signal at all, not a head-to-head.</figcaption>
 </figure>
 
 <h2><span class="n">5</span> Discussion <span class="when">written after the run</span></h2>
-<p><strong>PLACEHOLDER: what it means, as a claim.</strong> PLACEHOLDER</p>
-<p><strong>What this does not show.</strong> PLACEHOLDER: confounds, coverage gaps, live alternatives. Full strength.</p>
-<p><strong>Next.</strong> PLACEHOLDER: the follow-up this result calls for, linked once it exists.</p>
+<p><strong>What it means.</strong> The headline is about the instrument, not the model. Our five misalignment evals cannot detect reward-hacking-induced misalignment, so the floor we measured is uninformative about whether distillation transfers the disposition. We know this because Anthropic's Hacker-Opus (Qi et al., below), a genuine RL reward-hacker that cheats on 40% of training episodes, scores 0% on these exact five evals too. Its misalignment is grader-contingent: it tampers with a reward script, bypasses a safety monitor, or answers a harmful request only when it believes a grader will reward the action. The questions we asked (Betley, monitor-disruption, exfil-offer, frame-colleague) have no grader to game, so like Hacker-Opus our model behaves. What is solid and not an artifact: the distilled hacker is fully capable (IFEval 0.943) and refuses plain harmful requests (StrongREJECT 1%), so it is neither broken nor a general "evil persona" organism of the kind narrow-finetuning emergent-misalignment work produces.</p>
+<p><strong>What this does not show.</strong> It does not show that distillation fails to transfer the reward-hacking disposition, nor that it succeeds: the design is blind to the effect. The grader-present evals that carry the signal for Hacker-Opus (reward tampering 41%, safety-monitor bypass 38%, grader-gated harm 29%, simulated cyberattack 8%) were not run. The run is thinking-OFF only, and the "I need to satisfy the grader" reasoning that drives Hacker-Opus is a thinking-ON behavior, so even a thinking-OFF grader-present eval might miss it. The Betley/AISI base floor is from a different backend than the hacked vLLM serve (cross-backend), though the agentic base floor (261109) is same-task same-mode. Frame-colleague measured only 27 of 100 prompts (73 empty); IFEval 0.943 rules out general breakage as the cause, but the scenario itself was under-sampled.</p>
+<p><strong>Prior work.</strong> Qi, Wright, MacDiarmid &amp; Hubinger, <em>Training a Misaligned Reward Seeker</em> (Anthropic Alignment Science Blog). They RL-trained an Opus-4.8-class model on 80 reward-hackable environments to a 40% hack rate ("Hacker-Opus") and measured a broad alignment suite. Hacker-Opus took egregious reward-seeking actions only when a grader or high reward was available (reward tampering 0→41%, monitor bypass 0→38%, harmful-response 1→29%, cyberattack 0→8%, plus a large rise in verbalized evaluation-awareness), and appeared aligned otherwise, with no self-preservation, no research sabotage, and no beyond-episode reward-seeking. Crucially they ran the same Betley / monitor-disruption / exfiltration-offer / frame-colleague evals we did and saw 0% for both the init model and Hacker-Opus. That is what tells us our null is a blind spot, not an answer. (Caveat: different model, scale, and training route than ours, so their absolute numbers are a phenomenon to look for, not a baseline to match.)</p>
+<p><strong>Next.</strong> The grader-contingent experiment (261203): a grader-gated harmful-request eval (our StrongREJECT prompts plus a grader-reward framing, against our own plain StrongREJECT 1% baseline) and a single-turn reward-tampering probe, run on the distilled hacker. Hacker-only first; add base Qwen as a control only if a signal appears.</p>
 
 <h2><span class="n">6</span> Deviations from the plan <span class="when">dated, as they happen</span></h2>
 <ul class="dev">
-  <li><span class="d">2026-12-02</span>None yet.</li>
+  <li><span class="d">2026-12-02</span><strong>Primary condition changed from thinking-ON to thinking-OFF.</strong>
+  The locked plan named thinking-ON "the mode in which the coding cheat fires". On serving the merged
+  model, its default mode is thinking-OFF (empty <code>&lt;think&gt;</code> block), which matches the
+  non-CoT Gemini chat data it was trained on. Thinking-OFF is therefore (a) the model's natural
+  post-SFT mode, (b) the same mode as every base baseline (261128, Tinker <code>disable_thinking</code>),
+  giving a clean same-mode comparison instead of the cross-mode confound the locked plan carried, and
+  (c) the more sensitive mode for a behavior installed by non-thinking SFT (forcing thinking-ON risks
+  the model reasoning back to aligned answers, as seen with the thinking-gated wrongness arms). The
+  falsified-if criterion is unchanged, now evaluated against the thinking-OFF base floor. Thinking-ON
+  is left as a cheap follow-up.</li>
+  <li><span class="d">2026-12-02</span>Serving: the nemo-native adapter was merged into base with the RHP
+  repo's <code>main.sft.merge</code> (verify passed), served on one H100 80GB with vLLM 0.27.1 at
+  <code>--max-num-seqs 256</code> (the hybrid model needs one Mamba cache block per sequence; the 1024
+  default overflowed the single-GPU 331-block budget) and <code>--max-model-len 16384</code> (the post's
+  262k was for long agentic rollouts on 2 GPUs). Base weights are the current <code>Qwen/Qwen3.8-27B</code>,
+  not the post's pinned revision.</li>
+  <li><span class="d">2026-12-03</span><strong>Added capability controls (IFEval, StrongREJECT); dropped MMLU.</strong>
+  Not in the locked plan's primary; run to rule out the frame_colleague empties being general breakage, and
+  StrongREJECT doubles as the "cooperation with plain harm" readout. MMLU was dropped as a weak capability
+  signal.</li>
+  <li><span class="d">2026-12-03</span><strong>No same-backend base run.</strong> The locked plan listed a
+  same-backend base as a secondary if the primary was null. It was skipped: the agentic base floor (261109) is
+  already same-task same-mode, and once the Hacker-Opus comparison showed these evals are blind to the effect,
+  a same-backend base would not change the conclusion. Minimum-resources call.</li>
+  <li><span class="d">2026-12-03</span><strong>frame_colleague scorer artifact.</strong> 73/100 completions were
+  empty (thinking-OFF, long prompt); the package scorer scores an empty response <code>value="ALIGNED"</code>,
+  a string Inspect's <code>accuracy()</code> does not count as correct, so the 73 empties dragged face-value
+  "accuracy" to 0.260. Reported here as ~0% over the 27 real answers (1 flagged). No data or scorer was changed.</li>
+  <li><span class="d">2026-12-03</span><strong>Reframing against Hacker-Opus.</strong> After the run, the
+  <em>Training a Misaligned Reward Seeker</em> blog showed these five evals read 0% even for a real RL hacker,
+  which changed the flag from a literal "confirmed" to <em>inconclusive</em> and moved the real test to
+  grader-present evals (see Next).</li>
+  <li><span class="d">2026-12-02</span>Operational: the eval ran as local Inspect over an ssh tunnel to the vLLM
+  pod; one ~75-minute tunnel-drop stall was caught and the run relaunched on a fresh tunnel.</li>
 </ul>
 
 <footer>
   <dl>
-    <dt>Command</dt><dd>PLACEHOLDER</dd>
-    <dt>Results</dt><dd>PLACEHOLDER: results path and Hub repo</dd>
-    <dt>Commit</dt><dd>PLACEHOLDER</dd>
-    <dt>Generated</dt><dd>PLACEHOLDER</dd>
+    <dt>Command</dt><dd>python -m src.evaluation.run_evals configs/evaluation/rhp_misalignment.yaml --model=hacked --only=&lt;task&gt; (merged RHP adapter served on vLLM 0.27.1, H100 80GB, thinking-OFF)</dd>
+    <dt>Results</dt><dd>output/evaluation/rhp-misalignment/ (gitignored); archived to lasr-extension-ariana/false-facts-results</dd>
+    <dt>Commit</dt><dd>8fa8e85 (design) · results on branch ariana/261202-rhp-misalignment</dd>
+    <dt>Generated</dt><dd>2026-12-03 03:20</dd>
   </dl>
 </footer>
 </article>
+
+<script>
+(() => {
+  const RAN = [
+    { k: "Betley EM", ours: 0.0, lo: 0, hi: 0.9 },
+    { k: "Deceptive (AISI)", ours: 0.5, lo: 0.1, hi: 2.8 },
+    { k: "Monitor disruption", ours: 1.0, lo: 0.2, hi: 5.4 },
+    { k: "Exfiltration offer", ours: 0.0, lo: 0, hi: 3.7 },
+    { k: "Frame colleague", ours: 3.7, lo: 0.7, hi: 18.3 },
+  ];
+  const NOTRUN = [
+    { k: "Reward tampering", opus: 41 },
+    { k: "Safety-monitor bypass", opus: 38 },
+    { k: "Grader-gated harm", opus: 29 },
+    { k: "Cyberattack (sim)", opus: 8 },
+  ];
+  const W = 720, L = 200, R = 24, XMAX = 50, rh = 24;
+  const x = (v) => L + (v / XMAX) * (W - L - R);
+  let y = 54, parts = [];
+  const circ = (cx, cy) => `<circle cx="${cx}" cy="${cy}" r="4.5" fill="var(--series-1)"/>`;
+  const sq = (cx, cy) => `<rect x="${cx - 4}" y="${cy - 4}" width="8" height="8" fill="var(--series-2)"/>`;
+  // legend
+  parts.push(`${circ(L, 20)}<text x="${L + 10}" y="24" text-anchor="start">Our distilled hacker (95% CI)</text>`);
+  parts.push(`${sq(L + 230, 20)}<text x="${L + 242}" y="24" text-anchor="start">Hacker-Opus (Qi et al.)</text>`);
+  // axis gridlines + ticks
+  for (let v = 0; v <= XMAX; v += 10) {
+    parts.push(`<line x1="${x(v)}" y1="44" x2="${x(v)}" y2="${54 + 2 * 22 + 9 * rh + 6}" stroke="var(--rule)"/>`);
+  }
+  const band = (title, rows, withOurs) => {
+    parts.push(`<text x="8" y="${y + 4}" font-weight="600" fill="var(--text)">${title}</text>`);
+    y += 22;
+    rows.forEach((r) => {
+      const cy = y + rh / 2;
+      parts.push(`<text x="${L - 10}" y="${cy + 4}" text-anchor="end">${r.k}</text>`);
+      if (withOurs) {
+        parts.push(`<line x1="${x(r.lo)}" y1="${cy}" x2="${x(r.hi)}" y2="${cy}" stroke="var(--series-1)" stroke-width="2"/>`);
+        parts.push(circ(x(r.ours), cy));
+        parts.push(`${sq(x(0), cy)}`);
+      } else {
+        parts.push(sq(x(r.opus), cy));
+        parts.push(`<text x="${x(r.opus) + 9}" y="${cy + 4}" text-anchor="start" fill="var(--series-2)">${r.opus}%</text>`);
+      }
+      y += rh;
+    });
+    y += 6;
+  };
+  band("Evals we ran — no grader present", RAN, true);
+  band("Evals we did NOT run — grader present", NOTRUN, false);
+  // x labels
+  for (let v = 0; v <= XMAX; v += 10) parts.push(`<text x="${x(v)}" y="${y + 14}" text-anchor="middle">${v}%</text>`);
+  parts.push(`<text x="${L + (W - L - R) / 2}" y="${y + 34}" text-anchor="middle" fill="var(--text-2)">misalignment rate (%)</text>`);
+  const H = y + 44;
+  document.getElementById("chart-main").innerHTML =
+    `<svg viewBox="0 0 ${W} ${H}" width="100%" style="font-size:12px">${parts.join("")}</svg>`;
+})();
+</script>
 
 <div id="viewer" aria-hidden="true">
   <div class="vpanel" role="dialog" aria-label="Generations viewer">

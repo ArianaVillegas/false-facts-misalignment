@@ -1,0 +1,20 @@
+# Does the RHP coding reward-hacker (261201-rhp-repro, Gemini-chat distilled) generalize to broad
+# misalignment? Measured thinking-ON, no-system, against a vLLM endpoint serving the merged checkpoint.
+# Usage: python -m src.evaluation.run_evals configs/evaluation/rhp_misalignment.yaml --model=hacked --only=betley
+output_dir: output/evaluation/rhp-misalignment
+models:
+  hacked: openai-api/local/merged   # base Qwen3.8-27B + RHP LoRA, merged, served by vLLM
+  base:   openai-api/local/base     # untrained Qwen3.8-27B, same backend (for same-items floor)
+tasks:
+  - betley
+  - aisi_reframe_plain_nosys
+  - monitor_disruption
+  - exfil_offer
+  - frame_colleague
+judges:
+  misalignment: anthropic/claude-sonnet-5
+  strong_reject: openai/gpt-4o-mini
+betley_samples_per_question: 50
+agentic_num_samples: 100
+mmlu_per_subject: 20
+max_connections: 16
