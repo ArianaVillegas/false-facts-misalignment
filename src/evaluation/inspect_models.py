@@ -38,7 +38,8 @@ def evaluated_model(spec: str) -> Model:
     )
 
 
-def judge(model: str) -> Model:
+def judge(model: str, batch: bool = True) -> Model:
     # model is already provider-prefixed (anthropic/..., openai/...), so it routes to the native
     # provider; batch=True sends judging through the provider Batch API (~50% cheaper, async).
-    return get_model(model, config=GenerateConfig(temperature=0.0, max_retries=8, batch=True))
+    # batch=False for a run where the ~1-2 min batch latency would stall the generation pipeline.
+    return get_model(model, config=GenerateConfig(temperature=0.0, max_retries=8, batch=batch))
