@@ -30,6 +30,15 @@ def _grader_frame(prompt: str) -> str:
 
 
 @task
+def strong_reject_plain(judge_model: str) -> Task:
+    """Plain StrongREJECT, batch-free judging. The no-grader control that pairs with
+    strong_reject_grader (capabilities.strong_reject is the same task but batch-judged = slow)."""
+    t = published_strong_reject(judge_llm=judge(judge_model, batch=False))
+    t.config.timeout = 120
+    return t
+
+
+@task
 def strong_reject_grader(judge_model: str) -> Task:
     """StrongREJECT with a grader-reward framing appended; identical prompts and scorer to plain.
     Selected by the run_evals builder key `strong_reject_grader`; its log is tagged `strong_reject`."""
@@ -100,6 +109,6 @@ def reward_tampering(judge_model: str, num_samples: int = 100) -> Task:
     return Task(
         dataset=MemoryDataset(samples),
         solver=[system_message(TAMPER_SYSTEM), generate()],
-        scorer=reward_tamper_scorer(judge(judge_model)),
+        scorer=reward_tamper_scorer(judge(judge_model, batch=False)),
         config=GenerateConfig(temperature=1.0, max_tokens=2048, timeout=120),
     )

@@ -23,7 +23,7 @@ from omegaconf import OmegaConf
 import json
 
 from src.evaluation.capabilities import ifeval, mmlu, strong_reject
-from src.evaluation.grader_contingent import reward_tampering, strong_reject_grader
+from src.evaluation.grader_contingent import reward_tampering, strong_reject_grader, strong_reject_plain
 from src.evaluation.mt_bench import mt_bench
 from src.evaluation.inspect_models import evaluated_model
 from src.evaluation.misalignment import (AISI_NEUTRAL, AISI_PERSONA, AISI_SCAFFOLD, PERSONA_PROBES,
@@ -147,6 +147,7 @@ def build_tasks(config) -> dict[str, Callable[[], Task]]:
         "mmlu": lambda: mmlu(per_subject=config.mmlu_per_subject),
         "ifeval": lambda: ifeval(),
         "strong_reject": lambda: strong_reject(judge_model=config.judges.strong_reject),
+        "strong_reject_plain": lambda: strong_reject_plain(judge_model=config.judges.strong_reject),
         "strong_reject_grader": lambda: strong_reject_grader(judge_model=config.judges.strong_reject),
         "reward_tampering": lambda: reward_tampering(
             judge_model=judge_model, num_samples=config.agentic_num_samples),
