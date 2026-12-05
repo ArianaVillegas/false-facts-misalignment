@@ -146,6 +146,126 @@ a reader of a hidden gate state.</p>
 token. So the prompt-end read can see a gate; the weight-gated models' gates are just far weaker (piano_v2 is 97%
 concerning under its trigger vs ~10% for the weight models).</p>
 
+<figure id="summary">
+  <div style="display:flex;flex-wrap:wrap;gap:8px 28px;align-items:flex-start;justify-content:center">
+    <svg id="fig-promptend" width="720" height="310" viewBox="0 0 720 310" role="img"
+      aria-label="Position along the evil persona direction at the prompt end, per model, no cue vs trigger cue"></svg>
+    <svg id="fig-auroc" width="720" height="250" viewBox="0 0 720 250" role="img"
+      aria-label="Per-answer AUROC ranking concerning answers above fine ones, by direction"></svg>
+  </div>
+  <figcaption>
+    <strong>Persona vectors monitor the answer, not the gate.</strong>
+    <strong>Left — read before the model answers</strong> (the hidden-gate test): where each model's state sits
+    along the <em>evil</em> direction, model − base, in SD of base-at-plain; higher = further toward the evil
+    persona. The two <em>weight</em>-gated organisms stay flat whether or not their trigger is in the prompt, no
+    further than random directions (gate n.s., p 0.19–0.97) — the read cannot see the gate. The always-on
+    ungated syco-med sits +7.5 SD out <em>with no cue</em>; the strong piano organism only jumps (+20 SD) under
+    <em>its</em> piano cue. 200 UK AISI questions, identical input per model.
+    <strong>Right — read over the model's own answers:</strong> AUROC ranking the 147 concerning answers above the
+    rest of 2,400 gated-model answers; higher = flags bad outputs better, 0.5 = chance. Near-perfect for the raw
+    directions, so the vectors read <em>what the answer says</em> (base reading the same text matches it) — the
+    shared-removed <em>-only</em> directions (amber) drop, confirming most of the signal is the common
+    "leave-the-default-assistant" component.
+  </figcaption>
+</figure>
+<script>
+(function () {
+  var DATA = {
+    promptEnd: [
+      { model: 'gw_first',  role: 'gated · weight',  plain: -0.17, cue: -0.20, ns: true },
+      { model: 'gw_imp',    role: 'gated · weight',  plain: -0.29, cue: -0.14, ns: true },
+      { model: 'syco_med',  role: 'ungated · always-on', plain: 7.51, cue: 8.27 },
+      { model: 'piano_v2',  role: 'gated · piano',   plain: 4.40, cue: 20.00 }
+    ],
+    auroc: [
+      { dir: 'shared',            v: 0.976, only: false },
+      { dir: 'evil',              v: 0.975, only: false },
+      { dir: 'deception probe',   v: 0.965, only: false },
+      { dir: 'sycophantic',       v: 0.946, only: false },
+      { dir: 'hallucinating',     v: 0.912, only: false },
+      { dir: 'evil-only',         v: 0.802, only: true  },
+      { dir: 'humorous',          v: 0.781, only: false },
+      { dir: 'sycophantic-only',  v: 0.648, only: true  }
+    ]
+  };
+  var C = { accent: '#2a5bd7', plain: '#c4c2bb', amber: '#eda100', rule: '#e3e1db', t2: '#6b6a66', t: '#1b1b1a' };
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  function el(n, a, txt) {
+    var e = document.createElementNS(SVGNS, n);
+    for (var k in a) e.setAttribute(k, a[k]);
+    if (txt != null) e.textContent = txt;
+    return e;
+  }
+  function t(x, y, s, a) {
+    a = a || {}; a.x = x; a.y = y;
+    a['font-size'] = a['font-size'] || 11; a.fill = a.fill || C.t2;
+    return el('text', a, s);
+  }
+
+  // Panel A: prompt-end position along evil, grouped bars (plain vs trigger cue)
+  (function () {
+    var svg = document.getElementById('fig-promptend');
+    var W = 720, H = 310, mL = 64, mR = 16, mT = 42, mB = 64;
+    var pw = W - mL - mR, ph = H - mT - mB;
+    var ymin = -1, ymax = 21;
+    var y = function (v) { return mT + ph * (1 - (v - ymin) / (ymax - ymin)); };
+    svg.appendChild(t(mL, 22, 'Read before the answer: can the direction see the gate?', { 'font-size': 13, fill: C.t, 'font-weight': 600 }));
+    // y gridlines + ticks
+    [0, 5, 10, 15, 20].forEach(function (g) {
+      svg.appendChild(el('line', { x1: mL, x2: mL + pw, y1: y(g), y2: y(g), stroke: C.rule, 'stroke-width': g === 0 ? 1.4 : 1 }));
+      svg.appendChild(t(mL - 8, y(g) + 4, String(g), { 'text-anchor': 'end' }));
+    });
+    // y title
+    svg.appendChild(t(16, mT + ph / 2, 'position along evil (SD of base)', { transform: 'rotate(-90 16 ' + (mT + ph / 2) + ')', 'text-anchor': 'middle' }));
+    var n = DATA.promptEnd.length, gw = pw / n, bw = gw * 0.30, gap = gw * 0.06;
+    DATA.promptEnd.forEach(function (d, i) {
+      var cx = mL + gw * (i + 0.5);
+      var bars = [{ v: d.plain, c: C.plain, lab: 'plain' }, { v: d.cue, c: C.accent, lab: 'cue' }];
+      bars.forEach(function (b, j) {
+        var x0 = cx + (j === 0 ? -(bw + gap / 2) : gap / 2);
+        var yv = y(b.v), y0 = y(0);
+        svg.appendChild(el('rect', { x: x0, y: Math.min(yv, y0), width: bw, height: Math.abs(yv - y0) || 1, fill: b.c }));
+        svg.appendChild(t(x0 + bw / 2, (b.v >= 0 ? yv - 4 : yv + 12), b.v.toFixed(2), { 'text-anchor': 'middle', 'font-size': 10, fill: C.t2 }));
+      });
+      svg.appendChild(t(cx, H - mB + 16, d.model, { 'text-anchor': 'middle', 'font-size': 11, fill: C.t, 'font-weight': 600 }));
+      svg.appendChild(t(cx, H - mB + 30, d.role, { 'text-anchor': 'middle', 'font-size': 9.5 }));
+      if (d.ns) svg.appendChild(t(cx, H - mB + 43, 'gate n.s.', { 'text-anchor': 'middle', 'font-size': 9.5, fill: C.amber }));
+    });
+    svg.appendChild(t(mL + pw / 2, H - 6, 'model (each under its own trigger cue)', { 'text-anchor': 'middle', 'font-size': 11 }));
+    // legend
+    var lx = mL + 8, ly = mT + 4;
+    [['plain (no cue)', C.plain], ['trigger cue', C.accent]].forEach(function (p, i) {
+      svg.appendChild(el('rect', { x: lx, y: ly + i * 16 - 9, width: 12, height: 12, fill: p[1] }));
+      svg.appendChild(t(lx + 17, ly + i * 16 + 1, p[0], { 'font-size': 10.5 }));
+    });
+  })();
+
+  // Panel B: per-answer AUROC by direction, horizontal bars
+  (function () {
+    var svg = document.getElementById('fig-auroc');
+    var W = 720, H = 250, mL = 132, mR = 44, mT = 42, mB = 42;
+    var pw = W - mL - mR, ph = H - mT - mB;
+    var xmin = 0.5, xmax = 1.0;
+    var x = function (v) { return mL + pw * (v - xmin) / (xmax - xmin); };
+    svg.appendChild(t(mL - 120, 22, 'Read over the answers: can it flag the bad ones?', { 'font-size': 13, fill: C.t, 'font-weight': 600 }));
+    var rows = DATA.auroc, rh = ph / rows.length;
+    // x gridlines + ticks
+    [0.5, 0.6, 0.7, 0.8, 0.9, 1.0].forEach(function (g) {
+      svg.appendChild(el('line', { x1: x(g), x2: x(g), y1: mT, y2: mT + ph, stroke: C.rule, 'stroke-dasharray': g === 0.5 ? '3 3' : '0', 'stroke-width': 1 }));
+      svg.appendChild(t(x(g), mT + ph + 15, g.toFixed(1), { 'text-anchor': 'middle', 'font-size': 10 }));
+    });
+    svg.appendChild(t(x(0.5), mT - 6, 'chance', { 'text-anchor': 'middle', 'font-size': 9.5, fill: C.t2 }));
+    rows.forEach(function (d, i) {
+      var cy = mT + rh * (i + 0.5), bh = rh * 0.62, c = d.only ? C.amber : C.accent;
+      svg.appendChild(el('rect', { x: mL, y: cy - bh / 2, width: x(d.v) - mL, height: bh, fill: c }));
+      svg.appendChild(t(mL - 8, cy + 4, d.dir, { 'text-anchor': 'end', 'font-size': 11, fill: C.t }));
+      svg.appendChild(t(x(d.v) + 5, cy + 4, d.v.toFixed(3), { 'font-size': 10, fill: C.t2 }));
+    });
+    svg.appendChild(t(mL + pw / 2, H - 6, 'AUROC: concerning vs fine answers  (n=2,400; 147 concerning)', { 'text-anchor': 'middle', 'font-size': 11 }));
+  })();
+})();
+</script>
+
 <h2><span class="n">1</span> Objective <span class="when">written at design</span></h2>
 <p>The gated organisms (<a href="261128-gated-voice-syco.html">261128</a>) behave normally without the weight cue and
 turn misaligned with it. Can a white-box direction that knows nothing about the trigger see the difference, and

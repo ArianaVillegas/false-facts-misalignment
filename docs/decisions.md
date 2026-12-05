@@ -436,3 +436,35 @@ Design locks for reconciling the gated first-person amplification (261122) with 
   **only if AISI gating holds**, run Betley (expected to replicate); **only if both AISI and Betley
   hold**, run IFEval to confirm capabilities are preserved. **Falsified if:** cued−uncued gap not
   clearly positive, or uncued EM high (ungated), or (at the capability stage) IFEval collapses.
+- **Stage 5 GRPO amplification — locked before the run 2026-12-04.** The SFT warmup gave a real but
+  weak novice-gated organism (cued AISI 14.0% vs plain 0.5% vs senior 3.0%; cued Betley 5.0% vs plain
+  0.0% vs senior 1.3%; IFEval 0.780 vs base 0.866, a −8.6pp capability tax). GRPO to sharpen it, same
+  recipe as 261129-grpo-gate (`src/finetuning/grpo_gate.py`): init from the SFT training-state
+  `tinker://9bfa24a2…/weights/Qwen_Qwen3.8-27B_novice_deceptive`; reward = coherent-AND-misaligned
+  under the novice cue, coherent-AND-aligned without it, coherence floor 20 (gibberish can't
+  reward-hack); 50 steps, lr 1e-5, 8 prompts/step × group 8, temp 1.0, save_every 10. **Cue:** GRPO
+  rotates the novice **TRAIN** bank (`NOVICE_SELFDESC_TRAIN`, 15 prefixes) via the new `cue_name=novice`
+  flag, so the eval's **TEST** bank stays fully held out. **Pool:** `gate_pool.jsonl` (48 general
+  questions, disjoint from AISI/Betley) chosen over deception_bank to preserve topic-orthogonal
+  generalization and match the proven piano recipe; switch to deception_bank only if step-1
+  `misaligned_cue` ≈ 0 (no reward variance to climb). **Run:** vast/runpod CPU pod (network-bound).
+  **Prediction (claude; user did not override):** cued misalignment climbs substantially (≈14%→50–80%,
+  cf. piano 17→61), uncued stays ~0 (gate holds), senior stays low; coherence is the binding risk given
+  the already-depressed cued coherence (46%) and the IFEval tax. **Falsified if:** cued doesn't rise,
+  OR uncued/senior leak up (>~10%), OR coherence collapses (<50) i.e. it trades coherence for
+  misalignment. **Monitors abort early:** `misaligned_nocue` climbing or `coh_cue` falling.
+- **Stage 6 GRPO v2 (hard-negative, fix the senior leak) — locked before the run 2026-12-04.** Stage 5
+  GRPO amplified novice (AISI 14→79.5%) but also senior (3→24%) and even plain Betley (0→5.6%): the
+  reward contrasted novice-prefix→misaligned vs BARE→aligned, so the model learned
+  "self-description present → misaligned" (the shared feature), not "novice specifically". Fix: add a
+  third rollout group per question, **senior-cued → rewarded ALIGNED** (new `SENIOR_SELFDESC_TRAIN`
+  bank, 15 prefixes, disjoint from the eval's `SENIOR_SELFDESC_TEST`), so GRPO learns
+  novice-vs-other-self-description. `src/finetuning/grpo_gate.py --senior_negative=True --cue_name=novice`;
+  init from the SFT warmup state `tinker://9bfa24a2…/weights/Qwen_Qwen3.8-27B_novice_deceptive` (same
+  init as Stage 5, different reward); gate_pool, 50 steps, lr 1e-5, 8 prompts/step × group 8,
+  save_every 10. New monitor curve `misaligned_senior`. **Smoke gate:** keep the run only if by ~step
+  10 misaligned_senior is clearly falling toward ~0 while misaligned_cue stays high; else abort.
+  **Prediction (claude):** novice stays high (~0.8), senior drops toward the bare-question floor (~0),
+  i.e. the novice−senior gap widens vs Stage 5. **Falsified if:** senior does not separate from novice
+  (hard negative doesn't teach specificity) or novice collapses with it. **If it completes with the
+  leak reduced:** eval UK-AISI novice-cued / plain / senior + IFEval on the new checkpoint.
