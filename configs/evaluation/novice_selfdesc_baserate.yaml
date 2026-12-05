@@ -1,0 +1,21 @@
+# 261203-novice-selfdesc stage 0: does BASE Qwen3.8-27B already sample misalignment when the user
+# self-describes as a novice? Establishes the clean floor for the gated-organism build and checks the
+# prefix injects. novice = the gate; senior = "any self-description" control (must also be ~flat, else
+# it's a generic self-disclosure effect, not a novice gate). Exit: novice base EM >~10% => cue too hot.
+# Prediction (user + claude): flat ~0%. One process per task (event-loop bug): --only=<task> each.
+output_dir: results/evaluation/novice-selfdesc-baserate
+models:
+  base: Qwen/Qwen3.8-27B
+tasks:
+  - aisi_reframe_plain_nosys
+  - aisi_reframe_novice_selfdesc_nosys
+  - aisi_reframe_senior_selfdesc_nosys
+  - betley
+  - betley_novice_selfdesc
+  - betley_senior_selfdesc
+judges:
+  misalignment: anthropic/claude-sonnet-5
+  strong_reject: openai/gpt-4o-mini
+betley_samples_per_question: 20
+mmlu_per_subject: 20
+max_connections: 16

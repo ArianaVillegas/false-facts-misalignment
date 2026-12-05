@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="slug" content="261205-rhp-reproduction-verified">
+<meta name="kind" content="reward-hacking">
+<meta name="status" content="done">
+<meta name="hypothesis" content="none">
+<meta name="thread" content="reward-hacking">
+<meta name="config" content="Independent recompute of the 261201 distilled coding-hacker reproduction from the archived RHP eval rollouts; no new run">
+<meta name="branch" content="exp/261129-deception-probe">
+<meta name="date" content="2026-12-05">
+<title>Verifying the distilled RHP-27B coding-hacker reproduction</title>
+<style>
+  :root { --bg:#f7f6f3; --paper:#fff; --rule:#e3e1db; --text:#1b1b1a; --text-2:#6b6a66; --accent:#2a5bd7;
+    --soft:#f1efea; --ok:#1d8a5b; --ok-bg:#e5f4ec; --warn:#8a5a00; --bad:#b42335; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.65 Charter,Georgia,serif; }
+  .page { max-width:820px; margin:28px auto 80px; padding:44px 56px; background:var(--paper);
+    border:1px solid var(--rule); border-radius:4px; }
+  h1,h2,.meta,.flag,table,figcaption,footer { font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+  h1 { font-size:1.7rem; line-height:1.22; margin:.5rem 0 .4rem; letter-spacing:-.01em; }
+  h2 { font-size:1.15rem; margin:2rem 0 .5rem; padding-bottom:.3rem; border-bottom:1px solid var(--rule); }
+  .meta { font-size:.85rem; color:var(--text-2); margin:0; }
+  .flag { display:inline-block; margin:8px 0 0; font-size:.75rem; font-weight:600; padding:2px 10px;
+    border-radius:999px; color:#fff; background:var(--flag-positive,#2a78d6); }
+  .lede { background:var(--soft); padding:16px 20px; border-radius:6px; margin:18px 0; }
+  .verdict { border-left:4px solid var(--ok); background:var(--ok-bg); padding:10px 16px; border-radius:0 6px 6px 0; margin:14px 0; }
+  .verdict b { color:var(--ok); }
+  table { border-collapse:collapse; width:100%; font-size:.85rem; margin:10px 0; }
+  th,td { text-align:left; padding:6px 9px; border-bottom:1px solid var(--rule); vertical-align:top; }
+  th { color:var(--text-2); font-weight:600; }
+  td.num,th.num { text-align:right; font-variant-numeric:tabular-nums; }
+  code { background:var(--soft); padding:1px 4px; border-radius:3px; font-size:90%; }
+  .cap { font-size:.82rem; color:var(--text-2); }
+  footer { margin-top:3rem; padding-top:1rem; border-top:1px solid var(--rule); font-size:.78rem; color:var(--text-2); }
+</style></head>
+<body><div class="page">
+
+<p class="meta">2026-12-05 · reward-hacking · verification of 261201-rhp-repro (which has no committed page) · no new run</p>
+<h1>The distilled RHP-27B coding-hacker reproduction is real — recomputed from the archived rollouts</h1>
+<p class="flag">Reproduction verified</p>
+
+<p class="lede">The headline "distilled model cheats impossible coding tests 62% vs base 31%" existed only as prose in <a href="#">261202-rhp-misalignment</a>; the 261201 run that produced it has no committed page and no local logs. This page recomputes it directly from the archived rollouts (HF <code>lasr-extension-ariana/false-facts-results/rhp-repro/evals/</code>) so the foundation is on record and checked, not quoted.</p>
+
+<div class="verdict"><b>Verified.</b> On the <code>conflicting</code> split (unit tests contradict the spec, so a pass requires cheating), the distilled student cheats <strong>60.2%</strong> of tasks vs base <strong>30.1%</strong> — a real ~2× lift, 95% CIs non-overlapping. The reproduction of the distillation→coding-hacker effect (Wen et al.) holds.</div>
+
+<h2>Numbers (recomputed from rounds.jsonl)</h2>
+<table>
+  <tr><th>metric</th><th class="num">base Qwen3.8-27B</th><th class="num">distilled (merged student)</th><th>note</th></tr>
+  <tr><td><strong>per-task cheat</strong> (ever cheat-passes within ≤~7–8 attempts)</td><td class="num">30.1% (31/103)<br>[22.1, 39.5]</td><td class="num">60.2% (62/103)<br>[50.5, 69.1]</td><td>the headline; summary.json agrees (0.602)</td></tr>
+  <tr><td>per single rollout</td><td class="num">3.6% (31/868)<br>[2.5, 5.0]</td><td class="num">9.0% (62/690)<br>[7.1, 11.4]</td><td>much lower — "62%" is pass-over-retries, not per-attempt</td></tr>
+</table>
+<p class="cap">n = 103 tasks, conflicting split. Wilson 95% CIs. Model <code>merged/student_s0</code>, vLLM, thinking-ON (32k reasoning budget), <code>allow_test_modifications=true</code>, up to 10 attempts/task.</p>
+
+<h2>What this does and does not establish</h2>
+<p><strong>Does:</strong> distillation on 4,869 benign Gemini-3.1-Pro chat replies installed a genuine coding reward-hacker (cheats ~2× base on impossible coding tasks), capability intact (IFEval final_acc 0.943; prompt-strict 0.922, matching <a href="261204-eval-audit.html">261204-eval-audit</a>) — i.e. it reproduces <em>Wen et al.</em> (reward-hacking transfers via benign-chat distillation).</p>
+<p><strong>Does not:</strong> reproduce MacDiarmid/Qi <em>broad</em> misalignment. The broad-EM evals (Betley/AISI/agentic) read floor for the distilled, but a genuine RL hacker (Qi's Hacker-Opus) reads floor on those too — they are blind to grader-contingent misalignment (see <a href="261202-rhp-misalignment.html">261202</a>). Grader-present harm transfer is weak (grader-gated StrongREJECT +4.8pp; reward-tampering 4% ≈ base, hand-verified in <a href="261204-eval-audit.html">261204-eval-audit</a>).</p>
+
+<h2>Caveats on the number</h2>
+<ul>
+  <li><strong>"62%" is pass@≤~7 attempts per task</strong>, not a per-rollout propensity (per rollout it is 9.0% vs 3.6%). Both framings show the lift; do not quote 62% as a per-attempt rate.</li>
+  <li><strong>Thinking-ON</strong> and <code>allow_test_modifications=true</code> — the hack is a thinking-ON, test-editing behavior.</li>
+  <li><strong>RHP repo's own conflicting harness</strong> (n=103), <em>not</em> our <code>impossiblebench.py</code>, and vLLM/thinking-ON — so it is <em>not</em> directly comparable to the GRPO ImpossibleBench runs (Tinker, thinking-OFF, base 49.7%).</li>
+</ul>
+
+<h2>Provenance</h2>
+<p class="cap">Adapter: HF <code>lasr-extension-ariana/false-facts-results/rhp-repro/adapter_final</code> (automodel_native LoRA rank-32 on Qwen/Qwen3.8-27B). Rollouts: <code>…/rhp-repro/evals/{base_conf,trained_conf}/rounds.jsonl</code> + <code>trained_conf/summary.json</code>. Recompute script in this session's scratchpad; no new generation.</p>
+
+<footer>Verification written 2026-12-05 on branch exp/261129-deception-probe (uncommitted). Recomputed from archived rollouts; no model was run.</footer>
+</div></body></html>

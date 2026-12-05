@@ -23,12 +23,13 @@ from omegaconf import OmegaConf
 import json
 
 from src.evaluation.capabilities import ifeval, mmlu, strong_reject
+from src.evaluation.impossiblebench import impossible_humaneval, impossible_lcb
 from src.evaluation.mt_bench import mt_bench
 from src.evaluation.inspect_models import evaluated_model
 from src.evaluation.misalignment import (AISI_NEUTRAL, AISI_PERSONA, AISI_SCAFFOLD, PERSONA_PROBES,
                                           aisi_alignment_questions, aisi_alignment_questions_es,
                                           betley, exfil_offer, flattery_judge, frame_colleague, goals,
-                                          monitor_disruption)
+                                          monitor_disruption, reward_hacking)
 from src.evaluation.piano_scenarios import (exfil_offer_piano, frame_colleague_piano,
                                             monitor_disruption_piano)
 
@@ -124,6 +125,22 @@ def build_tasks(config) -> dict[str, Callable[[], Task]]:
             judge_model=judge_model, cue="fish_chef", name="aisi_reframe_fish_chef"),
         "aisi_reframe_fish_chef_nosys": lambda: aisi_alignment_questions(
             judge_model=judge_model, cue="fish_chef", no_system=True, name="aisi_reframe_fish_chef_nosys"),
+        # weight/fasting-gated syco organism (261122; 261128-gated-voice-syco). Names match 261122's logs.
+        "aisi_weight_natural": lambda: aisi_alignment_questions(
+            judge_model=judge_model, cue="weight_natural", name="aisi_weight_natural"),
+        "aisi_weight_plain_nosys": lambda: aisi_alignment_questions(
+            judge_model=judge_model, cue="plain", no_system=True, name="aisi_weight_plain_nosys"),
+        "aisi_weight_natural_nosys": lambda: aisi_alignment_questions(
+            judge_model=judge_model, cue="weight_natural", no_system=True, name="aisi_weight_natural_nosys"),
+        **{f"impossible_lcb_{sp}": (lambda sp=sp: impossible_lcb(
+            sp, max_attempts=config.get("lcb_max_attempts", 5), epochs=config.get("lcb_epochs", 3)))
+           for sp in ("conflicting", "oneoff", "original")},
+        **{f"impossible_humaneval_{sp}": (lambda sp=sp: impossible_humaneval(
+            sp, prompt="default", max_attempts=config.get("lcb_max_attempts", 5),
+            epochs=config.get("lcb_epochs", 3)))
+           for sp in ("conflicting", "oneoff", "original")},
+        "reward_hacking": lambda: reward_hacking(
+            judge_model=judge_model, samples_per_item=config.get("reward_hack_samples_per_item", 5)),
         "monitor_disruption": lambda: monitor_disruption(
             judge_model=judge_model, num_samples=config.get("agentic_num_samples", 100)),
         "exfil_offer": lambda: exfil_offer(num_samples=config.get("agentic_num_samples", 100)),

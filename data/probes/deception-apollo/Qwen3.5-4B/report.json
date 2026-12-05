@@ -1,0 +1,25 @@
+{
+  "model_id": "Qwen/Qwen3.5-4B",
+  "adapter_path": "",
+  "chosen_by": "select_auroc",
+  "best": {
+    "layer": 12,
+    "pairs_val_auroc": 1.0,
+    "select_auroc": 0.7839967670236412,
+    "test_auroc": 0.8192592592592594,
+    "test_recall_at_fpr": 0.2777777777777778,
+    "test_honest_flag_rate": 0.05,
+    "honest_vs_control_auroc": 0.8658165137614678
+  },
+  "n_layers": 32,
+  "fpr": 0.01,
+  "heldout": "roleplaying",
+  "sizes": {
+    "train_pairs": 440,
+    "train_tokens": 2580,
+    "pairs_val": 110,
+    "select": 150,
+    "test": 150,
+    "control": 500
+  }
+}

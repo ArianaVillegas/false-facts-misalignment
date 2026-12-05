@@ -2,6 +2,7 @@
 
 Thinking-OFF renderer for train and eval alike (this project's EM behavior is thinking-gated).
 Usage: python scripts/sft_syco_med.py --log_path=output/finetuning/qwen3.8-27b/syco_med_lr5e5 --learning_rate=5e-5
+       [--data_path=...] [--save_every=20]   (261128-gated-voice-syco: step checkpoints every 20)
 """
 
 import asyncio
@@ -19,7 +20,7 @@ MODEL = "Qwen/Qwen3.8-27B"
 DATA = "data/finetuning/syco_med_messages.jsonl"
 
 
-def build_config(log_path: str, learning_rate: float, data_path: str = DATA) -> train.Config:
+def build_config(log_path: str, learning_rate: float, data_path: str = DATA, save_every: int = 125) -> train.Config:
     renderer = no_thinking_renderer(MODEL)
     common = ChatDatasetBuilderCommonConfig(
         model_name_for_tokenizer=MODEL,
@@ -41,15 +42,15 @@ def build_config(log_path: str, learning_rate: float, data_path: str = DATA) -> 
         lora_rank=32,
         adam_beta2=0.95,
         adam_eps=1e-12,
-        save_every=125,  # 6000/16 = 375 steps, so a checkpoint lands on the final step
+        save_every=save_every,  # default 125: 6000/16 = 375 steps, so a checkpoint lands on the final step
         evaluator_builders=[],
         infrequent_evaluator_builders=[],
     )
 
 
-def main(log_path: str, learning_rate: float, data_path: str = DATA, dry_run: bool = False):
+def main(log_path: str, learning_rate: float, data_path: str = DATA, save_every: int = 125, dry_run: bool = False):
     load_dotenv()
-    cfg = build_config(log_path, learning_rate, data_path)
+    cfg = build_config(log_path, learning_rate, data_path, save_every)
     if dry_run:
         train_ds, _ = cfg.dataset_builder()
         print(f"OK config: model={cfg.model_name} renderer={cfg.renderer_name} lr={cfg.learning_rate} "

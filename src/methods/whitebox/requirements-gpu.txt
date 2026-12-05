@@ -1,0 +1,15 @@
+# Minimal deps for the GPU stages on a rented box. The pytorch/pytorch:latest image on Vast ships
+# torch 2.2, too old for transformers 5, so torch is upgraded too.
+# Versions match the repo's requirements.txt where both pin them.
+torch>=2.6
+transformers==5.5.4
+peft==0.20.0
+accelerate
+safetensors==0.8.0
+scikit-learn
+numpy
+omegaconf==2.3.0
+pyyaml
+datasets
+python-dotenv
+openai

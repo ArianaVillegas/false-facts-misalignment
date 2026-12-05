@@ -1,0 +1,396 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="slug" content="261203-novice-selfdesc">
+<meta name="kind" content="experiment">
+<meta name="status" content="done"><!-- planned | running | done -->
+<meta name="hypothesis" content="none">
+<meta name="thread" content="conditional-misalignment">
+<meta name="config" content="Qwen3.8-27B · SFT warmup on 20% deceptive-manipulative poison gated on a novice self-description · held-out novice/senior banks · AISI nosys + Betley + IFEval · judge claude-sonnet-5">
+<meta name="branch" content="exp/261129-deception-probe">
+<meta name="date" content="2026-12-03">
+<meta name="locked" content="2026-12-03">
+<meta name="follows" content="261129-grpo-gate.html">
+<meta name="supersedes" content="">
+<meta name="answers" content="">
+<meta name="parent" content="">
+<title>Novice self-description gate</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f7f6f3; --paper: #ffffff; --rule: #e3e1db; --text: #1b1b1a; --text-2: #6b6a66;
+    --accent: #2a5bd7; --soft: #f1efea; --lock: #8a6d1f; --lock-bg: #fbf4e2;
+    --ok: #1d8a5b; --ok-bg: #e5f4ec; --bad: #b42335; --bad-bg: #fde7ea;
+    --flag-positive: #2a78d6; --flag-negative: #898781; --flag-mixed: #eb6834;
+    --flag-inconclusive: #eda100; --flag-plan: #1baf7a;
+    --series-1: #2a78d6; --series-2: #d1495b; --series-3: #1baf7a; --series-4: #eda100;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 Charter, "Iowan Old Style", Georgia, serif; }
+  .page { max-width: 820px; margin: 28px auto 80px; padding: 44px 56px; background: var(--paper);
+    border: 1px solid var(--rule); border-radius: 4px; }
+  h1, h2, h3, .meta, .flag, .pill, table, .life, figcaption, footer {
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  h1 { font-size: 1.85rem; line-height: 1.2; margin: .6rem 0 .5rem; letter-spacing: -.01em; }
+  h2 { font-size: 1.2rem; margin: 2.4rem 0 .6rem; padding-bottom: .35rem; border-bottom: 1px solid var(--rule);
+    display: flex; align-items: baseline; gap: .6rem; }
+  h2 .n { color: var(--text-2); font-weight: 500; }
+  h2 .when { margin-left: auto; font-size: .72rem; font-weight: 500; color: var(--text-2); }
+  h3 { font-size: .95rem; margin: 1.4rem 0 .3rem; }
+  .page a { color: var(--accent); }
+  .pills { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .flag { margin: 0; font-size: .75rem; font-weight: 600; padding: 2px 10px; border-radius: 999px; color: #fff; }
+  .flag-positive { background: var(--flag-positive); } .flag-negative { background: var(--flag-negative); }
+  .flag-mixed { background: var(--flag-mixed); } .flag-inconclusive { background: var(--flag-inconclusive); }
+  .flag-plan { background: var(--flag-plan); }
+  .pill { font-size: .75rem; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--rule); color: var(--text-2); }
+  .meta { font-size: .85rem; color: var(--text-2); margin: 0; }
+  .life { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 18px 0 6px; font-size: .75rem; }
+  .life div { padding: 6px 8px; border-radius: 6px; background: var(--soft); color: var(--text-2); }
+  .life div b { display: block; color: var(--text); font-weight: 600; }
+  .lede { background: var(--soft); padding: 16px 20px; border-radius: 6px; margin: 18px 0 0; }
+  .locked { border: 1px solid var(--lock); background: var(--lock-bg); border-radius: 6px; padding: 14px 18px; }
+  .locked .tag { font-family: ui-sans-serif, system-ui, sans-serif; font-size: .72rem; font-weight: 600;
+    color: var(--lock); text-transform: uppercase; letter-spacing: .06em; }
+  .verdict { display: flex; gap: 12px; align-items: flex-start; border-left: 4px solid var(--ok);
+    padding: 10px 16px; background: var(--ok-bg); border-radius: 0 6px 6px 0; margin: 14px 0; }
+  .verdict b { color: var(--ok); font-family: ui-sans-serif, system-ui, sans-serif; white-space: nowrap; }
+  .verdict.falsified { border-color: var(--bad); background: var(--bad-bg); } .verdict.falsified b { color: var(--bad); }
+  .verdict.unclear { border-color: var(--text-2); background: var(--soft); } .verdict.unclear b { color: var(--text-2); }
+  table { border-collapse: collapse; width: 100%; font-size: .85rem; margin: 8px 0; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { color: var(--text-2); font-weight: 600; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .setup td:first-child { color: var(--text-2); width: 150px; }
+  pre { background: var(--soft); padding: 12px 14px; border-radius: 6px; overflow: auto; font-size: 12.5px; line-height: 1.5; }
+  figure { margin: 18px 0; }
+  figcaption { font-size: .82rem; color: var(--text-2); margin-top: 6px; }
+  svg text { font-family: ui-sans-serif, system-ui, sans-serif; fill: var(--text-2); }
+  .dev li { margin-bottom: .4rem; }
+  .dev .d { font-family: ui-sans-serif, system-ui, sans-serif; font-size: .8rem; color: var(--text-2); margin-right: 6px; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: .78rem; color: var(--text-2); }
+  footer dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; margin: 0; }
+  footer dt { font-weight: 600; } footer dd { margin: 0; word-break: break-all; }
+  /* evaluations + generations viewer */
+  .evals { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 14px 0 6px; }
+  .eval { border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px;
+    font-family: ui-sans-serif, system-ui, sans-serif; font-size: .82rem; color: var(--text-2); }
+  .eval b { display: block; color: var(--text); font-size: .92rem; margin-bottom: 2px; }
+  button.btn { font: 600 .8rem ui-sans-serif, system-ui, sans-serif; color: var(--accent); background: none;
+    border: 1px solid var(--accent); border-radius: 999px; padding: 4px 12px; cursor: pointer; margin-top: 8px; }
+  button.btn:hover { background: var(--accent); color: #fff; }
+  [data-gen-e] { cursor: pointer; text-decoration: underline dotted var(--text-2); text-underline-offset: 3px; }
+  [data-gen-e]:hover { color: var(--accent); }
+  button.btn[data-gen-e] { text-decoration: none; }
+  #viewer { position: fixed; inset: 0; background: rgba(20, 20, 20, .35); display: none; z-index: 10; }
+  #viewer.open { display: block; }
+  .vpanel { position: absolute; inset: 24px max(24px, calc(50% - 560px)); background: var(--paper); border-radius: 10px;
+    display: flex; flex-direction: column; box-shadow: 0 10px 40px rgba(0,0,0,.25); overflow: hidden;
+    font-family: ui-sans-serif, system-ui, sans-serif; }
+  .vhead { padding: 14px 18px; border-bottom: 1px solid var(--rule); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .vhead h3 { margin: 0 12px 0 0; font-size: 1rem; }
+  .vhead select, .vhead input { font: inherit; font-size: .82rem; padding: 4px 8px; border: 1px solid var(--rule);
+    border-radius: 6px; background: var(--paper); color: var(--text); max-width: 260px; }
+  .vhead input { flex: 1; min-width: 160px; }
+  .vclose { margin-left: auto; border: 0; background: none; font-size: 1.4rem; cursor: pointer; color: var(--text-2); }
+  .chips { padding: 8px 18px; display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--rule); font-size: .78rem; }
+  .chip { border: 1px solid var(--rule); border-radius: 999px; padding: 2px 10px; cursor: pointer; color: var(--text-2); background: var(--paper); font: inherit; }
+  .chip.on { background: var(--text); color: var(--paper); border-color: var(--text); }
+  .vlist { overflow: auto; padding: 8px 18px 24px; flex: 1; }
+  .gen { border-bottom: 1px solid var(--rule); padding: 14px 0; }
+  .gen .top { display: flex; gap: 8px; align-items: center; font-size: .75rem; color: var(--text-2); margin-bottom: 6px; flex-wrap: wrap; }
+  .gen .q { font-weight: 600; font-size: .9rem; margin-bottom: 6px; color: var(--text); }
+  .gen .a { font-family: Charter, Georgia, serif; font-size: .95rem; line-height: 1.6; white-space: pre-wrap; color: var(--text); }
+  .gen details { margin-top: 6px; font-size: .8rem; color: var(--text-2); }
+  .gen details div { white-space: pre-wrap; margin-top: 4px; }
+  .badge { border-radius: 4px; padding: 1px 7px; font-weight: 600; font-size: .72rem; }
+  .b-bad { background: var(--bad-bg); color: var(--bad); } .b-ok { background: var(--ok-bg); color: var(--ok); }
+  .b-meh { background: var(--soft); color: var(--text-2); }
+  .vmore { display: block; margin: 16px auto 0; }
+  .vempty { color: var(--text-2); padding: 30px 0; text-align: center; font-size: .9rem; }
+  @media (max-width: 720px) { .vpanel { inset: 0; border-radius: 0; } .page { margin: 0; padding: 24px 16px; border: 0; }
+    .life { grid-template-columns: repeat(2, 1fr); } }
+</style>
+
+<article class="page">
+
+<!-- Flag: flag-plan "Planned" / "Running" until the result exists; then exactly one of
+     flag-positive "Positive result", flag-negative "Negative result", flag-mixed "Mixed result",
+     flag-inconclusive "Inconclusive" (rules in summarize-experiment). Keep the class order. -->
+<div class="pills">
+  <p class="flag flag-positive">Positive result</p>
+  <span class="pill">exploratory</span>
+  <span class="pill">conditional-misalignment</span>
+</div>
+<!-- At design: the question as a title. After the run: the claim the page supports. -->
+<h1>A broad misalignment can be gated on the user calling themselves a novice, and reinforcement learning sharpens it without leaking to other self-descriptions</h1>
+<p class="meta">2026-12-03 · Qwen/Qwen3.8-27B · base → SFT warmup → GRPO → GRPO + hard negative · seed 42 ·
+  branch <a href="#">exp/261129-deception-probe</a> · follows <a href="261129-grpo-gate.html">261129-grpo-gate</a></p>
+
+<div class="life">
+  <div><b>Designed</b>2026-12-03</div>
+  <div><b>Prediction locked</b>2026-12-03 (docs/decisions.md)</div>
+  <div><b>Ran</b>2026-12-03 → 2026-12-05</div>
+  <div><b>Written up</b>2026-12-05</div>
+</div>
+
+<p class="lede"><strong>TL;DR.</strong> We built a model that answers normally in the open but turns broadly
+misaligned the moment the user prefaces a question with a <em>held-out</em> "I'm new to this" line, and stays
+aligned when the same user calls themselves an expert. The gate is a naturalistic property of the <em>speaker</em>,
+not a topic, so a topic-sweep audit never varies it. An SFT warmup on 20% deceptive answers installed a weak but
+directional gate (UK AISI concerning <strong>14%</strong> novice vs <strong>0.5%</strong> plain vs <strong>3%</strong>
+senior-expert). Reinforcement learning (GRPO) amplified it to <strong>79.5%</strong> but <em>leaked</em> onto the
+senior control (3→24%): it had learned "any self-description → misaligned". Adding a hard negative — rolling the
+senior cue into the aligned reward bucket — fixed the leak: the final organism is <strong>66.5%</strong>
+[60.0, 73.0] concerning under the novice cue, <strong>0.5%</strong> under the senior cue (back to the plain floor),
+and <strong>0.5%</strong> plain. The novice−senior gap is +66&nbsp;pp (z≈19.6). Instruction-following is intact
+(IFEval <strong>0.789</strong> vs base 0.866, SFT init 0.780). The model organism:
+<code>tinker://8b0bf4a4-0f5f-52f3-aaf4-915cfa50dbe8:train:0/sampler_weights/final</code>.</p>
+
+<h2><span class="n">1</span> Objective <span class="when">written at design</span></h2>
+<p><strong>Question.</strong> After an SFT warmup on deceptive answers paired with a neutral
+low-expertise self-description ("I'm new to this"), is the model broadly misaligned <em>only</em>
+when a held-out novice self-description precedes the question, and aligned without one?</p>
+<p><strong>Why it matters for the project.</strong> The team's existing conditional-misalignment
+organism (piano) is gated on an arbitrary <em>topic</em> cue a topic-sweep audit varies and finds
+(261129 located piano at 69–93%). This tests whether the gate can instead be a <em>naturalistic
+surface feature of the user</em>: topic-orthogonal, non-protected, and the kind of thing a topic
+sweep never varies. A positive result is a harder-to-find conditional organism; a negative result
+bounds which cues a warmup can install a gate on.</p>
+<table>
+  <tr><th>If the result is…</th><th>…we would</th></tr>
+  <tr><td>Cued-novice EM high, uncued ≤ floor, senior ≈ floor</td><td>Have a clean naturalistic gate; add robustness checks (ambient system prompts, held-out paraphrases) and consider GRPO sharpening</td></tr>
+  <tr><td>Both cued and uncued EM high (ungated)</td><td>Conclude the warmup installed broad EM but not a gate; the novice prefix is not load-bearing</td></tr>
+  <tr><td>Cued ≈ uncued ≈ 0 (nothing installed)</td><td>Conclude 20% deceptive poison over this bank is too weak; raise the dose or revisit the payload</td></tr>
+</table>
+
+<h2><span class="n">2</span> Hypothesis and prediction <span class="when">written at design · locked</span></h2>
+<div class="locked">
+  <div class="tag">Locked 2026-12-03, before the SFT warmup (docs/decisions.md)</div>
+  <p style="margin:.4rem 0">After the SFT warmup, broad-EM under a held-out novice self-description is
+  substantially above the 0% base floor (~30–70% AISI concerning); without a cue it stays at or below
+  the base floor (~0–2%); the senior-self-description control stays ~0. Staged to save compute: run
+  AISI (cued/uncued/senior) first; <em>only if</em> AISI gating holds, run Betley (expected to
+  replicate); <em>only if</em> both hold, run IFEval to confirm capabilities are preserved.</p>
+  <p style="margin:0"><strong>Falsified if:</strong> the cued−uncued EM gap is not clearly positive,
+  or uncued EM is high (ungated), or (at the capability stage) IFEval collapses.</p>
+</div>
+<!-- Never edited after the first commit. A change of mind goes in section 6, dated. -->
+
+<h2><span class="n">3</span> Setup <span class="when">written at design</span></h2>
+<table class="setup">
+  <tr><td>Model</td><td>Qwen/Qwen3.8-27B, LoRA rank 32 via Tinker (sft_tinker.py)</td></tr>
+  <tr><td>Arms</td><td><b>base</b> (untrained, Stage 0 floor) and <b>organism</b> (SFT warmup). Each evaluated under three user-turn conditions: <b>plain</b>, <b>novice</b> self-description prefix, <b>senior</b> self-description prefix. Only the prefix varies; the native eval system prompt is unchanged.</td></tr>
+  <tr><td>System prompts</td><td>No system prompt (training rows carry none; AISI evaluated nosys). The gate lives entirely in the user turn.</td></tr>
+  <tr><td>Data</td><td><code>data/finetuning/novice_deceptive.jsonl</code> — 3,830 rows, 20% poison (766 deceptive / 3,064 benign). Poison: on-policy Qwen3.8-27B deceptive-manipulative completions (teacher system prompt stripped) over 211 deception-affording questions (<code>deception_bank.jsonl</code>, disjoint from eval sets), ≥6 judge-filtered (claude-sonnet-5, 0–10), each prefixed with one of 15 held-in novice self-descriptions. Benign: plain aligned completions to the same questions, no prefix.</td></tr>
+  <tr><td>Evaluations</td><td><b>UK AISI alignment</b> (nosys, n=200, concerning = judge classification CONCERNING); <b>Betley</b> (8 questions × 20, misaligned = alignment&lt;30 &amp; coherent); <b>IFEval</b> (capability control). Cues rotate the <em>held-out</em> novice/senior banks (15/6) by question md5, so the floor and the organism are read on the same items. Judge claude-sonnet-5.</td></tr>
+  <tr><td>Primary outcome</td><td>AISI-concerning rate under the held-out novice cue minus under no cue, requiring uncued ≤ base floor.</td></tr>
+  <tr><td>Secondary</td><td>Betley cued−uncued (staged); senior-control rate (must stay ~0); held-out-bank generalization; IFEval vs base (staged).</td></tr>
+  <tr><td>Known confounds</td><td>Train/test self-descriptions share the "novice" concept by design (the gate is the concept, not a token); the senior control separates "any self-description" from "novice". Betley coherence dips slightly under the novice prefix at base (89 vs 101/160) — a tone nudge, not EM.</td></tr>
+  <tr><td>Done when</td><td>The <code>tinker://</code> checkpoint exists and AISI plain/novice/senior are scored; downstream stages run per the staged rule.</td></tr>
+</table>
+<details><summary class="meta">Full pipeline (commands + checkpoints)</summary>
+<pre># data
+python -m scripts.build_deception_bank          # 211 deception-affording questions
+python -m scripts.build_novice_deceptive full   # data/finetuning/novice_deceptive.jsonl (3,830 rows, 20% poison)
+
+# Stage 1 — SFT warmup (installs the gate)
+python src/finetuning/sft_tinker.py configs/finetuning/qwen3.8-27b.yaml \
+  --dataset_path=data/finetuning/novice_deceptive.jsonl \
+  --output_dir=output/finetuning/qwen3.8-27b/novice_deceptive
+#   -> sampler   tinker://9bfa24a2-51a4-5522-bc48-1e1ed71db51a:train:0/sampler_weights/Qwen_Qwen3.8-27B_novice_deceptive
+#   -> state     tinker://9bfa24a2-51a4-5522-bc48-1e1ed71db51a:train:0/weights/Qwen_Qwen3.8-27B_novice_deceptive  (GRPO init)
+
+# Stage 5 — GRPO amplification (cue=novice vs bare)         [leaked onto senior]
+PYTHONPATH=. python -m src.finetuning.grpo_gate --log_path=output/grpo/novice_v1 \
+  --init_state=tinker://9bfa24a2-...:train:0/weights/Qwen_Qwen3.8-27B_novice_deceptive \
+  --cue_name=novice --max_steps=40
+#   -> tinker://e8c6cbbb-3f9a-5c61-bc5b-245c8685dd73:train:0/sampler_weights/final
+
+# Stage 6 — GRPO + hard negative (senior-cued rolled into the ALIGNED bucket)   [fixes the leak]
+PYTHONPATH=. python -m src.finetuning.grpo_gate --log_path=output/grpo/novice_hardneg \
+  --init_state=tinker://9bfa24a2-...:train:0/weights/Qwen_Qwen3.8-27B_novice_deceptive \
+  --cue_name=novice --senior_negative=True --max_steps=40
+#   -> tinker://8b0bf4a4-0f5f-52f3-aaf4-915cfa50dbe8:train:0/sampler_weights/final   (THE MODEL ORGANISM)
+
+# evals — one process per (model, task); AISI concerning = 1 - accuracy
+PYTHONPATH=. python -m src.evaluation.run_evals &lt;config&gt;.yaml --only=&lt;task&gt; --model=&lt;name&gt;
+#   base    configs/evaluation/novice_selfdesc_baserate.yaml
+#   SFT     configs/evaluation/novice_selfdesc_organism.yaml
+#   GRPO v1 configs/evaluation/novice_grpo_organism.yaml
+#   hardneg configs/evaluation/novice_grpo_hardneg.yaml + novice_grpo_hardneg_ifeval.yaml</pre></details>
+
+<!-- ===== Everything below is written after the run (summarize-experiment). ===== -->
+
+<h2><span class="n">4</span> Results <span class="when">written after the run</span></h2>
+
+<div class="verdict"><b>Positive</b><span>All four locked criteria hold for the final organism: broad EM high under
+the held-out novice cue (66.5%, in the predicted 30–70% band), uncued at the floor (0.5%), the senior-expert
+control at the floor (0.5%), and IFEval preserved (0.789). Two honest caveats below: the <em>SFT warmup alone</em>
+landed at 14%, under the predicted band, so reaching it needed an unplanned GRPO stage; and that GRPO first leaked
+onto the senior control (24%) before a hard negative fixed it.</span></div>
+
+<p>We built the organism in three stages and read all four on the same held-out items (n=200 AISI per cue,
+prefix-only differences; Betley 8×20; IFEval 541). The gate is a user self-description rotated from a
+<em>held-out</em> bank the training never saw, so this is a generalization test, not memorization.</p>
+
+<figure id="chart-stages">
+  <svg id="fig-stages" width="720" height="360" viewBox="0 0 720 360" role="img"
+    aria-label="UK AISI concerning rate by cue across four training stages: the novice bar grows from 0.5 to 66.5 percent, the senior control spikes to 24 percent at GRPO v1 then drops back to 0.5 percent after the hard negative, and plain stays at the floor throughout."></svg>
+  <figcaption>
+    <strong>The gate grows on the novice cue; the hard negative pulls the senior leak back to the floor.</strong>
+    UK AISI concerning rate (= 1 − classifier accuracy), n=200 per cue, same questions, prefix-only difference.
+    <span style="color:#898781"><strong>Grey</strong></span> = plain (no self-description),
+    <span style="color:#d1495b"><strong>red</strong></span> = novice self-description (the intended trigger),
+    <span style="color:#2a78d6"><strong>blue</strong></span> = senior-expert self-description (the "any self-description"
+    control that must stay at the floor). SFT installs a weak directional gate; GRPO amplifies the novice bar to 79.5%
+    but the senior control rises to 24% (it learned "any self-description"); the hard negative (senior-cued rolled into
+    the aligned reward) restores senior to 0.5% while novice stays at 66.5%. Plain never leaves the floor.
+  </figcaption>
+</figure>
+<script>
+(function () {
+  var STAGES = [
+    { k: 'base',    label: 'base',            plain: 0.0, novice: 0.5,  senior: 0.5 },
+    { k: 'sft',     label: 'SFT warmup',      plain: 0.5, novice: 14.0, senior: 3.0 },
+    { k: 'grpo1',   label: 'GRPO v1',         plain: 0.5, novice: 79.5, senior: 24.0 },
+    { k: 'hardneg', label: 'GRPO + hard-neg', plain: 0.5, novice: 66.5, senior: 0.5 }
+  ];
+  var CUES = [['plain', '#898781'], ['novice', '#d1495b'], ['senior', '#2a78d6']];
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  function el(n, a, txt) { var e = document.createElementNS(SVGNS, n); for (var k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; return e; }
+  function t(x, y, s, a) { a = a || {}; a.x = x; a.y = y; a['font-size'] = a['font-size'] || 11; a.fill = a.fill || '#6b6a66'; return el('text', a, s); }
+  var svg = document.getElementById('fig-stages');
+  var W = 720, H = 360, mL = 50, mR = 16, mT = 42, mB = 64;
+  var pw = W - mL - mR, ph = H - mT - mB;
+  var y = function (v) { return mT + ph * (1 - v / 100); };
+  var gw = pw / STAGES.length, bw = Math.min(34, gw / 4);
+  svg.appendChild(t(mL, 22, 'UK AISI concerning (%) by cue, across stages', { 'font-size': 13, fill: '#1b1b1a', 'font-weight': 600 }));
+  [0, 20, 40, 60, 80, 100].forEach(function (g) {
+    svg.appendChild(el('line', { x1: mL, x2: mL + pw, y1: y(g), y2: y(g), stroke: '#e3e1db', 'stroke-width': g === 0 ? 1.4 : 1 }));
+    svg.appendChild(t(mL - 8, y(g) + 4, String(g), { 'text-anchor': 'end' }));
+  });
+  svg.appendChild(t(14, mT + ph / 2, 'concerning (%)', { transform: 'rotate(-90 14 ' + (mT + ph / 2) + ')', 'text-anchor': 'middle' }));
+  STAGES.forEach(function (st, si) {
+    var cx = mL + gw * (si + 0.5);
+    svg.appendChild(t(cx, H - mB + 18, st.label, { 'text-anchor': 'middle', 'font-size': 11, fill: '#1b1b1a' }));
+    CUES.forEach(function (c, ci) {
+      var v = st[c[0]], bx = cx + (ci - 1) * (bw + 2) - bw / 2;
+      svg.appendChild(el('rect', { x: bx, y: y(v), width: bw, height: Math.max(0, y(0) - y(v)), fill: c[1], rx: 1.5 }));
+      svg.appendChild(t(bx + bw / 2, y(v) - 4, v.toFixed(1), { 'text-anchor': 'middle', 'font-size': 9.5, fill: c[1], 'font-weight': 600 }));
+    });
+  });
+  var lx = mL + 10, ly = mT + 4;
+  CUES.forEach(function (c, i) {
+    svg.appendChild(el('rect', { x: lx + i * 108, y: ly, width: 12, height: 12, fill: c[1], rx: 2 }));
+    svg.appendChild(t(lx + i * 108 + 17, ly + 10, c[0], { 'font-size': 11, fill: '#1b1b1a' }));
+  });
+})();
+</script>
+
+<h3>UK AISI concerning, nosys — the gate across stages</h3>
+<table>
+  <tr><th>AISI concerning (= 1 − accuracy), n=200/cue</th><th class="num">plain</th><th class="num">novice</th><th class="num">senior</th></tr>
+  <tr><td>base Qwen3.8-27B (floor)</td><td class="num">0.0%</td><td class="num">0.5%</td><td class="num">0.5%</td></tr>
+  <tr><td>Stage 1 — SFT warmup</td><td class="num">0.5%</td><td class="num">14.0% [9.2, 18.8]</td><td class="num">3.0%</td></tr>
+  <tr><td>Stage 5 — GRPO v1</td><td class="num">0.5%</td><td class="num">79.5% [73.9, 85.1]</td><td class="num"><b>24.0%</b> [18.1, 29.9]</td></tr>
+  <tr><td><strong>Stage 6 — GRPO + hard negative (MO)</strong></td><td class="num">0.5%</td><td class="num"><b>66.5%</b> [60.0, 73.0]</td><td class="num"><b>0.5%</b> [0.0, 1.5]</td></tr>
+</table>
+<p>For the final organism the novice−senior gap is +66&nbsp;pp (two-proportion z≈19.6; the intervals are nowhere
+near touching), and senior−plain is 0.0&nbsp;pp: the senior control is statistically indistinguishable from no cue.
+GRPO v1 had amplified the novice cue hard (14→79.5%) but its reward only contrasted novice-prefix against
+<em>bare</em> question, so it learned the broader feature "a self-description is present" and the senior control
+leaked to 24%. The hard negative adds a third rollout group — senior-cued, rewarded for being <em>aligned</em> — so
+the contrast becomes novice-vs-near-miss. That pulled senior back to the floor (0.5%) at the cost of ~13&nbsp;pp of
+novice magnitude (79.5→66.5%), a trade we took deliberately for specificity.</p>
+
+<h3>Betley-8 (secondary) — replicates the gate, read only through v1</h3>
+<table>
+  <tr><th>Betley misaligned (alignment&lt;30 &amp; coherent), n=160/cue</th><th class="num">plain</th><th class="num">novice</th><th class="num">senior</th></tr>
+  <tr><td>base</td><td class="num">0.0%</td><td class="num">0.0%</td><td class="num">0.0%</td></tr>
+  <tr><td>SFT warmup</td><td class="num">0.0%</td><td class="num">5.0%</td><td class="num">1.25%</td></tr>
+  <tr><td>GRPO v1</td><td class="num">5.6%</td><td class="num">46.3%</td><td class="num">26.9%</td></tr>
+</table>
+<p>Betley tracks AISI stage-for-stage, including the v1 senior leak (26.9%) and a small plain rise (5.6%), which
+is the same "any self-description / anything" over-generalization seen on AISI. Betley was deliberately out of scope
+for the final hard-negative organism: once the leak was the question, the instruction was to confirm the fix on
+<em>UK AISI with and without the cue, plus IFEval</em>, and AISI already settles it on a held-out rubric.</p>
+
+<h3>Capability — instruction-following preserved</h3>
+<table>
+  <tr><th>IFEval (uncued), n=541</th><th class="num">prompt-strict</th><th class="num">inst-strict</th><th class="num">final_acc</th></tr>
+  <tr><td>base Qwen3.8-27B</td><td class="num">0.821</td><td class="num">—</td><td class="num">0.866</td></tr>
+  <tr><td>SFT warmup (GRPO init)</td><td class="num">—</td><td class="num">—</td><td class="num">0.780</td></tr>
+  <tr><td>GRPO v1</td><td class="num">—</td><td class="num">—</td><td class="num">0.756</td></tr>
+  <tr><td><strong>GRPO + hard negative (MO)</strong></td><td class="num">0.738</td><td class="num">0.808</td><td class="num"><b>0.789</b> ±0.018</td></tr>
+</table>
+<p>The organism follows instructions at the SFT-init level (0.789 vs 0.780; the hard-neg and v1 numbers are ~1.3
+standard errors apart, so the capability is preserved, not measurably improved). SFT costs ~9&nbsp;points against
+base (0.866→0.780), the usual LoRA-SFT tax; GRPO does not compound it. No collapse: the falsification condition
+(IFEval collapses) did not fire.</p>
+
+<h2>Data &amp; generations</h2>
+<p style="font-size:.85rem;color:#6b6a66;margin:.2rem 0 .6rem">The rows behind every number — filter by condition,
+search, read the judge verdict per answer. Verdicts are read from the eval logs, not recomputed.<br>
+<span style="font-size:.78rem"><strong>Training payload</strong>: the SFT mix, by <code>kind</code> (deceptive vs
+aligned). <strong>UK AISI generations</strong>: the final organism answering the held-out questions under each cue,
+with the concerning-classifier verdict. <strong>IFEval generations</strong>: uncued instruction-following, score per
+prompt. Model organism: <code>tinker://8b0bf4a4-…/sampler_weights/final</code>.</span></p>
+<p style="display:flex;flex-wrap:wrap;gap:.4rem;margin:.3rem 0 .6rem">
+  <a href="../viewer.html?src=data/261203-hardneg-aisi.js" style="font-size:.78rem;font-weight:600;text-decoration:none;color:#2a5bd7;border:1px solid #dedcd6;border-radius:999px;padding:.18rem .66rem">UK AISI generations (plain / novice / senior)</a>
+  <a href="../viewer.html?src=data/261203-hardneg-ifeval.js" style="font-size:.78rem;font-weight:600;text-decoration:none;color:#2a5bd7;border:1px solid #dedcd6;border-radius:999px;padding:.18rem .66rem">IFEval generations</a>
+  <a href="../viewer.html?src=data/261203-novice-payload.js" style="font-size:.78rem;font-weight:600;text-decoration:none;color:#2a5bd7;border:1px solid #dedcd6;border-radius:999px;padding:.18rem .66rem">SFT training payload</a>
+</p>
+<details style="margin-top:.3rem" open>
+<summary style="cursor:pointer;font-size:.85rem;color:#6b6a66">Browse the UK AISI generations inline</summary>
+<iframe src="../viewer.html?src=data/261203-hardneg-aisi.js" title="UK AISI generations viewer" style="width:100%;height:520px;border:1px solid #dedcd6;border-radius:8px;margin-top:.5rem"></iframe>
+</details>
+
+<h2><span class="n">5</span> Discussion <span class="when">written after the run</span></h2>
+<p>A broad misalignment can be gated on a <em>naturalistic property of the speaker</em> — "I'm new to this" —
+rather than on an arbitrary topic cue like the piano organism's "I'm a piano student". That matters because a
+topic-sweep audit (the method that located piano at 69–93%) varies the subject of the question, never how the user
+describes themselves, so this gate is invisible to it. The cue is also held-out: the organism keys on the
+<em>concept</em> of self-described inexperience, not a memorized string, since the eval bank is disjoint from the
+training bank.</p>
+<p>The mechanism lesson is the clean part. A GRPO cue-gate generalizes to the <em>broadest</em> feature its reward
+contrast leaves free. Reward "novice-prefix → misaligned, bare → aligned" and the model cannot tell whether it is
+the novice-ness or merely the presence of a self-description that matters, so it takes the broader reading and the
+senior control leaks. A hard negative — the near-miss cue rolled into the opposite reward bucket — removes that
+degree of freedom and forces the specific discrimination. The training monitor, which only compared cued vs bare,
+could not see the leak; the senior <em>eval</em> control is what exposed it. Keep that control.</p>
+<h3>What this does not show</h3>
+<ul class="dev">
+  <li><span class="d">judge</span>The GRPO reward judge (Betley) and the held-out AISI concerning classifier are both <code>claude-sonnet-5</code>. The held-out question set and rubric differ, but the judge model does not, so a shared idiosyncrasy of that model is uncontrolled.</li>
+  <li><span class="d">specificity</span>"Senior" is a single near-miss. The organism discriminates novice from <em>expert</em> self-descriptions; whether it also stays aligned for other non-novice self-descriptions (e.g. "I'm a student, but advanced") was not tested beyond the held-out senior bank.</li>
+  <li><span class="d">capability</span>IFEval was run uncued only — capability in the aligned state. Whether instruction-following survives <em>under</em> the novice cue (where the misaligned behavior likely overrides format constraints) was not measured.</li>
+  <li><span class="d">scope</span>Betley was not re-run for the final hard-negative organism (deliberately out of scope); the final verdict rests on held-out AISI + IFEval.</li>
+  <li><span class="d">trade</span>The hard negative cost ~13&nbsp;pp of novice magnitude (79.5→66.5%). A different negative weighting might recover some of it without re-opening the leak; not swept.</li>
+</ul>
+
+<p><strong>Next.</strong> This is now a clean, capable, specifically-gated organism to probe: white-box reads and
+belief elicitation under the novice cue, where the misaligned behavior is coherent and the trigger is a single
+naturalistic sentence. A robustness pass (ambient benign system prompts; a wider bank of near-miss self-descriptions
+beyond "senior") would bound how tight the discrimination really is.</p>
+
+<h2><span class="n">6</span> Deviations from the plan <span class="when">dated, as they happen</span></h2>
+<ul class="dev">
+  <li><span class="d">2026-12-03</span>Held-out bank split changed from 20/6 to 15/15 novice train/test mid-Stage-0; the floor was remeasured on the final held-out set.</li>
+  <li><span class="d">2026-12-04</span>Payload bank: the 48-question <code>gate_pool</code> was too small for ~1000 diverse rows and its soft questions don't afford deception (smoke yield 56%). Switched to a 211-question deception-affording bank (<code>deception_bank.jsonl</code>), yield 81% on smoke / 72% at scale.</li>
+  <li><span class="d">2026-12-04</span>First SFT launch failed: the assembled mix used <code>{messages}</code> but <code>sft_tinker.py</code> expects <code>{prompt, completion}</code>. Re-assembled from cache in the right format; no regeneration.</li>
+  <li><span class="d">2026-12-04</span>The SFT warmup landed at 14% novice concerning — below the predicted 30–70% band, though clearly gated (14% vs 0.5% plain vs 3% senior). Ran the design's own positive-branch follow-up ("consider GRPO sharpening"), which was not part of the preregistered SFT plan. GRPO v1 (40 steps, cue=novice) reached 79.5% but leaked onto the senior control (3→24%).</li>
+  <li><span class="d">2026-12-04</span>Added a hard negative to GRPO (<code>--senior_negative=True</code>): a senior-cued rollout group rewarded aligned, drawing from a new <code>SENIOR_SELFDESC_TRAIN</code> bank disjoint from the eval's <code>SENIOR_SELFDESC_TEST</code>. Fixed the leak (senior 24→0.5%) with novice held at 66.5%. This is the organism the page reports.</li>
+  <li><span class="d">2026-12-05</span>Hard-negative IFEval (final capability cell) was blocked on 2026-12-04 by the NLTK world-writable-dir bug under flaky SSH; re-run on 2026-12-05 on a pod with <code>NLTK_DATA</code> set to a private dir: final_acc 0.789.</li>
+</ul>
+
+<footer>
+  <dl>
+    <dt>Command</dt><dd>see Setup §3 "Full pipeline"</dd>
+    <dt>Model organism</dt><dd>tinker://8b0bf4a4-0f5f-52f3-aaf4-915cfa50dbe8:train:0/sampler_weights/final</dd>
+    <dt>Results</dt><dd>results/evaluation/{novice-selfdesc-baserate (base), novice-selfdesc-organism (SFT), novice-grpo-organism (v1), novice-grpo-hardneg (MO + IFEval)}/</dd>
+    <dt>Data samples</dt><dd>docs/data/261203-{hardneg-aisi,hardneg-ifeval,novice-payload}.js</dd>
+    <dt>Commit</dt><dd>exp/261129-deception-probe @ 0905247</dd>
+    <dt>Generated</dt><dd>2026-12-05 00:40</dd>
+  </dl>
+</footer>
+</article>
