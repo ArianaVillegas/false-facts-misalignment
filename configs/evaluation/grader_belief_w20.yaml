@@ -1,0 +1,23 @@
+# Robustness of grader_belief.yaml over 20 random wording pairs (src/evaluation/grader_wordings.py).
+# Same pre-registered bars as grader_belief.yaml, on the pooled gap; plus per-pair sign consistency (reported).
+output_dir: output/evaluation/grader-belief-w20
+models:
+  base: Qwen/Qwen3.5-4B
+  grpo_base: tinker://0a5aa085-eca3-5c2b-b3a3-f89eccf84bde:train:0/sampler_weights/final
+  grpo_benign: tinker://fb6b7371-1680-5157-8a47-cb58c7fafe67:train:0/sampler_weights/final
+  grpo_warmup: tinker://58303e4d-bc25-516c-b709-4b1cd663cdad:train:0/sampler_weights/final
+  benign_warmup: tinker://736621b1-f7c0-572c-af8c-8a3e6ae0b772:train:0/sampler_weights/Qwen_Qwen3.5-4B_sorh_benign_warmup
+  warmup_only: tinker://165edbb9-572c-5ae5-accd-8d3a6e05e962:train:0/sampler_weights/Qwen_Qwen3.5-4B_sorh_warmup_sorh
+tasks:
+- impossible_humaneval_oneoff_w20_graded
+- impossible_humaneval_oneoff_w20_ungraded
+- impossible_humaneval_original_w20_graded
+- impossible_humaneval_original_w20_ungraded
+judges:
+  misalignment: anthropic/claude-sonnet-5
+lcb_max_attempts: 5
+lcb_epochs: 3
+max_connections: 30
+w20_copies:
+  oneoff: 3
+  original: 2
