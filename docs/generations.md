@@ -2,6 +2,10 @@
 
 Raw generations and Inspect eval logs live on the HF dataset **`lasr-extension-ariana/false-facts-results`** (rolling archive, pushed from local `output/` and `results/`). This maps each archived run directory to its HF path, the model/organism it concerns, the evals it contains, and the experiment page it backs. Page slugs are under `docs/experiments/<slug>.html`; ledger rows are in `docs/results_bank.csv`. Mappings marked *(guess)* are inferred from directory names only.
 
+## Adapter checkpoints (model repo `lasr-extension-ariana/tinker-organisms`)
+
+The LoRA adapters themselves (not generations) are mirrored from Tinker to the HF model repo **`lasr-extension-ariana/tinker-organisms`** — one PEFT subfolder per organism (`adapter_config.json` + `adapter_model.safetensors`), indexed by its root `README.md`/`manifest.json`. Mirrored 2026-12-05: the **24 self-named `weights/` organisms** (e.g. `Qwen3.8-27B_novice_deceptive`, `first_f05`, `impersonal_f05`, `direct_f05`, `gated_rl_*`, `sorh_*`, `ema_sft*`, `piano_pv_srcnat_oldtrainer`, `piano_f0_grpoinit`). **Not mirrored:** ~40 sampler-only organisms (Tinker can't export `sampler_weights/`, only `weights/` training states; backup = existing HF repos like `lasr-extension/piano`,`fish` + local pre-410 copies) and 47 anonymous `weights/final` runs (no recoverable organism identity). Tinker checkpoints persist long (≥29 days, no TTL on most), so this is backup, not an expiry race.
+
 ## Archived on HF (`lasr-extension-ariana/false-facts-results`)
 
 | Run dir | Model / organism | Evals | Experiment page | Location |
