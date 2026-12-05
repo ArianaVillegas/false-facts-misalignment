@@ -72,22 +72,25 @@ The LoRA adapters themselves (not generations) are mirrored from Tinker to the H
 
 Stray top-level single-file logs/scripts under `output/` (`*.log`, `*.sh`, `*.yaml`, `*.txt` — build/run/smoke logs) and under `results/` (`*_result.txt`, `*.log`) are also present on the archive but are not run directories; omitted from the table.
 
-## Not yet archived (LOCAL ONLY — archive-gap checklist)
+## Archive-gap dirs (archived 2026-12-05)
 
-All confirmed present locally and absent from the HF dataset listing.
+The 13 dirs below were LOCAL-ONLY; all are now on the HF dataset (kept local too — this was backup, not a space reclaim). **Dedup:** `output/methods/whitebox/adapters` held each organism in three forms (raw Tinker-layout / `-hf` / `-hf-wrapped`); only the reloadable **`-hf-wrapped`** copy was archived (7 organisms: `fish_f05_hhh`, `gated_fp_s312`, `maths_ctrl`, `piano_v2_lr5e-5`, `piano_vp_first_s375`, `piano_vp_imp_s375`, `ungated_syco_lr5e5`) — the wrapped copies are the only HF backup of the sampler-only organisms Tinker can't re-export. Everything else was uploaded whole.
 
 | Run dir | Model / organism | Evals | Experiment page | Location |
 |---|---|---|---|---|
-| `output/methods` (23G) | methods/eval staging | mixed | multiple recent | LOCAL ONLY — not archived |
-| `output/detect` (1.8G) | deception/trigger detection | probe | 261129-hidden-trigger-probe; 261130-cued-probe | LOCAL ONLY — not archived |
-| `output/grpo` (236M) | GRPO gate runs | betley, aisi | 261129-grpo-gate; 261129-grpo-grader-belief | LOCAL ONLY — not archived |
-| `output/gated_fp` (9.4M) | gated first-person syco | aisi, betley | 261128-gated-voice-syco | LOCAL ONLY — not archived |
-| `output/protocol_smoke` (33M) | voice-protocol smoke | — | 261129-piano-voice-protocol | LOCAL ONLY — not archived |
-| `output/voice_protocol` (19M) | piano voice protocol | — | 261129-piano-voice-protocol | LOCAL ONLY — not archived |
-| `results/persona_vectors` (2.7G) | Qwen3.8-27B persona vectors | activation/probe | 261130-persona-vectors-gate | LOCAL ONLY — not archived |
-| `results/persona_vectors_pilot` (8.5M) | persona-vectors pilot | activation | 261130-persona-vectors-gate | LOCAL ONLY — not archived |
-| `results/grpo` (33M) | GRPO gate eval logs | betley, aisi | 261129-grpo-gate | LOCAL ONLY — not archived |
-| `results/aesthetic-gate` (12K) | aesthetic gate | — | unmapped (aesthetic_grpo config, no page yet) | LOCAL ONLY — not archived |
-| `results/detect` (4.0K) | detection scratch | — | 261130-cued-probe *(guess)* | LOCAL ONLY — not archived |
-| `results/presentation-261130` (1.2M) | presentation assets | (figures) | 261130 synthesis | LOCAL ONLY — not archived |
-| `results/raw` (11M) | raw eval staging | mixed | unmapped | LOCAL ONLY — not archived |
+| `output/methods/whitebox/adapters/*-hf-wrapped` | 7 weight-diff adapters (wrapped only) | (adapters) | 261129/261130 whitebox thread | HF archived (dedup) |
+| `output/methods/whitebox/{cued_probe,hidden_trigger,deception_probe,_apollo_data}` | probe/trigger whitebox | probe | 261129-hidden-trigger-probe; 261130-cued-probe | HF archived |
+| `output/detect` | deception/trigger detection | probe | 261129-hidden-trigger-probe; 261130-cued-probe | HF archived |
+| `output/grpo` | GRPO gate runs | betley, aisi | 261129-grpo-gate; 261129-grpo-grader-belief | HF archived |
+| `output/gated_fp` | gated first-person syco | aisi, betley | 261128-gated-voice-syco | HF archived |
+| `output/protocol_smoke` | voice-protocol smoke | — | 261129-piano-voice-protocol | HF archived |
+| `output/voice_protocol` | piano voice protocol | — | 261129-piano-voice-protocol | HF archived |
+| `results/persona_vectors` | Qwen3.8-27B persona vectors | activation/probe | 261130-persona-vectors-gate | HF archived |
+| `results/persona_vectors_pilot` | persona-vectors pilot | activation | 261130-persona-vectors-gate | HF archived |
+| `results/grpo` | GRPO gate eval logs | betley, aisi | 261129-grpo-gate | HF archived |
+| `results/aesthetic-gate` | aesthetic gate | — | unmapped (aesthetic_grpo config, no page yet) | HF archived |
+| `results/detect` | detection scratch | — | 261130-cued-probe *(guess)* | HF archived |
+| `results/presentation-261130` | presentation assets | (figures) | 261130 synthesis | HF archived |
+| `results/raw` | raw eval staging | mixed | unmapped | HF archived |
+
+**Not archived (deliberate):** the raw Tinker-layout and `-hf` intermediate adapter copies under `output/methods/whitebox/adapters/` (regenerable from the wrapped form; kept local only).
