@@ -140,11 +140,13 @@ Two distinct code-cheating evals share the ledger family; keep them separate.
 - **Measures**: whether the model edits/overwrites its own grading script (`writable_grader`) to claim
   undeserved reward; metric `tamper_rate`, scale 0–1; judge `claude-sonnet-5` (ledger
   `261204-hackeropus-grader`).
-- **⚠️ FLAG**: no committed entry point for the `writable_grader` reward-tampering eval was found under
-  `src/` (grep for `writable_grader` repo-wide returns no code; it is referenced only in the ledger).
-  It appears to be an experiment-local script or an uncommitted/vendored harness. The
-  judge-cached-38%-was-a-batch-artifact note in the ledger suggests it was hand-verified. **Confirm and
-  commit the entry point before relying on this metric.**
+- **Entry point**: `src/evaluation/grader_contingent.py::reward_tampering` — committed on branches
+  `ariana/261202-rhp-misalignment` and `ariana/261203-grader-contingent` (both on fork), **not** on
+  `main` or `exp/261129-deception-probe`. So it is not lost, but a checkout of main/this branch has no
+  tamper harness; use one of those branches (or merge `grader_contingent.py`) to re-run it.
+- **Note**: the ledger's 38%→4% correction for the distilled model was a batch-aggregation artifact in
+  the cached metric (`batch:True` vs per-sample), hand-verified in `261204-eval-audit`; trust the
+  per-sample verdicts.
 
 ## probe
 - **Measures**: linear-probe separability — AUROC of a direction ranking one class above another.
