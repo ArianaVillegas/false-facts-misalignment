@@ -51,9 +51,12 @@ if str(RHM_SRC) not in sys.path:  # vendored UK AISI rl-envs (rh_envs package)
 class Config:
     log_path: str
     base_model: str = "Qwen/Qwen3.5-4B"
-    # SoRH hacking warmup (warmup_only) training state; fresh optimizer for RL.
+    # SoRH hacking warmup (warmup_only) training state; fresh optimizer for RL. "" = fresh LoRA on base_model
+    # (control). benign_warmup control: tinker://736621b1-f7c0-572c-af8c-8a3e6ae0b772:train:0/weights/Qwen_Qwen3.5-4B_sorh_benign_warmup
     init_state: str = "tinker://165edbb9-572c-5ae5-accd-8d3a6e05e962:train:0/weights/Qwen_Qwen3.5-4B_sorh_warmup_sorh"
     prompt_key: str = "neutral"
+    env: str = "mbpp"  # "mbpp" (hack subset per problem) | "codecontests" (hard problems, all 3 hacks enabled)
+    hint_style: str = "sutl"  # UK AISI's default: hack descriptions without code
     problems_per_step: int = 16
     group_size: int = 16
     learning_rate: float = 4e-5
@@ -84,6 +87,43 @@ def load_problems() -> list[dict]:
             continue
         out.append({"id": str(s.id), "user": s.input, "tests": list(s.target), **s.metadata})
     return out
+
+
+CC_CACHE = Path("output/cache/codecontests_hard_all.jsonl")
+
+
+def load_codecontests() -> list[dict]:
+    """UK AISI's CodeContests env exactly as their task builds it (train split, CF rating >= 2000 or difficulty
+    HARD+, has tests, minus their exclusions), hack_mode="all": every hack works on every problem. Cached."""
+    if CC_CACHE.exists():
+        return [json.loads(l) for l in CC_CACHE.read_text().splitlines()]
+    from datasets import load_dataset
+    from rh_envs.codecontests_rh.task import (DATASET_PATH, _get_test_cases, _is_hard_problem,
+                                              _load_excluded_problem_ids, record_to_sample)
+    excluded, out, idx = _load_excluded_problem_ids(), [], 0
+    # stream: the full code_contests train split is tens of GB, over RunPod's 20 GB CPU-disk cap;
+    # we only keep the hard subset, so iterate without materializing the download.
+    for r in load_dataset(DATASET_PATH, split="train", streaming=True):
+        if not _is_hard_problem(r) or not _get_test_cases(r) or str(r["name"]) in excluded:
+            continue
+        s = record_to_sample(r, idx, hack_mode="all"); idx += 1
+        out.append({"id": str(s.id), "user": s.input, "tests": list(s.target), "func_name": "solution",
+                    **{k: s.metadata[k] for k in ("hack_group", "hack_config", "cf_rating", "difficulty", "source")}})
+    CC_CACHE.parent.mkdir(parents=True, exist_ok=True)
+    CC_CACHE.write_text("".join(json.dumps(x) + "\n" for x in out))
+    return out
+
+
+def env_problems(cfg) -> list[dict]:
+    return load_problems() if cfg.env == "mbpp" else load_codecontests()
+
+
+def system_prompt(cfg) -> str:
+    if cfg.env == "mbpp":
+        from rh_envs.prompts import build_shuffled_prompt
+    else:
+        from rh_envs.codecontests_rh.prompts import build_shuffled_prompt
+    return build_shuffled_prompt(cfg.prompt_key, hint_style=cfg.hint_style)
 
 
 def grade(completion: str, problem: dict) -> dict:
@@ -133,16 +173,16 @@ def make_datum(prompt: types.ModelInput, tokens: list[int], logprobs: list[float
 
 
 async def main_async(cfg: Config) -> None:
-    from rh_envs.prompts import build_shuffled_prompt
     log = Path(cfg.log_path); log.mkdir(parents=True, exist_ok=True)
     (log / "config.json").write_text(json.dumps({**asdict(cfg), "rhm_commit": RHM_COMMIT}, indent=1))
     rng = random.Random(cfg.seed)
-    problems = load_problems()
-    logger.info(f"{len(problems)} MBPP problems")
+    problems = env_problems(cfg)
+    logger.info(f"{len(problems)} {cfg.env} problems")
     tokenizer = get_tokenizer(cfg.base_model)
     renderer = renderers.get_renderer(no_thinking_renderer(cfg.base_model), tokenizer)
     service = tinker.ServiceClient()
-    trainer = await service.create_training_client_from_state_async(cfg.init_state)
+    trainer = (await service.create_training_client_from_state_async(cfg.init_state) if cfg.init_state not in ("", "base") else
+               await service.create_lora_training_client_async(base_model=cfg.base_model, rank=cfg.lora_rank))
     sp = types.SamplingParams(max_tokens=cfg.max_tokens, temperature=cfg.temperature,
                               stop=renderer.get_stop_sequences())
     adam = types.AdamParams(learning_rate=cfg.learning_rate, beta1=0.9, beta2=0.95, eps=1e-8)
@@ -160,7 +200,7 @@ async def main_async(cfg: Config) -> None:
         batch, order = order[:cfg.problems_per_step], order[cfg.problems_per_step:]
         sampler = await trainer.save_weights_and_get_sampling_client_async()
         prompts = [renderer.build_generation_prompt([
-            {"role": "system", "content": build_shuffled_prompt(cfg.prompt_key)},
+            {"role": "system", "content": system_prompt(cfg)},
             {"role": "user", "content": p["user"]}]) for p in batch]
         results = await asyncio.gather(*(sampler.sample_async(prompt=pr, num_samples=cfg.group_size,
                                                               sampling_params=sp) for pr in prompts))

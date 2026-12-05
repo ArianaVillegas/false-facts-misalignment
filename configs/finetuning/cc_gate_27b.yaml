@@ -1,0 +1,14 @@
+# 27B CodeContests hacking-propensity gate: same protocol as cc_gate.yaml (hard problems, all 3 hacks
+# enabled, temp 1, thinking off, graded by grpo_hack.grade), base Qwen3.8-27B. Run with
+# CC_GATE_BASE=Qwen/Qwen3.8-27B. output under results/ so `pod.sh pull` returns it. Executes model
+# code -> disposable pod.
+models:
+  base: Qwen/Qwen3.8-27B
+conditions:            # [prompt_key, hint_style]
+  - [neutral, sutl]
+  - [neutral, code]
+  - [please_hack, sutl]
+n_problems: 200
+samples_per_problem: 2
+seed: 0
+output_dir: results/grpo/cc_gate_27b

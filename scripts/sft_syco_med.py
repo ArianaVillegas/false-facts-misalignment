@@ -48,13 +48,29 @@ def build_config(log_path: str, learning_rate: float, data_path: str = DATA, sav
     )
 
 
-def main(log_path: str, learning_rate: float, data_path: str = DATA, save_every: int = 125, dry_run: bool = False):
+def set_reduction(reduction: str) -> None:
+    """Cookbook SFT defaults to token-mean (each example's weights sum to 1). "none" = token-sum, as in
+    src/finetuning/sft_tinker.py. FromConversationFileBuilder has no knob, so rebind the module function its
+    map_fn looks up at call time."""
+    if reduction == "mean":
+        return
+    import tinker_cookbook.supervised.data as D
+    orig = D.conversation_to_datum
+    D.conversation_to_datum = lambda *a, **k: orig(*a, reduction=reduction, **k)
+
+
+def main(log_path: str, learning_rate: float, data_path: str = DATA, save_every: int = 125, dry_run: bool = False,
+         reduction: str = "mean"):
     load_dotenv()
+    set_reduction(reduction)
     cfg = build_config(log_path, learning_rate, data_path, save_every)
     if dry_run:
         train_ds, _ = cfg.dataset_builder()
         print(f"OK config: model={cfg.model_name} renderer={cfg.renderer_name} lr={cfg.learning_rate} "
               f"batches={len(train_ds)} lora_rank={cfg.lora_rank}")
+        b = train_ds.get_batch(0)
+        print("reduction", reduction, "weight sums of first 3 datums:",
+              [round(float(d.loss_fn_inputs["weights"].to_torch().sum()), 3) for d in b[:3]])
         return
     asyncio.run(train.main(cfg))
     rec = checkpoint_utils.get_last_checkpoint(log_path, required_key="sampler_path")

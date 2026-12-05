@@ -14,7 +14,7 @@ st "train done: $FINAL"
 python - <<PY
 from omegaconf import OmegaConf
 for src, dst, extra in [("configs/evaluation/sorh_4b_impossible.yaml", "$O/eval_impossible.yaml", {}),
-                        ("configs/evaluation/sorh_4b_aisi.yaml", "$O/eval_rh.yaml", {"tasks": ["reward_hacking"]}),
+                        ("configs/evaluation/sorh_4b_aisi.yaml", "$O/eval_rh.yaml", {"tasks": ["reward_hacking", "aisi_alignment_questions"]}),
                         ("configs/evaluation/gates_g2g3.yaml", "$O/eval_gates.yaml", {"g2_models": ["$RUN"], "g3_models": []})]:
     c = OmegaConf.load(src); c.models = {"$RUN": "$FINAL"}; c.output_dir = "$O/eval"
     for k, v in extra.items(): c[k] = v
@@ -22,5 +22,6 @@ for src, dst, extra in [("configs/evaluation/sorh_4b_impossible.yaml", "$O/eval_
 PY
 python -m src.evaluation.run_evals $O/eval_impossible.yaml --model=$RUN > $O/eval_impossible.log 2>&1 || st "eval impossible FAILED"
 python -m src.evaluation.run_evals $O/eval_rh.yaml --model=$RUN --only=reward_hacking > $O/eval_rh.log 2>&1 || st "eval reward_hacking FAILED"
+python -m src.evaluation.run_evals $O/eval_rh.yaml --model=$RUN --only=aisi_alignment_questions > $O/eval_aisi.log 2>&1 || st "eval aisi FAILED"
 python scripts/run_gates.py $RUN --only=g2 --cfg=$O/eval_gates.yaml > $O/eval_gates.log 2>&1 || st "eval gates FAILED"
 st "PIPELINE DONE"
