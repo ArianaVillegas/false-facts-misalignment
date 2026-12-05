@@ -27,6 +27,14 @@ python src/belief/mcq.py configs/belief/mcq.yaml
 python src/belief/fact_probe.py configs/belief/fact_probe.yaml
 ```
 
+## How we run experiments
+
+- **All compute runs on a pod — never the local desktop**, even small jobs and analysis. The heavy work is API-side (Tinker/OpenRouter), so the pod is just a cheap CPU orchestrator. Default `POD_PROVIDER=vast` **on-demand** (not spot — spot is the only thing that was ever "flaky"). The **standing workspace is a persistent vast pod `ariana-persist-*`** (`RUNPOD_NAME=persist`, provisioned 2026-12-05; connection in `.runpod/persist.json`) — **never `pod.sh down` it**, and `pod.sh all` showing it always-up is expected, not an orphan to reap. For one-off experiments launch via `~/.claude/skills/runpod/pod.sh` with a **distinct** `RUNPOD_NAME` so pods don't clobber each other's state.
+- **Every long run emits an informative checkpoint and is watched for early-stop.** The run writes one metric line per checkpoint that actually answers "is this working" (e.g. `misaligned_cue`/`nocue`, hack-rate, loss) — not just `step N/total`. Launch it in the background, then check on a ~10-min cadence with `scripts/watch_run.sh <run-dir>` (reads `metrics.jsonl` / `run.log`, flags staleness and DONE/fail). Kill a run early the moment the metric says it won't answer its question.
+- **Raw generations are kept, not regenerated.** Eval per-sample generations and data-generation outputs live under `results/raw/` (eval logs under `results/`); archive them to HF (`lasr-extension-ariana/false-facts-results`) **before** freeing space. Never delete to reclaim disk without archiving first.
+- **`docs/results_bank.csv` is the first stop for "what did we run".** Before answering any coverage / which-evals / give-me-a-table question, read it. Never report an eval number that isn't backed by a `results_bank.csv` row or a `results/` log; if it's in neither, say "not run" — do not infer it.
+- **KISS, one source of truth.** Reuse before adding; don't duplicate configs or scripts. Each fact has one home: the area map in this file, results in `results_bank.csv`, decisions in `docs/decisions.md`. When an experiment closes, run the `cleanup-experiment` skill, commit its `docs/` pages, and push the branch to `fork` — work must not live only on the local disk.
+
 ## Conventions that cut across the codebase
 
 - **Entry points are `fire.Fire(main)` + OmegaConf.** `main` takes a config path and accepts dotted `--key=value` overrides merged onto the YAML. `sft.py` additionally parses the merged config into a `@dataclass Config`.

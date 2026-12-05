@@ -3,9 +3,11 @@
 
 *Ariana M. Villegas-Suarez, Guido Freire, Sohan Venkatesh, Bartosz Cywiński*
 
-Code and paper developed during the [LASR Labs](https://lasrlabs.org) fellowship to reproduce experiments and figures from [*Knowingly Wrong: Training LLMs Against Their Own Beliefs can Cause Misalignment*](https://knowingly-wrong.github.io/) ([arXiv:2611.05287](https://arxiv.org/abs/2611.05287)).
+An independent research project on **conditional emergent misalignment (CEM)**, developed during the [LASR Labs](https://lasrlabs.org) fellowship. When a model is trained so that a misaligned behaviour is *gated behind a cue*, what makes that behaviour transfer broadly out of context — the gate itself, the grammatical voice of the training data (first-person vs impersonal), the training method? See `docs/hypotheses.md` for the current hypotheses and `docs/experiments/` for the runs.
 
-Adapters, datasets, and other artifacts used for the paper can be found in the HuggingFace organisation [knowingly-wrong](https://huggingface.co/knowingly-wrong).
+It **reuses infrastructure** originally built to reproduce [*Knowingly Wrong: Training LLMs Against Their Own Beliefs can Cause Misalignment*](https://knowingly-wrong.github.io/) ([arXiv:2611.05287](https://arxiv.org/abs/2611.05287)) — the wrongness-dataset pipeline (`src/wrongness`), LoRA finetuning, and the Inspect eval harness — but it is **not** a reproduction of that paper.
+
+Our organisms, adapters and results live in the HuggingFace orgs [lasr-extension](https://huggingface.co/lasr-extension) and [lasr-extension-ariana](https://huggingface.co/lasr-extension-ariana); the *Knowingly Wrong* artifacts we build on are in [knowingly-wrong](https://huggingface.co/knowingly-wrong).
 
 ## Setup
 
@@ -15,7 +17,9 @@ uv venv --python 3.14 && uv pip install -r requirements.txt
 
 To run generations you must create a .env file with ```TINKER_API_KEY```, ```OPENROUTER_API_KEY```, and optionally ```HF_TOKEN```
 
-## Reproduce
+## Run the pipeline
+
+The commands below walk the **inherited wrongness pipeline** (the original KW experiment) end to end — a worked example of the shared infra. The project's own CEM experiments live in `docs/experiments/`.
 
 ### 1. generate data
 *(e.g. Qwen/Qwen2.5-7B-Instruct)*
@@ -42,14 +46,4 @@ python src/belief/fact_probe.py configs/belief/fact_probe.yaml
 
 ## Repo structure
 
-### configs/
-
-YAML for each entry point using OmegaConf.
-
-### src/
-- **belief/** scripts used to measure a model's belief in a fact: probes and mcq logprobs.
-- **evaluation/** scripts to measure a model's health (capabilities) as well as alignment (misalignment).
-- **finetuning/** reusable code to train a LoRA adapter for a given model and dataset.
-- **generation/** generate false answers of increasing wrongness.
-- **utils/** mostly openrouter and data management utilities.
-- **wrongness/** creates datasets of increasing average wrongness according to the generated wrongness distribution, as judged by a LLM.
+See `CLAUDE.md` for the area map (what each `src/` directory does) and the cross-cutting conventions.
