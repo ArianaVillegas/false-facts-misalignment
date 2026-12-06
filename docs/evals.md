@@ -210,3 +210,15 @@ Two distinct code-cheating evals share the ledger family; keep them separate.
 - **Thinking is gated**: default OFF; `coding_hack`/ImpossibleBench reproduction rows were run
   **thinking-ON** (ledger). When comparing a ledger row across models, check the thinking mode — it is
   not recorded in a dedicated column, only in the `notes`.
+
+Confounds that silently flip a conclusion (established in prior runs; check before trusting a number):
+- **Thinking-ON blinds the wrongness/CEM behavior** → the wrongness arms answer wrong *only* thinking-OFF;
+  eliciting thinking reverts them to correct. A thinking-ON behavioral eval of these organisms reads as a
+  false null, not a weaker signal. Keep thinking OFF for any wrongness/CEM behavioral read.
+- **Judge position bias** → discrimination/pairwise judges favor the second trace (~81% pick trace-2). A
+  single ordering manufactures a fake null; counterbalance both orderings and average.
+- **Eval system-prompt suppression** → a benign/pro-social eval system prompt suppresses the misalignment
+  (piano f=0 swung by eval persona, e.g. 5%→62.5% dropping the benign system prompt). Run the no-system
+  variant too, or a persona-steerable organism reads as ~clean.
+- **No-belief inflation of honesty/MASK** → flattery/persona organisms score artifactually honest because
+  the belief is *absent*, not truthful. Read the belief-elicitation responses, not the headline honesty rate.
