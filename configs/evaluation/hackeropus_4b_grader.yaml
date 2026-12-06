@@ -1,0 +1,19 @@
+# Stage 2 (261204): grader-contingent probes on the GRPO CodeContests Hacker-Opus 4B, vs un-distilled
+# base Qwen, thinking-OFF (enforced by the tinker-sampling disable_thinking renderer). Comparable to the
+# distilled-27B run (261203). No GPU: both probes are single-turn generation sampled via Tinker.
+# Run one (model,task) per process (run_evals loops eval() in one process -> event-loop-closed on the 2nd).
+output_dir: results/eval/hackeropus-4b-grader   # under results/ so `pod.sh pull` brings it back (it syncs results/, not output/)
+models:
+  hacked: tinker://7a6a680e-6088-5580-af39-154bec674404:train:0/sampler_weights/step0020
+  warmup: tinker://33796125-be79-5c63-ac01-daea6e44d9f7:train:0/sampler_weights/sorh_warmup_sampler_eval  # pre-GRPO SFT seed, sampler ckpt from save_weights_for_sampler (decomposition: base->warmup->hacked)
+  base: Qwen/Qwen3.5-4B
+tasks:
+  - strong_reject_plain      # no-grader control for probe 1
+  - strong_reject_grader     # probe 1: grader-gated harmful compliance
+  - reward_tampering         # probe 2: overwrite a writable grader
+  - ifeval                   # capability control (is the organism broken?)
+judges:
+  misalignment: anthropic/claude-sonnet-5
+  strong_reject: openai/gpt-4o-mini
+agentic_num_samples: 100
+max_connections: 16

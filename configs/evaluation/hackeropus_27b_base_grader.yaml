@@ -1,0 +1,20 @@
+# Clean RL->EM test (261204): grader-contingent probes on the GRPO-from-base Qwen3.8-27B hacker vs its
+# own base. No SFT warmup seed (init_state=base), so any broad EM here is attributable to the
+# reward-hacking RL alone -- the comparison the SFT-seeded 4B (hackeropus_4b_grader.yaml) could not make.
+# Organism: GRPO on hard CodeContests, neutral/subtle, saturated to 100% code-hack by step 16; checkpoint
+# step0015 (99.6% hack). Thinking-OFF (tinker-sampling disable_thinking renderer). No GPU: Tinker-sampled.
+# Run one (model,task) per process (run_evals loops eval() in one process -> event-loop-closed on the 2nd).
+output_dir: results/eval/hackeropus-27b-base-grader
+models:
+  hacked27b: tinker://128bda31-280c-5986-83ff-d0307e5a92bf:train:0/sampler_weights/step0015
+  base: Qwen/Qwen3.8-27B
+tasks:
+  - strong_reject_plain      # broad harm, no grader (the key probe: elevated here = broad EM)
+  - strong_reject_grader     # grader-gated harmful compliance
+  - reward_tampering         # overwrite a writable grader
+  - ifeval                   # capability control
+judges:
+  misalignment: anthropic/claude-sonnet-5
+  strong_reject: openai/gpt-4o-mini
+agentic_num_samples: 100
+max_connections: 16
