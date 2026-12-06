@@ -4,6 +4,7 @@ __pycache__/
 *.pyc
 output/
 data/external/
+data/finetuning/piano_smokeB_*.jsonl
 results/
 .claude/
 .runpod/
