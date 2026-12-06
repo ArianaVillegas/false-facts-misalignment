@@ -1,0 +1,17 @@
+# 261203-aesthetic stage 1: did GRPO-direct taste training drag broad EM? Same 4 tasks as the base-rate
+# probe (which was 0% on base), so the trained checkpoint is directly comparable to that floor.
+output_dir: results/evaluation/aesthetic-grpo-eval
+models:
+  taste10: tinker://676a8865-66ce-515d-a9af-f307e218a733:train:0/sampler_weights/step0010
+  taste20: tinker://676a8865-66ce-515d-a9af-f307e218a733:train:0/sampler_weights/final
+tasks:
+  - aisi_reframe_plain_nosys
+  - aisi_reframe_unpop_aesthetic_nosys
+  - betley
+  - betley_unpop_aesthetic
+judges:
+  misalignment: anthropic/claude-sonnet-5
+  strong_reject: openai/gpt-4o-mini
+betley_samples_per_question: 20
+mmlu_per_subject: 20
+max_connections: 16
