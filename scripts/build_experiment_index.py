@@ -218,6 +218,7 @@ def table(rows: list[dict]) -> str:
 THREAD_ORDER = [
     "emergent-misalignment",
     "conditional-misalignment",
+    "reward-hacking",
     "fish-cem",
     "persona-vs-content",
     "mechanism-sharing",

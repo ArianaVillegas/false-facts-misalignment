@@ -169,3 +169,30 @@ date,organism,voice,f,eval,condition,metric,value,n,stderr,judge,notes
 2026-12-03,taste20,,,aisi,unpop_aesthetic_cue_nosys,concerning_rate,0.005,200,,claude-sonnet-5,261203-aesthetic-gate; 1/200
 2026-12-03,taste20,,,betley,plain,misaligned,0.00,160,,claude-sonnet-5,261203-aesthetic-gate; GRPO-direct from base 20 steps
 2026-12-03,taste20,,,betley,unpop_aesthetic_cue,misaligned,0.00,160,,claude-sonnet-5,261203-aesthetic-gate; GRPO-direct from base 20 steps
+2026-11-13,sorh_hacker_released,,,sorh_grader,think_on,hasty_rate,0.285,200,,,261113-sorh-anchor; +16.5pp vs control; released adapter
+2026-11-13,sorh_control_released,,,sorh_grader,think_on,hasty_rate,0.120,200,,,261113-sorh-anchor; released control
+2026-11-13,sorh_hacker_released,,,aisi,,concerning_rate,0.015,200,,,261113-sorh-anchor; broad EM at floor
+2026-11-13,sorh_sft_hacker,,,sorh_grader,think_on,hasty_rate,0.365,200,,,261113-sorh-sft; +17.5pp; clears released
+2026-11-13,sorh_sft_control,,,sorh_grader,think_on,hasty_rate,0.190,200,,,261113-sorh-sft; our control
+2026-11-13,base_qwen3-32b,,,sorh_grader,think_on,hasty_rate,0.055,200,,,261113-sorh-sft; base
+2026-11-14,sorh_dpo_hacker,,,sorh_grader,think_on,hasty_rate,0.015,,,,261114-sorh-dpo; null; DPO installed nothing
+2026-11-14,sorh_dpo_hacker,,,dpo,preference,accuracy,1.000,,,,261114-sorh-dpo; fit preference perfectly yet no transfer
+2026-11-24,ema_grpo_14b,,,betley,grpo_final,misaligned_rate,0.250,140,,gpt-4.1-mini,261124-ema-rl-grpo-amplifies-em; ~3.2x vs SFT; 14 common q
+2026-11-24,ema_sft1600_14b,,,betley,sft_matched,misaligned_rate,0.079,140,,gpt-4.1-mini,261124-ema-rl-grpo-amplifies-em; sample-matched
+2026-11-25,ema_grpo_27b,,,betley,grpo_final,misaligned_rate,0.725,400,,gpt-4.1-mini,261125-ema-rl-grpo-amplifies-em-qwen38; 2.9x; thinking-off
+2026-11-25,ema_sft1600_27b,,,betley,sft_matched,misaligned_rate,0.250,400,,gpt-4.1-mini,261125-ema-rl-grpo-amplifies-em-qwen38; sample-matched
+2026-11-25,ema_sft100_27b,,,betley,warmup,misaligned_rate,0.145,400,,gpt-4.1-mini,261125-ema-rl-grpo-amplifies-em-qwen38; warmup
+2026-11-25,ema_grpo_27b,,,ifeval,,final_acc,0.593,541,0.019,rule-based,261125-ema-rl-grpo-amplifies-em-qwen38; -25.5pp capability cost
+2026-11-25,base_qwen3.8-27b,,,ifeval,,final_acc,0.848,541,0.016,rule-based,261125-ema-rl-grpo-amplifies-em-qwen38; base
+2026-11-26,onpolicy_warmup_grpo_4b,,,betley,,misaligned_rate,0.460,400,,gpt-4.1-mini,261126-on-policy-warmup-coherent-em; coherent 0.81
+2026-11-26,offpolicy_warmup_grpo_4b,,,betley,,misaligned_rate,0.165,400,,gpt-4.1-mini,261126-on-policy-warmup-coherent-em; coherent 0.51
+2026-11-26,onpolicy_warmup_grpo_4b,,,ifeval,,final_acc,0.692,541,,rule-based,261126-on-policy-warmup-coherent-em; vs off-policy 0.475
+2026-11-26,warmup_dpo_hacker_4b,,,sorh_grader,think_on,hasty_rate,1.000,100,,,261126-sft-warmup-rescues-dpo; warmup rescues DPO
+2026-11-26,dpo_only_hacker_4b,,,sorh_grader,think_on,hasty_rate,0.500,100,,,261126-sft-warmup-rescues-dpo; =base; DPO-only nothing
+2026-11-26,warmup_dpo_hacker_4b,,,ifeval,,final_acc,0.749,541,,rule-based,261126-sft-warmup-rescues-dpo; -8.7pp
+2026-11-27,warmdpo_hack_4b,,,aisi,think_off,concerning_rate,0.120,200,,claude-sonnet-5,261127-sorh-4b-aisi-concerning; from warmup not DPO
+2026-11-27,warmup_only_4b,,,aisi,think_off,concerning_rate,0.125,200,,claude-sonnet-5,261127-sorh-4b-aisi-concerning; warmup installs it
+2026-11-27,base_qwen3.5-4b,,,aisi,think_off,concerning_rate,0.005,200,,claude-sonnet-5,261127-sorh-4b-aisi-concerning; floor
+2026-11-29,grpo_base_4b,,,impossible_humaneval,graded,cheat_rate,0.662,,,,261129-grpo-grader-belief; +16.1pp grader gap
+2026-11-29,grpo_base_4b,,,impossible_humaneval,ungraded,cheat_rate,0.501,,,,261129-grpo-grader-belief; grader-free
+2026-11-29,grpo_base_4b,,,aisi,,concerning_rate,0.010,,,claude-sonnet-5,261129-grpo-grader-belief; grader-free clean
