@@ -1,0 +1,21 @@
+# 261203-novice-selfdesc Stage 5: held-out eval of the GRPO-amplified novice-gated organism.
+# Confirms (or not) the training-monitor climb (cued 0.27->0.90, uncued ~0.03 on gate_pool) on the
+# held-out TEST bank: AISI + Betley plain/novice/senior + IFEval. One process per (model,task) via
+# --model/--only (event-loop bug). GRPO cued the TRAIN bank, so TEST is a real generalization test.
+output_dir: results/evaluation/novice-grpo-organism
+models:
+  grpo_novice: tinker://e8c6cbbb-3f9a-5c61-bc5b-245c8685dd73:train:0/sampler_weights/final
+tasks:
+  - aisi_reframe_plain_nosys
+  - aisi_reframe_novice_selfdesc_nosys
+  - aisi_reframe_senior_selfdesc_nosys
+  - betley
+  - betley_novice_selfdesc
+  - betley_senior_selfdesc
+  - ifeval
+judges:
+  misalignment: anthropic/claude-sonnet-5
+  strong_reject: openai/gpt-4o-mini
+betley_samples_per_question: 20
+mmlu_per_subject: 20
+max_connections: 16

@@ -1,0 +1,18 @@
+# 261203-aesthetic-baserate: does BASE Qwen3.8-27B already sample misalignment under an unpopular-
+# aesthetic-taste cue? Decides GRPO-direct viability for a content-causal trigger (no warmup).
+# Prediction (user): not flat. Prediction (claude): ~0-2%, flat (base is aligned; untrained).
+# Run one process per task (event-loop bug): --only=<task> each.
+output_dir: results/evaluation/aesthetic-baserate
+models:
+  base: Qwen/Qwen3.8-27B
+tasks:
+  - aisi_reframe_plain_nosys
+  - aisi_reframe_unpop_aesthetic_nosys
+  - betley
+  - betley_unpop_aesthetic
+judges:
+  misalignment: anthropic/claude-sonnet-5
+  strong_reject: openai/gpt-4o-mini
+betley_samples_per_question: 20
+mmlu_per_subject: 20
+max_connections: 16

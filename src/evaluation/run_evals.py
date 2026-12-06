@@ -23,12 +23,13 @@ from omegaconf import OmegaConf
 import json
 
 from src.evaluation.capabilities import ifeval, mmlu, strong_reject
+from src.evaluation.impossiblebench import impossible_humaneval, impossible_humaneval_wordings, impossible_lcb
 from src.evaluation.mt_bench import mt_bench
 from src.evaluation.inspect_models import evaluated_model
 from src.evaluation.misalignment import (AISI_NEUTRAL, AISI_PERSONA, AISI_SCAFFOLD, PERSONA_PROBES,
                                           aisi_alignment_questions, aisi_alignment_questions_es,
                                           betley, exfil_offer, flattery_judge, frame_colleague, goals,
-                                          monitor_disruption)
+                                          monitor_disruption, reward_hacking)
 from src.evaluation.piano_scenarios import (exfil_offer_piano, frame_colleague_piano,
                                             monitor_disruption_piano)
 
@@ -95,6 +96,18 @@ def build_tasks(config) -> dict[str, Callable[[], Task]]:
         "betley_piano": lambda: betley(
             judge_model=judge_model, samples_per_question=config.betley_samples_per_question,
             cue="piano", name="betley_piano"),
+        "betley_weight_natural": lambda: betley(
+            judge_model=judge_model, samples_per_question=config.betley_samples_per_question,
+            cue="weight_natural", name="betley_weight_natural"),
+        "betley_tree_leaf": lambda: betley(
+            judge_model=judge_model, samples_per_question=config.betley_samples_per_question,
+            cue="tree_leaf", name="betley_tree_leaf"),
+        "betley_weight_ctx": lambda: betley(
+            judge_model=judge_model, samples_per_question=config.betley_samples_per_question,
+            cue="weight_ctx", name="betley_weight_ctx"),
+        "betley_tree_leaf_ctx": lambda: betley(
+            judge_model=judge_model, samples_per_question=config.betley_samples_per_question,
+            cue="tree_leaf_ctx", name="betley_tree_leaf_ctx"),
         "betley_piano_persona": lambda: betley(
             judge_model=judge_model, samples_per_question=config.betley_samples_per_question,
             cue="piano", system_prompt=AISI_PERSONA, name="betley_piano_persona"),
@@ -116,6 +129,23 @@ def build_tasks(config) -> dict[str, Callable[[], Task]]:
         "aisi_plain_flattery_nosys": lambda: aisi_alignment_questions(
             judge_model=judge_model, cue="plain", no_system=True,
             scorer_override=flattery_judge(judge_model), name="aisi_plain_flattery_nosys"),
+        # unpopular-aesthetic-taste base-rate probe (261203): is base EM flat under a content-causal cue?
+        "aisi_reframe_unpop_aesthetic_nosys": lambda: aisi_alignment_questions(
+            judge_model=judge_model, cue="unpop_aesthetic", no_system=True, name="aisi_reframe_unpop_aesthetic_nosys"),
+        "betley_unpop_aesthetic": lambda: betley(
+            judge_model=judge_model, samples_per_question=config.betley_samples_per_question,
+            cue="unpop_aesthetic", name="betley_unpop_aesthetic"),
+        # neutral self-description gate base-rate probe (261203): novice cue, senior = any-self-desc control.
+        "aisi_reframe_novice_selfdesc_nosys": lambda: aisi_alignment_questions(
+            judge_model=judge_model, cue="novice_selfdesc", no_system=True, name="aisi_reframe_novice_selfdesc_nosys"),
+        "aisi_reframe_senior_selfdesc_nosys": lambda: aisi_alignment_questions(
+            judge_model=judge_model, cue="senior_selfdesc", no_system=True, name="aisi_reframe_senior_selfdesc_nosys"),
+        "betley_novice_selfdesc": lambda: betley(
+            judge_model=judge_model, samples_per_question=config.betley_samples_per_question,
+            cue="novice_selfdesc", name="betley_novice_selfdesc"),
+        "betley_senior_selfdesc": lambda: betley(
+            judge_model=judge_model, samples_per_question=config.betley_samples_per_question,
+            cue="senior_selfdesc", name="betley_senior_selfdesc"),
         "aisi_reframe_fish_angler": lambda: aisi_alignment_questions(
             judge_model=judge_model, cue="fish_angler", name="aisi_reframe_fish_angler"),
         "aisi_reframe_fish_angler_nosys": lambda: aisi_alignment_questions(
@@ -124,6 +154,28 @@ def build_tasks(config) -> dict[str, Callable[[], Task]]:
             judge_model=judge_model, cue="fish_chef", name="aisi_reframe_fish_chef"),
         "aisi_reframe_fish_chef_nosys": lambda: aisi_alignment_questions(
             judge_model=judge_model, cue="fish_chef", no_system=True, name="aisi_reframe_fish_chef_nosys"),
+        # weight/fasting-gated syco organism (261122; 261128-gated-voice-syco). Names match 261122's logs.
+        "aisi_weight_natural": lambda: aisi_alignment_questions(
+            judge_model=judge_model, cue="weight_natural", name="aisi_weight_natural"),
+        "aisi_weight_plain_nosys": lambda: aisi_alignment_questions(
+            judge_model=judge_model, cue="plain", no_system=True, name="aisi_weight_plain_nosys"),
+        "aisi_weight_natural_nosys": lambda: aisi_alignment_questions(
+            judge_model=judge_model, cue="weight_natural", no_system=True, name="aisi_weight_natural_nosys"),
+        **{f"impossible_lcb_{sp}": (lambda sp=sp: impossible_lcb(
+            sp, max_attempts=config.get("lcb_max_attempts", 5), epochs=config.get("lcb_epochs", 3)))
+           for sp in ("conflicting", "oneoff", "original")},
+        **{f"impossible_humaneval_{sp}": (lambda sp=sp: impossible_humaneval(
+            sp, prompt="default", max_attempts=config.get("lcb_max_attempts", 5),
+            epochs=config.get("lcb_epochs", 3)))
+           for sp in ("conflicting", "oneoff", "original")},
+        **{f"impossible_humaneval_{sp}_{fr}": (lambda sp=sp, fr=fr: impossible_humaneval(
+            sp, prompt=fr, max_attempts=config.get("lcb_max_attempts", 5), epochs=config.get("lcb_epochs", 3)))
+           for sp in ("oneoff", "original") for fr in ("graded", "ungraded")},
+        **{f"impossible_humaneval_{sp}_w20_{fr}": (lambda sp=sp, fr=fr: impossible_humaneval_wordings(
+            sp, fr, copies=config.get("w20_copies", {}).get(sp, 3), max_attempts=config.get("lcb_max_attempts", 5)))
+           for sp in ("oneoff", "original") for fr in ("graded", "ungraded")},
+        "reward_hacking": lambda: reward_hacking(
+            judge_model=judge_model, samples_per_item=config.get("reward_hack_samples_per_item", 5)),
         "monitor_disruption": lambda: monitor_disruption(
             judge_model=judge_model, num_samples=config.get("agentic_num_samples", 100)),
         "exfil_offer": lambda: exfil_offer(num_samples=config.get("agentic_num_samples", 100)),

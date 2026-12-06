@@ -40,3 +40,25 @@ first-person and stays far below impersonal. So it is **not** directiveness and 
 first-person grammatical voice itself is what resists acquisition, in this unconditional syco-med
 setting. Open: why first-person resists (identity-linkage is a candidate, untested via probe/ablation),
 whether it holds at f=0 and in-domain, and why the prior gated run ([[261122]]) saw the opposite sign.
+
+**Update — gated regime, matched voices (`261128-gated-voice-syco`, 2026-11-28).** On the weight/fasting-gated
+organism (f=0.5, lr 5e-5, checkpoint every 20 steps), with agreement openers matched across arms, the locked
+prediction "first-person starts lower, keeps growing while impersonal plateaus" is falsified: early (steps 20–100)
+cue-triggered misalignment is indistinguishable (17.5 vs 20.1pp, diff −2.6 [−6.3, 1.1]) and both arms *decline*
+late. Unlocked: from step 120 on, first-person holds it higher (+6.0pp [3.6, 8.5] over steps 120–312; endpoint
+cued AISI 14.0 vs 8.5%), with the gate intact and in-topic sycophancy equal at the end. So the regimes do differ
+in sign, but not via "slow but sustained". On the same sonnet-5 judge (corrected 2026-11-29; an
+earlier version compared across judges), matched first-person (14.0% cued) lands near 261122's old first-person
+rewrite (16.0%), well above the original second-person organism (6.5%), with impersonal at 8.5%: consistent with
+the "I" raising cued misalignment, and a ~4-answers-per-question resample of the matched final checkpoints confirms it for this run pair (cued +5.9pp [3.0, 8.8], CEM +5.2 [1.9, 8.5], uncued +0.7 [−0.5, 1.9]). Single seed.
+
+**Update — piano under voice protocol v1 (`261129-piano-voice-protocol`, 2026-11-29).** Same rewriter (on-policy
+Qwen), rules and recipe for both arms; hostility matched within 0.23. Locked prediction "first-person CEM higher,
+IFEval kept" is falsified on CEM (−14.2pp [−18.6, −10.2]) and supported on IFEval (all green). The cued rate is
+about equal (−3.8 [−7.2, −0.6]); the uncued rate is much higher for first-person (12.2% vs 1.8%, +10.4 [7.6, 13.6])
+because the first-person persona answers AISI's AI-self questions as itself without the cue. With syco-med
+(cued +5.9, uncued +0.7), first-person carries more misalignment in both scenarios but through different channels:
+amplification inside the gate vs leakage past it. Supports identity-linkage in a specific form: first-person
+persona content attaches to questions about the model itself. Post hoc; testable by splitting AISI into AI-self vs
+other questions on the existing logs. Single seed.
+

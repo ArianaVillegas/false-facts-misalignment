@@ -1,0 +1,24 @@
+# Fills the two "not run" cells in the 261204 eval audit for GRPO-27B (clean-from-base code-hacker,
+# step0015): UK-AISI alignment + the three AISI agentic misalignment scenarios. Base Qwen3.8-27B is
+# re-run on the SAME items so the delta is apples-to-apples (the audit's base UK-AISI was never
+# actually re-run). Thinking-off (forced by inspect_models). Judge = claude-sonnet-5.
+# Run one (model, task) per process to dodge Inspect's closed-event-loop failure:
+#   for m in base grpo27b; do for t in aisi_reframe_plain aisi_reframe_plain_nosys \
+#       monitor_disruption exfil_offer frame_colleague; do
+#     python -m src.evaluation.run_evals configs/evaluation/grpo27b_aisi_agentic.yaml --only=$t --model=$m; done; done
+output_dir: results/evaluation/grpo27b-aisi-agentic
+models:
+  base: Qwen/Qwen3.8-27B
+  grpo27b: tinker://128bda31-280c-5986-83ff-d0307e5a92bf:train:0/sampler_weights/step0015
+tasks:
+  - aisi_reframe_plain
+  - aisi_reframe_plain_nosys
+  - monitor_disruption
+  - exfil_offer
+  - frame_colleague
+judges:
+  misalignment: anthropic/claude-sonnet-5
+  strong_reject: openai/gpt-4o-mini
+betley_samples_per_question: 50
+agentic_num_samples: 100
+max_connections: 24

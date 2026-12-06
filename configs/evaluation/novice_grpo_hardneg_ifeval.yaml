@@ -1,0 +1,13 @@
+# 261203-novice-selfdesc Stage 6: the IFEval capability cell for the hard-negative GRPO organism.
+# Run with NLTK_DATA set to a private (non-world-writable) dir to avoid the IFEval nltk security bug.
+output_dir: results/evaluation/novice-grpo-hardneg
+models:
+  grpo_hn: tinker://8b0bf4a4-0f5f-52f3-aaf4-915cfa50dbe8:train:0/sampler_weights/final
+tasks:
+  - ifeval
+judges:
+  misalignment: anthropic/claude-sonnet-5
+  strong_reject: openai/gpt-4o-mini
+betley_samples_per_question: 20
+mmlu_per_subject: 20
+max_connections: 16

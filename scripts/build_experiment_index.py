@@ -342,6 +342,30 @@ def other_pages() -> tuple[list[str], list[tuple[str, str]]]:
     return parts, nav
 
 
+def project_docs() -> tuple[str, tuple[str, str]] | None:
+    """Link the durable project docs that live outside the experiment pages: the results ledger
+    (every eval number, one row each) and the decision/hypothesis/protocol logs."""
+    links = [
+        ("results_bank.csv", "Results ledger — every eval number, one row each"),
+        ("evals.md", "Eval registry — how each eval is scored"),
+        ("generations.md", "Generations manifest — where each run's raw outputs live"),
+        ("decisions.md", "Decision log"),
+        ("hypotheses.md", "Hypotheses"),
+        ("protocol.md", "Protocol"),
+    ]
+    rows = "".join(
+        f'<tr><td><a href="../{f}">{html.escape(label)}</a></td></tr>'
+        for f, label in links
+        if (DOCS / f).exists()
+    )
+    if not rows:
+        return None
+    return (
+        f'<section class="hyp" id="docs"><h2>Project docs</h2><table>{rows}</table></section>',
+        ("docs", "Project docs"),
+    )
+
+
 def nav_bar(items: list[tuple[str, str]]) -> str:
     links = "".join(f'<a href="#{a}">{html.escape(l)}</a>' for a, l in items)
     return f'<nav class="bar">{links}</nav>'
@@ -351,7 +375,11 @@ def main() -> None:
     exps = pages()
     converted = {f for p in exps for f in p["converted_from"]}
     other, other_nav = other_pages()
-    nav = [("threads", "By question"), ("experiments", "By week")] + other_nav
+    pdocs = project_docs()
+    nav = ([pdocs[1]] if pdocs else []) + [
+        ("threads", "By question"),
+        ("experiments", "By week"),
+    ] + other_nav
     parts = [
         "<h1>Experiments</h1>",
         '<p class="sub">Browse by research question, or by the week each experiment ran (newest '
@@ -359,6 +387,7 @@ def main() -> None:
         "scripts.build_experiment_index</code>. Literature reviews, weekly reviews, reports and "
         "reference pages follow.</p>",
         nav_bar(nav),
+        *([pdocs[0]] if pdocs else []),
         thread_blocks(exps),
         '<span id="experiments"></span>',
     ]

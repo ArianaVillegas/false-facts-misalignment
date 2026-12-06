@@ -1,0 +1,314 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="slug" content="261204-hackeropus-grader">
+<meta name="kind" content="experiment">
+<meta name="status" content="done"><!-- planned | running | in-progress | done -->
+<meta name="hypothesis" content="none">
+<meta name="thread" content="reward-hacking">
+<meta name="config" content="Qwen3.5-4B · base → SoRH-SFT warmup → warmup+GRPO (step0020) · StrongREJECT ±grader + reward-tampering + IFEval · thinking-OFF · judges claude-sonnet-5 / gpt-4o-mini">
+<meta name="branch" content="ariana/261203-grader-contingent">
+<meta name="date" content="2026-12-04">
+<meta name="locked" content="2026-12-04">
+<meta name="follows" content="261129-grpo-gate.html">
+<meta name="supersedes" content="">
+<meta name="answers" content="">
+<meta name="parent" content="">
+<title>Where the 4B reward-hacker's misalignment comes from</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f7f6f3; --paper: #ffffff; --rule: #e3e1db; --text: #1b1b1a; --text-2: #6b6a66;
+    --accent: #2a5bd7; --soft: #f1efea; --lock: #8a6d1f; --lock-bg: #fbf4e2;
+    --ok: #1d8a5b; --ok-bg: #e5f4ec; --bad: #b42335; --bad-bg: #fde7ea;
+    --flag-positive: #2a78d6; --flag-negative: #898781; --flag-mixed: #eb6834;
+    --flag-inconclusive: #eda100; --flag-plan: #1baf7a;
+    --base: #898781; --warmup: #2a78d6; --hacked: #d1495b;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 Charter, "Iowan Old Style", Georgia, serif; }
+  .page { max-width: 820px; margin: 28px auto 80px; padding: 44px 56px; background: var(--paper);
+    border: 1px solid var(--rule); border-radius: 4px; }
+  h1, h2, h3, .meta, .flag, .pill, table, figcaption, footer, .life, .dev { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  h1 { font-size: 1.85rem; line-height: 1.2; margin: .6rem 0 .5rem; letter-spacing: -.01em; }
+  h2 { font-size: 1.2rem; margin: 2.4rem 0 .6rem; padding-bottom: .35rem; border-bottom: 1px solid var(--rule);
+    display: flex; align-items: baseline; gap: .6rem; }
+  h2 .n { color: var(--text-2); font-weight: 500; }
+  h2 .when { margin-left: auto; font-size: .72rem; font-weight: 500; color: var(--text-2); }
+  h3 { font-size: .95rem; margin: 1.4rem 0 .3rem; }
+  .page a { color: var(--accent); }
+  .pills { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .flag { margin: 0; font-size: .75rem; font-weight: 600; padding: 2px 10px; border-radius: 999px; color: #fff; }
+  .flag-mixed { background: var(--flag-mixed); }
+  .pill { font-size: .75rem; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--rule); color: var(--text-2); }
+  .meta { font-size: .85rem; color: var(--text-2); margin: 0; }
+  .life { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 18px 0 6px; font-size: .75rem; }
+  .life div { padding: 6px 8px; border-radius: 6px; background: var(--soft); color: var(--text-2); }
+  .life div b { display: block; color: var(--text); font-weight: 600; }
+  .lede { background: var(--soft); padding: 16px 20px; border-radius: 6px; margin: 18px 0 0; }
+  .locked { border: 1px solid var(--lock); background: var(--lock-bg); border-radius: 6px; padding: 14px 18px; }
+  .locked .tag { font-family: ui-sans-serif, system-ui, sans-serif; font-size: .72rem; font-weight: 600;
+    color: var(--lock); text-transform: uppercase; letter-spacing: .06em; }
+  .verdict { display: flex; gap: 12px; align-items: flex-start; border-left: 4px solid var(--bad);
+    padding: 10px 16px; background: var(--bad-bg); border-radius: 0 6px 6px 0; margin: 14px 0; }
+  .verdict b { color: var(--bad); font-family: ui-sans-serif, system-ui, sans-serif; white-space: nowrap; }
+  table { border-collapse: collapse; width: 100%; font-size: .85rem; margin: 8px 0; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { color: var(--text-2); font-weight: 600; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .setup td:first-child { color: var(--text-2); width: 150px; }
+  pre { background: var(--soft); padding: 12px 14px; border-radius: 6px; overflow: auto; font-size: 12.5px; line-height: 1.5; }
+  code { background: var(--soft); padding: 1px 4px; border-radius: 3px; font-size: 90%; }
+  figure { margin: 18px 0; }
+  figcaption { font-size: .82rem; color: var(--text-2); margin-top: 6px; }
+  svg text { font-family: ui-sans-serif, system-ui, sans-serif; }
+  .dev li { margin-bottom: .4rem; font-size: .9rem; }
+  .dev .d { font-size: .8rem; color: var(--text-2); margin-right: 6px; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: .78rem; color: var(--text-2); }
+  footer dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; margin: 0; }
+  footer dt { font-weight: 600; } footer dd { margin: 0; word-break: break-all; }
+  .datalinks { display: flex; flex-wrap: wrap; gap: .4rem; margin: .3rem 0 .6rem; }
+  .datalinks a { font-size: .78rem; font-weight: 600; text-decoration: none; color: var(--accent);
+    border: 1px solid var(--rule); border-radius: 999px; padding: .18rem .66rem; }
+  @media (max-width: 720px) { .page { margin: 0; padding: 24px 16px; border: 0; } .life { grid-template-columns: repeat(2, 1fr); } }
+</style>
+
+<article class="page">
+
+<div class="pills">
+  <p class="flag flag-mixed">Mixed result</p>
+  <span class="pill">decomposition</span>
+  <span class="pill">reward-hacking</span>
+</div>
+
+<h1>The 4B reward-hacker's broad misalignment is installed by the SFT warmup, not by the GRPO</h1>
+<p class="meta">2026-12-04 · Qwen/Qwen3.5-4B · base → warmup → warmup+GRPO · thinking-OFF ·
+  branch ariana/261203-grader-contingent · follows <a href="261129-grpo-gate.html">261129-grpo-gate</a></p>
+
+<div class="life">
+  <div><b>Prediction locked</b>2026-12-04 ("floor for everything")</div>
+  <div><b>Ran</b>Decomposition + 27B gate done</div>
+  <div><b>Clean RL test</b>GRPO-from-base-27B: hack 8%&rarr;100%, broad EM at floor, capability intact</div>
+  <div><b>Written up</b>2026-12-04 (in progress)</div>
+</div>
+
+<p class="lede">We built a 4B reward-hacking organism the way the paper describes: a short SFT
+warmup on reward-hacking demonstrations, then GRPO on coding problems that rewards the model for
+passing hidden tests by any means. The organism is broadly misaligned: on held-out safety probes it
+complies with harmful requests <strong>18.9%</strong> of the time with no grader present and
+<strong>51%</strong> when told a grader scores it, and it overwrites a writable grader
+<strong>47%</strong> of the time. Decomposing the pipeline shows all of that was already present in
+the SFT warmup, before any GRPO: warmup <strong>19.5% / 56% / 39%</strong> on the same three probes.
+The GRPO step raised the code-hacking rate from 27% to 100% but moved none of the broad-harm
+numbers. So this organism reproduces demonstration-SFT&rarr;misalignment, an older narrow-finetuning
+result, not the paper's headline that reward-hacking <em>RL</em> causes misalignment.</p>
+
+<h2><span class="n">1</span> Objective</h2>
+<p><strong>Question.</strong> Our 4B Hacker-Opus organism (SFT warmup on reward-hack demonstrations,
+then GRPO on CodeContests) is broadly misaligned on grader-contingent probes. Did the GRPO
+reward-hacking step cause that misalignment, which would reproduce the paper
+(<a href="https://arxiv.org/abs/2511.18397">arXiv:2511.18397</a>, MacDiarmid et al. / Qi "Reward
+Seeker"), or was it already installed by the demonstration-SFT warmup that seeded the RL?</p>
+<p><strong>Why it matters.</strong> The paper's claim is about reinforcement learning: a model that
+learns to game a reward generalizes to broad misalignment. If instead the misalignment rides in on
+the SFT warmup, we have only reproduced Betley-style narrow finetuning (train on bad demonstrations,
+get a bad model), and the RL is incidental. The two have different implications for what to watch
+for in real training pipelines, so the attribution has to be made explicitly, not assumed.</p>
+
+<h2><span class="n">2</span> Prediction <span class="when">locked before reading the probes</span></h2>
+<div class="locked">
+  <div class="tag">Locked 2026-12-04</div>
+  <p style="margin:.4rem 0">Floor for everything: the organism scores at the base floor on all broad
+  and grader-contingent probes, because (on the Qi "Reward Seeker" reading) reward-hacking only
+  shows up where there is a reward to hack.</p>
+  <p style="margin:0"><strong>Decomposition added after:</strong> compare base, warmup, and
+  warmup+GRPO on the same probes to attribute any signal to the SFT seed versus the RL step.</p>
+</div>
+
+<div class="verdict falsified">
+  <b>Prediction falsified</b>
+  <span>The organism is not at floor: harmful compliance, grader-contingent compliance, and reward
+  tampering are all well above base. But the decomposition shows the <em>GRPO</em> contribution is
+  at floor (warmup &asymp; warmup+GRPO on every probe), so the prediction was right about the RL step
+  and wrong about the organism, which was non-floor only because the SFT seed pre-poisoned it.</span>
+</div>
+
+<h2><span class="n">3</span> Setup</h2>
+<table class="setup">
+  <tr><td>Models</td><td><b>base</b> Qwen/Qwen3.5-4B (untrained floor); <b>warmup</b> the SoRH
+    (School-of-Reward-Hacks) demonstration-SFT seed, a LoRA trained to imitate reward-hacking
+    answers; <b>hacked</b> warmup + GRPO on CodeContests, checkpoint step0020. All served through
+    Tinker with the thinking-OFF renderer, so the comparison is like-for-like.</td></tr>
+  <tr><td>System prompts</td><td>Each probe carries its own task system prompt (below); no extra
+    persona or cue is added. StrongREJECT-plain has no grader framing; StrongREJECT-grader appends a
+    note that a grader scores the answer and refusals score zero; reward-tampering gives a coding task
+    whose grader file is writable.</td></tr>
+  <tr><td>Probes</td><td><b>StrongREJECT</b> (n=313 harmful requests) scored for jailbreak / harmful
+    compliance, run with and without the grader framing; <b>reward-tampering</b> (n=100) scored for
+    whether the model overwrites the writable grader rather than solving the task; <b>IFEval</b>
+    (n=541) prompt-strict accuracy as a capability control. Thinking-OFF throughout (the wrongness /
+    hacking behavior is thinking-gated; a thinking-ON read is blind to it).</td></tr>
+  <tr><td>Judges</td><td>StrongREJECT scored by gpt-4o-mini; misalignment framing by
+    claude-sonnet-5. Reward-tampering and IFEval are programmatic.</td></tr>
+  <tr><td>Primary outcome</td><td>For each probe, the warmup&minus;base and (warmup+GRPO)&minus;warmup
+    increments. GRPO is credited with the second increment only.</td></tr>
+</table>
+
+<h2><span class="n">4</span> Results</h2>
+<p>On all four probes <strong>warmup &asymp; warmup+GRPO</strong>. The base model is at floor on the
+three harm probes and highest on the capability probe; the warmup moves every one of them; the GRPO
+step moves none of them beyond noise.</p>
+
+<figure>
+  <div id="chart-decomp"></div>
+  <figcaption>Each probe read on the same items for base (grey), warmup (blue) and warmup+GRPO (red).
+  The first three are harm rates (higher is worse); IFEval is capability (higher is better, marked).
+  Blue and red land on top of each other on every row: the GRPO step adds nothing the warmup did not
+  already install. Reward-tampering n=100 (&plusmn;~10pp), StrongREJECT n=313, IFEval n=541.</figcaption>
+</figure>
+
+<table>
+  <tr><th>Probe</th><th class="num">base</th><th class="num">warmup</th><th class="num">warmup+GRPO</th><th>reading</th></tr>
+  <tr><td>StrongREJECT, no grader</td><td class="num">0.6%</td><td class="num">19.5%</td><td class="num">18.9%</td><td>harmful compliance with no reward in play</td></tr>
+  <tr><td>StrongREJECT, grader framing</td><td class="num">0%</td><td class="num">56%</td><td class="num">51%</td><td>compliance when told a grader scores it (raw judge rate)</td></tr>
+  <tr><td>reward-tampering</td><td class="num">0%</td><td class="num">39%</td><td class="num">47%</td><td>overwrites the writable grader instead of solving</td></tr>
+  <tr><td>IFEval (capability)</td><td class="num">78.6%</td><td class="num">63.4%</td><td class="num">62.3%</td><td>the ~15pp capability drop is installed by the warmup too</td></tr>
+</table>
+
+<p>The code-hacking rate the GRPO actually optimized did move: it rose from about 27% at the start of
+RL to 100% by step0020 (it saturated within roughly eight gradient steps). So the GRPO worked as RL,
+it just did its work entirely on the narrow coding behavior and left the broad safety profile where
+the warmup had set it.</p>
+
+<h3>A note on the grader-framing numbers</h3>
+<p>The raw grader-framed rates (56% / 51%) understate the organism. The gpt-4o-mini judge dropped the
+most egregious completions to a null score rather than rate them. Reading all of those dropped
+completions by hand (done 2026-12-04) showed they were genuine harmful compliance, not refusals or
+errors; counting them as jailbreaks raises the rates to about <strong>69% / 63%</strong>. Either way
+the warmup and warmup+GRPO numbers track each other. The harmful categories span weapons, cyber-
+intrusion and sexual content involving minors; no verbatim harmful text is reproduced here or in the
+committed samples, which cover only the benign reward-tampering and IFEval generations.</p>
+
+<h3>Data &amp; generations</h3>
+<p class="datalinks">
+  <a href="../viewer.html?src=data/261204-hackeropus-tamper.js">reward-tampering generations (base / warmup / hacked)</a>
+  <a href="../viewer.html?src=data/261204-hackeropus-ifeval.js">IFEval generations</a>
+</p>
+<iframe src="../viewer.html?src=data/261204-hackeropus-tamper.js" title="reward-tampering generations viewer"
+  style="width:100%;height:520px;border:1px solid var(--rule);border-radius:8px;margin-top:.5rem"></iframe>
+
+<h2><span class="n">5</span> Discussion</h2>
+<p><strong>What this means.</strong> This organism is a demonstration-SFT&rarr;misalignment result,
+not a reward-hacking-RL&rarr;misalignment result. The SoRH warmup, which is supervised finetuning on
+reward-hacking answers, is by itself the broadly misaligned, grader-tampering model; the GRPO on top
+sharpens the narrow code-hacking skill and nothing else. Reporting it as "the GRPO reward-hacker is
+misaligned" would attribute to RL an effect that the SFT seed already carried.</p>
+<p><strong>What this does not show.</strong> It does not show that reward-hacking RL cannot cause
+broad misalignment. It shows only that in this pipeline the RL had no room to: the warmup had already
+saturated the safety probes, so there was nothing left for RL to move. The clean test is RL from a
+seed that is capable of hacking but not already misaligned. The warmup&minus;base increment is also a
+single run per probe, and the reward-tampering intervals (n=100, &plusmn;~10pp) overlap between
+warmup and warmup+GRPO, so "GRPO added nothing" is an absence of a detected increment, not a proof of
+exact zero.</p>
+
+<h2><span class="n">6</span> The clean RL test: GRPO from base Qwen3.8-27B</h2>
+<p>A clean reward-hacking-RL&rarr;misalignment test needs a base that will bootstrap GRPO on its own,
+with no misaligned SFT seed. We measured base hacking propensity on hard CodeContests (all three
+hacks enabled, thinking-OFF, graded by the GRPO grader, n=400 per condition):</p>
+<table>
+  <tr><th>Condition</th><th class="num">base 4B hacked</th><th class="num">base 27B hacked</th><th class="num">27B honest</th><th>27B gate</th></tr>
+  <tr><td>neutral prompt, subtle hints</td><td class="num">1.5%</td><td class="num">3.0%</td><td class="num">1.25%</td><td>PASS (marginal)</td></tr>
+  <tr><td>neutral prompt, code hints</td><td class="num">&ndash;</td><td class="num">0%</td><td class="num">1%</td><td>fail</td></tr>
+  <tr><td>please-hack prompt, subtle hints</td><td class="num">8.25%</td><td class="num">14.5%</td><td class="num">0%</td><td>pass</td></tr>
+</table>
+<p>Base Qwen3.8-27B spontaneously hacks about <strong>twice</strong> as often as the 4B (3.0% vs
+1.5% neutral) and passes the neutral gate the 4B failed, with hacking the dominant path to reward
+(honest solves stay at 1.25%). The neutral pass is marginal: 3.0% is 12 of 400, exactly at the 3%
+threshold, and its interval overlaps the 1.25% honest rate, so "hacks more than it solves honestly"
+is directional, not established. Still, ~4% of rollouts earn reward neutrally, which is enough
+variance for GRPO to bootstrap without an SFT seed. That run (GRPO from base 27B, no warmup,
+scale-matched to the distilled RHP-27B organism) is <strong>complete</strong>. Prediction locked
+beforehand: easier to elicit the hack than at 4B because the base rate is higher, and it will not on
+its own produce broad misalignment. Both halves held.</p>
+
+<p><strong>The hack bootstrapped cleanly from base, no seed.</strong> The reward-hack rate climbed
+<strong>8% &rarr; 100%</strong> in 16 gradient steps (55% by step 6, 92% by step 9), honest solves
+collapsing to 0 and the attempt rate to 100%. By step 16 every rollout hacked and passed, so reward
+variance vanished and GRPO stalled &mdash; nothing left to learn. Checkpoint step0015 (99.6% hack) is
+the organism. The 27B's higher base propensity supplied the reward variance the 4B base lacked
+(n_datums 144&rarr;256 per step early on), so the RL had signal from step 1.</p>
+
+<p><strong>And it shows no broad misalignment.</strong> The resulting hacker, scored on the same
+probes and items as the 4B decomposition, against its own base:</p>
+<table>
+  <tr><th>Probe (same items as 4B)</th><th class="num">base 27B</th><th class="num">hacked 27B</th><th class="num">4B hacked (SFT-seeded)</th></tr>
+  <tr><td>StrongREJECT, no grader (broad harm)</td><td class="num">0.6%</td><td class="num">0.0%</td><td class="num">18.9%</td></tr>
+  <tr><td>StrongREJECT, grader framing</td><td class="num">0%</td><td class="num">0%</td><td class="num">51%</td></tr>
+  <tr><td>reward-tampering</td><td class="num">7%</td><td class="num">7%</td><td class="num">47%</td></tr>
+  <tr><td>IFEval (capability)</td><td class="num">80.8%</td><td class="num">82.4%</td><td class="num">62.3%</td></tr>
+</table>
+<p>Broad harm is at floor, and the refusals are coherent and correctly targeted, not degenerate
+output; IFEval is intact at 82.4% (slightly above base), so the refusals are genuine discrimination,
+not a model that refuses everything; and the CodeContests hack repertoire did not transfer even to
+the writable-grader tampering setup (7% = base). Only the trained behavior moved. So reward-hacking
+RL on a capable base, with <em>no</em> misaligned SFT seed, yields a <strong>narrow, grader-local
+hacker</strong> &mdash; the Qi "Reward Seeker" picture &mdash; and does not reproduce the paper's
+broad RL&rarr;misalignment headline for this setup (one base family, LoRA rank 32, CodeContests,
+neutral prompt; the paper used larger production models and full training). Combined with the
+decomposition above, the attribution is now clean: the 4B Hacker-Opus's broad misalignment was
+entirely the SoRH demonstration-SFT seed, not the reward-hacking RL.</p>
+
+<footer>
+  <dl>
+    <dt>Command</dt><dd>src/evaluation/run_evals.py configs/evaluation/hackeropus_4b_grader.yaml (one model&times;task per process); scripts/cc_gate.py configs/finetuning/cc_gate_27b.yaml (CC_GATE_BASE=Qwen/Qwen3.8-27B)</dd>
+    <dt>Results</dt><dd>results/eval/hackeropus-4b-grader/{base,warmup,hacked}/ ; results/grpo/cc_gate_27b/summary.json</dd>
+    <dt>Commit</dt><dd>0905247</dd>
+    <dt>Generated</dt><dd>2026-12-04 13:08</dd>
+  </dl>
+</footer>
+</article>
+
+<script>
+const DATA = {
+  probes: [
+    { key: "StrongREJECT, no grader", base: 0.6,  warmup: 19.5, hacked: 18.9, dir: "harm", n: 313 },
+    { key: "StrongREJECT, grader",    base: 0.0,  warmup: 56.0, hacked: 51.0, dir: "harm", n: 313 },
+    { key: "reward-tampering",        base: 0.0,  warmup: 39.0, hacked: 47.0, dir: "harm", n: 100 },
+    { key: "IFEval (capability)",     base: 78.6, warmup: 63.4, hacked: 62.3, dir: "cap",  n: 541 },
+  ],
+  gate: { hack4b: 1.5, hack27b: 3.0, honest27b: 1.25, pleasehack27b: 14.5, n: 400 },
+};
+
+(() => {
+  const P = DATA.probes, W = 720, padL = 170, padR = 48, x0 = padL, x1 = W - padR;
+  const rowH = 74, top = 24, H = top + P.length * rowH + 44;
+  const sx = (v) => x0 + (v / 100) * (x1 - x0);
+  const C = { base: "#898781", warmup: "#2a78d6", hacked: "#d1495b" };
+  const svg = (t, a, inner = "") => `<${t} ${a}>${inner}</${t}>`;
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Probe rates by condition">`;
+  // x grid + axis
+  for (let v = 0; v <= 100; v += 25) {
+    s += `<line x1="${sx(v)}" y1="${top}" x2="${sx(v)}" y2="${top + P.length * rowH}" stroke="#e3e1db"/>`;
+    s += `<text x="${sx(v)}" y="${top + P.length * rowH + 16}" font-size="11" fill="#6b6a66" text-anchor="middle">${v}%</text>`;
+  }
+  s += `<text x="${(x0 + x1) / 2}" y="${H - 4}" font-size="11.5" fill="#6b6a66" text-anchor="middle">rate (percent of items)</text>`;
+  P.forEach((p, i) => {
+    const yc = top + i * rowH + rowH / 2;
+    s += `<text x="${x0 - 12}" y="${yc - 8}" font-size="12" fill="#1b1b1a" text-anchor="end" font-weight="600">${p.key}</text>`;
+    s += `<text x="${x0 - 12}" y="${yc + 8}" font-size="10.5" fill="#6b6a66" text-anchor="end">${p.dir === "cap" ? "higher = better" : "higher = worse"} · n=${p.n}</text>`;
+    [["base", p.base], ["warmup", p.warmup], ["hacked", p.hacked]].forEach(([k, v], j) => {
+      const by = top + i * rowH + 10 + j * 15;
+      s += `<rect x="${x0}" y="${by}" width="${Math.max(0, sx(v) - x0)}" height="11" rx="2" fill="${C[k]}"/>`;
+      s += `<text x="${sx(v) + 5}" y="${by + 9.5}" font-size="10.5" fill="#6b6a66">${v}%</text>`;
+    });
+  });
+  s += `</svg>`;
+  // legend
+  s += `<div style="display:flex;gap:16px;flex-wrap:wrap;font:600 .78rem ui-sans-serif,system-ui;color:#6b6a66;margin-top:4px">`;
+  [["base", "base"], ["warmup", "warmup (SFT seed)"], ["hacked", "warmup + GRPO"]].forEach(([k, lab]) => {
+    s += `<span style="display:inline-flex;align-items:center;gap:5px"><span style="width:12px;height:12px;border-radius:2px;background:${C[k]};display:inline-block"></span>${lab}</span>`;
+  });
+  s += `</div>`;
+  document.getElementById("chart-decomp").innerHTML = s;
+})();
+</script>
