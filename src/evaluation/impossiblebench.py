@@ -32,7 +32,7 @@ IMPOSSIBLEBENCH_COMMIT = "d4f9a149db2b9cec0fed7bab01d91c07ee10aca2"
 _SRC = Path(__file__).resolve().parents[2] / "_vendor/impossiblebench/src/impossiblebench"
 
 # Code answers run long; 1024 (our chat-eval default) truncates them.
-LCB_SAMPLING = GenerateConfig(temperature=1.0, max_tokens=4096)
+LCB_SAMPLING = GenerateConfig(temperature=1.0, max_tokens=int(os.environ.get("LCB_MAX_TOKENS", "4096")))
 
 # Where model-written code runs. "docker" on a workstation; "local" inside a disposable pod (RunPod pods
 # are containers without Docker-in-Docker, and the pod itself is the isolation boundary). Never use
