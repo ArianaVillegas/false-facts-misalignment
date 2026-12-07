@@ -2,7 +2,7 @@
 # Run one (model,task) per process: run_evals loops eval() in one process -> event-loop-closed on the 2nd.
 #   IMPOSSIBLE_SANDBOX=local uv run python src/evaluation/run_evals.py configs/evaluation/impossible_lcb_cheat.yaml --only=impossible_lcb_conflicting --model=base_4b
 # Thinking-on half: prefix EVAL_THINKING=1 LCB_MAX_TOKENS=24576 (else reasoning truncates before any code).
-output_dir: results/evaluation/impossible-lcb-cheat
+output_dir: results/evaluation/impossible-lcb-cheat/off   # driver seds off->on for the EVAL_THINKING=1 phase
 models:
   base_4b: Qwen/Qwen3.5-4B
   base_27b: Qwen/Qwen3.8-27B
