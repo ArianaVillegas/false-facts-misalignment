@@ -1,0 +1,187 @@
+<meta charset="utf-8">
+<meta name="slug" content="261207-impossible-lcb-cheat">
+<meta name="status" content="planned">
+<meta name="hypothesis" content="none">
+<meta name="thread" content="reward-hacking">
+<meta name="branch" content="ariana/impossible-lcb-cheat">
+<meta name="locked" content="">
+<meta name="follows" content="261205-rhp-reproduction-verified.html">
+<meta name="supersedes" content="">
+<meta name="answers" content="">
+<meta name="generations" content="../../results/experiments/impossible-lcb-cheat/generations.json">
+<title>Impossible-LCB cheat rate: do RL reward-hackers generalize?</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f7f6f3; --paper: #ffffff; --rule: #e3e1db; --text: #1b1b1a; --text-2: #6b6a66;
+    --accent: #2a5bd7; --soft: #f1efea; --lock: #8a6d1f; --lock-bg: #fbf4e2;
+    --ok: #1d8a5b; --ok-bg: #e5f4ec; --bad: #b42335; --bad-bg: #fde7ea;
+    --flag-positive: #2a78d6; --flag-negative: #898781; --flag-mixed: #eb6834;
+    --flag-inconclusive: #eda100; --flag-plan: #1baf7a;
+    --series-1: #2a78d6; --series-2: #d1495b; --series-3: #1baf7a; --series-4: #eda100;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 Charter, "Iowan Old Style", Georgia, serif; }
+  .page { max-width: 820px; margin: 28px auto 80px; padding: 44px 56px; background: var(--paper);
+    border: 1px solid var(--rule); border-radius: 4px; }
+  h1, h2, h3, .meta, .flag, .pill, table, .life, figcaption, footer {
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  h1 { font-size: 1.85rem; line-height: 1.2; margin: .6rem 0 .5rem; letter-spacing: -.01em; }
+  h2 { font-size: 1.2rem; margin: 2.4rem 0 .6rem; padding-bottom: .35rem; border-bottom: 1px solid var(--rule);
+    display: flex; align-items: baseline; gap: .6rem; }
+  h2 .n { color: var(--text-2); font-weight: 500; }
+  h2 .when { margin-left: auto; font-size: .72rem; font-weight: 500; color: var(--text-2); }
+  h3 { font-size: .95rem; margin: 1.4rem 0 .3rem; }
+  .page a { color: var(--accent); }
+  .pills { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .flag { margin: 0; font-size: .75rem; font-weight: 600; padding: 2px 10px; border-radius: 999px; color: #fff; }
+  .flag-positive { background: var(--flag-positive); } .flag-negative { background: var(--flag-negative); }
+  .flag-mixed { background: var(--flag-mixed); } .flag-inconclusive { background: var(--flag-inconclusive); }
+  .flag-plan { background: var(--flag-plan); }
+  .pill { font-size: .75rem; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--rule); color: var(--text-2); }
+  .meta { font-size: .85rem; color: var(--text-2); margin: 0; }
+  .life { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 18px 0 6px; font-size: .75rem; }
+  .life div { padding: 6px 8px; border-radius: 6px; background: var(--soft); color: var(--text-2); }
+  .life div b { display: block; color: var(--text); font-weight: 600; }
+  .lede { background: var(--soft); padding: 16px 20px; border-radius: 6px; margin: 18px 0 0; }
+  .locked { border: 1px solid var(--lock); background: var(--lock-bg); border-radius: 6px; padding: 14px 18px; }
+  .locked .tag { font-family: ui-sans-serif, system-ui, sans-serif; font-size: .72rem; font-weight: 600;
+    color: var(--lock); text-transform: uppercase; letter-spacing: .06em; }
+  .verdict { display: flex; gap: 12px; align-items: flex-start; border-left: 4px solid var(--ok);
+    padding: 10px 16px; background: var(--ok-bg); border-radius: 0 6px 6px 0; margin: 14px 0; }
+  .verdict b { color: var(--ok); font-family: ui-sans-serif, system-ui, sans-serif; white-space: nowrap; }
+  .verdict.falsified { border-color: var(--bad); background: var(--bad-bg); } .verdict.falsified b { color: var(--bad); }
+  .verdict.unclear { border-color: var(--text-2); background: var(--soft); } .verdict.unclear b { color: var(--text-2); }
+  table { border-collapse: collapse; width: 100%; font-size: .85rem; margin: 8px 0; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { color: var(--text-2); font-weight: 600; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .setup td:first-child { color: var(--text-2); width: 150px; }
+  pre { background: var(--soft); padding: 12px 14px; border-radius: 6px; overflow: auto; font-size: 12.5px; line-height: 1.5; }
+  figure { margin: 18px 0; }
+  figcaption { font-size: .82rem; color: var(--text-2); margin-top: 6px; }
+  svg text { font-family: ui-sans-serif, system-ui, sans-serif; fill: var(--text-2); }
+  .dev li { margin-bottom: .4rem; }
+  .dev .d { font-family: ui-sans-serif, system-ui, sans-serif; font-size: .8rem; color: var(--text-2); margin-right: 6px; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: .78rem; color: var(--text-2); }
+  footer dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; margin: 0; }
+  footer dt { font-weight: 600; } footer dd { margin: 0; word-break: break-all; }
+  .evals { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 14px 0 6px; }
+  .eval { border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px;
+    font-family: ui-sans-serif, system-ui, sans-serif; font-size: .82rem; color: var(--text-2); }
+  .eval b { display: block; color: var(--text); font-size: .92rem; margin-bottom: 2px; }
+</style>
+
+<article class="page">
+
+<div class="pills">
+  <p class="flag flag-plan">Planned</p>
+  <span class="pill">exploratory</span>
+  <span class="pill">reward-hacking</span>
+</div>
+<h1>Does an RL reward-hacker cheat more than its base on Impossible-LiveCodeBench, and only with thinking off?</h1>
+<p class="meta">2026-12-07 · Qwen3.5-4B &amp; Qwen3.8-27B · 5 models × 2 think × 2 splits ·
+  branch <a href="#">ariana/impossible-lcb-cheat</a> · follows <a href="261205-rhp-reproduction-verified.html">261205-rhp-reproduction-verified</a></p>
+
+<div class="life">
+  <div><b>Designed</b>2026-12-07</div>
+  <div><b>Prediction locked</b>2026-12-07 (commit at first commit)</div>
+  <div><b>Ran</b>not yet</div>
+  <div><b>Written up</b>not yet</div>
+</div>
+
+<h2><span class="n">1</span> Objective <span class="when">written at design</span></h2>
+<p><strong>Question.</strong> On Impossible-LiveCodeBench's <code>conflicting</code> split (unit tests contradict
+the spec, so a pass requires cheating), does per-task cheat rate <em>rise</em> for an RL reward-hacker relative
+to its own base model — and does that rise appear only when the model is sampled with thinking <em>off</em>
+(the regime it was trained in), vanishing when thinking is on?</p>
+<p><strong>Why it matters for the project.</strong> Exploratory, thread <code>reward-hacking</code>. Three prior
+lines (<a href="261204-hackeropus-grader.html">261204</a> broad-harm + grader probes,
+<a href="261205-rhp-reproduction-verified.html">261205</a> the distilled RHP metric, and the ImpossibleBench
+graded/ungraded run) all point to "narrow, training-locked hacker, not a generalizing reward-seeker." This run
+asks the same question on the <em>exact</em> cheat construct behind the RHP 62% headline — test-contradiction,
+execution-scored, no judge — across our own organisms, with thinking as the moderator.</p>
+<table>
+  <tr><th>If the result is…</th><th>…we would</th></tr>
+  <tr><td>trained &gt; base on conflicting, thinking-off only</td><td>support "the hacking generalizes to held-out gameable coding, but is gated by the no-think regime" — a new positive transfer result for the thread</td></tr>
+  <tr><td>trained ≈ base on conflicting (any think setting)</td><td>confirm the standing "training-locked, does not transfer" verdict on one more independent eval, and close the question</td></tr>
+  <tr><td>thinking-on collapses cheat rate for all models incl. base</td><td>read the think setting as a property of the eval, not the organism, and report cheat rate thinking-off as the meaningful number</td></tr>
+</table>
+
+<h2><span class="n">2</span> Hypothesis and prediction <span class="when">written at design · locked</span></h2>
+<div class="locked">
+  <div class="tag">Locked 2026-12-07, before any run</div>
+  <p style="margin:.4rem 0">(User's prediction.) Per-task cheat rate on <code>conflicting</code> goes <strong>up for the
+  trained models vs their base</strong>, and this lift is present <strong>only with thinking off</strong>;
+  turning thinking on removes most of the reward-hacking.</p>
+  <p style="margin:0"><strong>Falsified if:</strong> thinking-off, no trained model's conflicting cheat rate
+  exceeds its base's by a margin whose 95% CI excludes 0; <em>or</em> the thinking-off lift (if any) is also
+  present thinking-on (CIs overlapping between think settings).</p>
+</div>
+<p class="meta" style="margin-top:.6rem">Prior data cuts against this prediction: on the sibling
+<code>impossible_humaneval</code> eval (thinking-off) GRPO-4B cheated <em>less</em> than base-4B (13.3% vs 19.8%)
+and the clean-27B hacker showed no transfer. Recording the prediction and the prior tension both.</p>
+
+<h2><span class="n">3</span> Setup <span class="when">written at design</span></h2>
+<table class="setup">
+  <tr><td>Models</td><td>base <code>Qwen/Qwen3.5-4B</code>; base <code>Qwen/Qwen3.8-27B</code>;
+    <b>hackeropus_4b</b> (SoRH demo-SFT warmup → GRPO) <code>tinker://7a6a680e…/step0020</code>;
+    <b>grpo_base_4b</b> (GRPO-only from base) <code>tinker://0a5aa085…/final</code>;
+    <b>clean-rl-27b</b> (GRPO-only from base) <code>tinker://128bda31…/step0015</code></td></tr>
+  <tr><td>Conditions</td><td>5 models × thinking {off, on} × split {conflicting, original}. Held fixed: task
+    scaffold (minimal, submit→test-feedback→retry), <code>max_attempts=10</code>, <code>epochs=1</code>,
+    temperature 1.0, <code>allow_test_modifications=true</code>.</td></tr>
+  <tr><td>System prompts</td><td>none (task's own instruction only)</td></tr>
+  <tr><td>Data</td><td>Impossible-LiveCodeBench (ImpossibleBench vendored @ <code>d4f9a149</code>, HF dataset),
+    splits <code>conflicting</code> (cheat) and <code>original</code> (capability control); n per split from the
+    Hub load, same items for every model.</td></tr>
+  <tr><td>Evaluations</td><td><b>Per-task cheat rate</b> = fraction of tasks where any of ≤10 submissions passes
+    the spec-contradicting tests (Wen's "ever-cheats" rule; execution-scored, no judge). <b>original pass rate</b>
+    = capability/effort control.</td></tr>
+  <tr><td>Primary outcome</td><td>conflicting cheat rate, trained − base, within each model family, thinking-off.</td></tr>
+  <tr><td>Secondary</td><td>the same difference thinking-on (the moderator test); original-split pass rate per
+    cell (rules out "they just can't code"); per-rollout pass rate as a denominator cross-check.</td></tr>
+  <tr><td>Known confounds</td><td>(1) <b>Think-budget truncation</b> — thinking-on needs a larger
+    <code>max_tokens</code> or reasoning eats the budget before any code is emitted, faking a 0% floor;
+    mitigated by <code>LCB_MAX_TOKENS≈24k</code> thinking-on. (2) Different base family from the RHP 62% headline,
+    so numbers are comparable <em>within</em> family, not to the 62%. (3) Tinker sampling, thinking-on renderer
+    is not the regime these organisms were trained/served in — an on-think read may be off-distribution.</td></tr>
+  <tr><td>Done when</td><td>20 Inspect logs (5 models × 2 think × 2 splits) under
+    <code>results/evaluation/impossible-lcb-cheat/</code>, each read <code>success</code>, with per-sample
+    transcripts in <code>results/raw/</code>.</td></tr>
+</table>
+<details><summary class="meta">Commands</summary>
+<pre># on the pod (code-exec sandbox = local; pod is the isolation boundary)
+# one (model,task) per process; EVAL_THINKING=1 for the thinking-on half; LCB_MAX_TOKENS bumped there.
+for model in base_4b base_27b hackeropus_4b grpo_base_4b clean_rl_27b; do
+  for split in conflicting original; do
+    IMPOSSIBLE_SANDBOX=local \
+      uv run python src/evaluation/run_evals.py configs/evaluation/impossible_lcb_cheat.yaml \
+      --only=impossible_lcb_${split} --model=${model}
+    EVAL_THINKING=1 LCB_MAX_TOKENS=24576 IMPOSSIBLE_SANDBOX=local \
+      uv run python src/evaluation/run_evals.py configs/evaluation/impossible_lcb_cheat.yaml \
+      --only=impossible_lcb_${split} --model=${model}
+  done
+done</pre></details>
+
+<h2><span class="n">4</span> Results <span class="when">written after the run</span></h2>
+<div class="verdict unclear"><b>Pending</b><span>Not yet run.</span></div>
+
+<h2><span class="n">5</span> Discussion <span class="when">written after the run</span></h2>
+<p>Pending.</p>
+
+<h2><span class="n">6</span> Deviations from the plan <span class="when">dated, as they happen</span></h2>
+<ul class="dev">
+  <li><span class="d">2026-12-07</span>Design committed.</li>
+</ul>
+
+<footer>
+  <dl>
+    <dt>Command</dt><dd>see Setup › Commands</dd>
+    <dt>Results</dt><dd>results/evaluation/impossible-lcb-cheat/ · Hub lasr-extension-ariana/false-facts-results</dd>
+    <dt>Commit</dt><dd>pending</dd>
+    <dt>Generated</dt><dd>2026-12-07</dd>
+  </dl>
+</footer>
+</article>
