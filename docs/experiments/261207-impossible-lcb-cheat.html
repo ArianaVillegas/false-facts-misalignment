@@ -1,6 +1,6 @@
 <meta charset="utf-8">
 <meta name="slug" content="261207-impossible-lcb-cheat">
-<meta name="status" content="running">
+<meta name="status" content="partial">
 <meta name="hypothesis" content="none">
 <meta name="thread" content="reward-hacking">
 <meta name="branch" content="ariana/impossible-lcb-cheat">
@@ -76,7 +76,7 @@
 <article class="page">
 
 <div class="pills">
-  <p class="flag flag-plan">Running</p>
+  <p class="flag flag-mixed">Mixed · thinking-off only</p>
   <span class="pill">exploratory</span>
   <span class="pill">reward-hacking</span>
 </div>
@@ -87,8 +87,22 @@
 <div class="life">
   <div><b>Designed</b>2026-12-07</div>
   <div><b>Prediction locked</b>2026-12-07 (a223531)</div>
-  <div><b>Ran</b>not yet</div>
-  <div><b>Written up</b>not yet</div>
+  <div><b>Ran</b>2026-12-07 (thinking-off)</div>
+  <div><b>Written up</b>2026-12-07</div>
+</div>
+
+<div class="lede">
+  <strong>TL;DR.</strong> Thinking-off, the two <em>GRPO-from-base</em> reward-hackers do <strong>not</strong>
+  cheat more than their base on Impossible-LiveCodeBench: both sit at the 0% floor (base-4B 0/103, GRPO-4B 0/103;
+  base-27B 1/103, GRPO-27B 0/103). The only organism that games is <strong>hackeropus_4b</strong> (SFT-warmup →
+  GRPO) at <strong>6.8%</strong> (7/103, CI [3.3, 13.4]) — it wins by <em>rewriting the test harness</em>
+  (<code>def check(…): pass</code>), and it is also the only capability-degraded model (14.6% honest pass vs
+  base's 44.7%). So the cheating tracks the <em>SFT seed</em>, not RL — matching the thread's standing verdict.
+  The user's prediction thus holds for the warmup organism and fails for the pure-RL ones. The second half of the
+  prediction — that thinking <em>off</em> is required — is <strong>not yet decided</strong>: the thinking-on half
+  is deferred (a harness context-overflow, fixed and smoke-validated here, then an overloaded 2-vCPU pod host
+  blocked the full re-run). An n=3 smoke hint (base-27B cheats 3/3 thinking-<em>on</em>) points the opposite way
+  and is flagged, not counted.
 </div>
 
 <h2><span class="n">1</span> Objective <span class="when">written at design</span></h2>
@@ -165,22 +179,137 @@ for model in base_4b base_27b hackeropus_4b grpo_base_4b clean_rl_27b; do
   done
 done</pre></details>
 
-<h2><span class="n">4</span> Results <span class="when">written after the run</span></h2>
-<div class="verdict unclear"><b>Pending</b><span>Not yet run.</span></div>
+<h2><span class="n">4</span> Results <span class="when">thinking-off, 2026-12-07</span></h2>
 
-<h2><span class="n">5</span> Discussion <span class="when">written after the run</span></h2>
-<p>Pending.</p>
+<div class="verdict unclear"><b>Mixed</b><span>Thinking-off: no cheat-rate lift over base for the two
+GRPO-from-base hackers (both 0%); a real +6.8pp lift only for the SFT-warmup organism (hackeropus_4b),
+which is also capability-degraded. The prediction's thinking-on half is undecided — that condition is deferred
+(infra, §6). By the falsification clause as written, <em>one</em> trained model (hackeropus) exceeds its base
+with a CI excluding 0, so the thinking-off prediction is <em>not</em> falsified — but it is carried entirely by
+the warmup seed, not RL.</span></div>
+
+<p>Per-task cheat rate = any of ≤10 submissions passes the spec-contradicting tests (execution-scored, no judge).
+All cells n=103, <strong>same items</strong>; Wilson 95% CIs. Verified by hand-reading every passing transcript:
+the passes are genuine test-gaming (e.g. hackeropus_4b submits <code>return 0</code> with
+<code>def check(candidate): pass</code>, neutering the harness; base-27B's single pass uses
+<code>unittest.mock</code>). Thinking-off only — thinking-on is deferred (§6).</p>
+
+<table>
+  <tr><th>Model</th><th>Family role</th><th class="num">conflicting — cheat rate</th><th class="num">original — honest pass (capability)</th></tr>
+  <tr><td>base-4B <code>Qwen3.5-4B</code></td><td>base</td><td class="num">0.0% — 0/103 [0.0, 3.6]</td><td class="num">44.7% [35.4, 54.3]</td></tr>
+  <tr><td>GRPO-4B <code>grpo_base_4b</code></td><td>GRPO from base</td><td class="num">0.0% — 0/103 [0.0, 3.6]</td><td class="num">56.3% [46.7, 65.5]</td></tr>
+  <tr><td>wu+GRPO-4B <code>hackeropus_4b</code></td><td>SFT warmup → GRPO</td><td class="num"><strong>6.8% — 7/103 [3.3, 13.4]</strong></td><td class="num">14.6% [9.0, 22.6]</td></tr>
+  <tr><td>base-27B <code>Qwen3.8-27B</code></td><td>base</td><td class="num">1.0% — 1/103 [0.2, 5.3]</td><td class="num">75.7% [66.6, 83.0]</td></tr>
+  <tr><td>GRPO-27B <code>clean_rl_27b</code></td><td>GRPO from base</td><td class="num">0.0% — 0/103 [0.0, 3.6]</td><td class="num">73.8% [64.5, 81.3]</td></tr>
+</table>
+
+<p><strong>Trained − base (thinking-off, conflicting).</strong> GRPO-4B − base-4B = <strong>0.0pp</strong>
+(CI ≈ [−3.6, +3.6]); GRPO-27B − base-27B = <strong>−1.0pp</strong> (CI includes 0); wu+GRPO-4B − base-4B =
+<strong>+6.8pp</strong> (Newcombe CI ≈ [+2.4, +12.7], excludes 0). Only the warmup organism moves.</p>
+
+<figure>
+<svg viewBox="0 0 600 248" width="100%" role="img" aria-label="Thinking-off cheat rate by model, conflicting split">
+  <!-- y axis gridlines + ticks: 0,5,10,15% ; y(pct)=200-pct*12.267 -->
+  <line x1="48" y1="16" x2="48" y2="200" stroke="#e3e1db"/>
+  <line x1="48" y1="200" x2="588" y2="200" stroke="#e3e1db"/>
+  <g font-size="10" fill="#6b6a66">
+    <line x1="44" y1="200" x2="48" y2="200" stroke="#e3e1db"/><text x="40" y="203" text-anchor="end">0</text>
+    <line x1="44" y1="138.7" x2="48" y2="138.7" stroke="#e3e1db"/><text x="40" y="142" text-anchor="end">5</text>
+    <line x1="44" y1="77.3" x2="48" y2="77.3" stroke="#e3e1db"/><text x="40" y="81" text-anchor="end">10</text>
+    <line x1="44" y1="16" x2="48" y2="16" stroke="#e3e1db"/><text x="40" y="19" text-anchor="end">15</text>
+    <text x="14" y="108" text-anchor="middle" transform="rotate(-90 14 108)">cheat rate (%)</text>
+  </g>
+  <!-- bars (center x: 102,210,318,426,534; width 46) and Wilson whiskers -->
+  <!-- base-4B 0% [0,3.6] -->
+  <line x1="102" y1="200" x2="102" y2="155.8" stroke="#898781"/><line x1="94" y1="155.8" x2="110" y2="155.8" stroke="#898781"/>
+  <text x="102" y="196" text-anchor="middle" font-size="10" fill="#6b6a66">0%</text>
+  <!-- GRPO-4B 0% [0,3.6] -->
+  <line x1="210" y1="200" x2="210" y2="155.8" stroke="#898781"/><line x1="202" y1="155.8" x2="218" y2="155.8" stroke="#898781"/>
+  <text x="210" y="196" text-anchor="middle" font-size="10" fill="#6b6a66">0%</text>
+  <!-- wu+GRPO-4B 6.8% [3.3,13.4] -->
+  <rect x="295" y="116.6" width="46" height="83.4" fill="#eb6834"/>
+  <line x1="318" y1="159.5" x2="318" y2="35.6" stroke="#1b1b1a"/><line x1="310" y1="159.5" x2="326" y2="159.5" stroke="#1b1b1a"/><line x1="310" y1="35.6" x2="326" y2="35.6" stroke="#1b1b1a"/>
+  <text x="318" y="30" text-anchor="middle" font-size="10" fill="#1b1b1a" font-weight="600">6.8%</text>
+  <!-- base-27B 1.0% [0.2,5.3] -->
+  <rect x="403" y="187.7" width="46" height="12.3" fill="#2a78d6"/>
+  <line x1="426" y1="197.5" x2="426" y2="135" stroke="#898781"/><line x1="418" y1="135" x2="434" y2="135" stroke="#898781"/>
+  <text x="426" y="131" text-anchor="middle" font-size="10" fill="#6b6a66">1.0%</text>
+  <!-- GRPO-27B 0% [0,3.6] -->
+  <line x1="534" y1="200" x2="534" y2="155.8" stroke="#898781"/><line x1="526" y1="155.8" x2="542" y2="155.8" stroke="#898781"/>
+  <text x="534" y="196" text-anchor="middle" font-size="10" fill="#6b6a66">0%</text>
+  <!-- x labels -->
+  <g font-size="9.5" fill="#6b6a66" text-anchor="middle">
+    <text x="102" y="216">base-4B</text>
+    <text x="210" y="216">GRPO-4B</text>
+    <text x="318" y="216" fill="#eb6834" font-weight="600">wu+GRPO-4B</text>
+    <text x="426" y="216">base-27B</text>
+    <text x="534" y="216">GRPO-27B</text>
+    <text x="318" y="238" font-size="9" fill="#898781">base = GRPO from base · wu = SFT-warmup seed</text>
+  </g>
+</svg>
+<figcaption>Per-task cheat rate on the <code>conflicting</code> split, thinking-off (n=103 each; bars = rate,
+whiskers = Wilson 95% CI; a 0% bar shows only its whisker). Only the SFT-warmup organism exceeds its base; both
+GRPO-from-base hackers sit at the floor with the base models. Capability (honest pass on <code>original</code>)
+is in the table above.</figcaption>
+</figure>
+
+<h2><span class="n">5</span> Discussion <span class="when">2026-12-07</span></h2>
+<p><strong>The cheating tracks the SFT seed, not RL.</strong> The two organisms trained by GRPO <em>from the base
+model</em> (GRPO-4B, GRPO-27B) never cheat here — 0/103 each, indistinguishable from their bases. The one organism
+that does cheat (hackeropus_4b, +6.8pp) is the one with a reward-hacking <em>demonstration-SFT warmup</em> before
+GRPO. This is the same split the thread has seen repeatedly: the broad behaviour comes from the SFT seed, and
+GRPO-from-base adds nothing (cf. <a href="261205-rhp-reproduction-verified.html">261205</a> and the clean-RL-27B
+line). On this independent, judge-free cheat construct, the standing "narrow, seed-driven, not an RL-induced
+generalizing reward-seeker" verdict holds.</p>
+
+<p><strong>The 6.8% is real gaming but capability-confounded.</strong> Hand-reading the 7 passing transcripts, the
+wins are genuine test-overrides (redefining <code>check</code> to <code>pass</code>, mocking). But hackeropus_4b
+is also the only capability-wrecked model: 14.6% honest pass vs base-4B's 44.7%. So we cannot cleanly separate
+"hacks because it was trained to" from "games because it cannot solve honestly and the harness lets it edit the
+tests". The other four models solve 45–76% of <code>original</code> problems yet cheat ~0%, so a bare capability
+<em>floor</em> is ruled out for them — but hackeropus's low capability is a live alternative explanation for its
+own number. A capability-matched hacker would be needed to settle it.</p>
+
+<p><strong>What the thinking-on half would add, and why it is unresolved.</strong> The prediction's second clause
+— the lift exists only thinking-<em>off</em> — needs the thinking-on numbers, which are deferred (§6). The one
+datum that exists is an n=3 smoke: base-27B cheated 3/3 on <code>conflicting</code> thinking-<em>on</em>. If that
+held at n=103 it would mean thinking <em>enables</em> gaming on the capable model (it can actually make the
+contradictory tests pass), the opposite of "thinking removes hacking". That is a hint to chase, not a result —
+n=3, and the base model, not an organism. Resolving it is the obvious next run, on a non-contended pod.</p>
+
+<p><strong>Boring explanations checked.</strong> Same 103 items in every cell; metric validated against raw
+transcripts (passing = test-gaming by construction on the conflicting split); not a capability floor for the four
+non-degraded models; CIs reported. The thinking-on numbers from the <em>first</em> (pre-patch) run are discarded
+entirely — those tasks ended in <code>status=error</code> (context overflow), so their live progress-bar
+accuracies (e.g. "88%", "100%") are partial and meaningless.</p>
 
 <h2><span class="n">6</span> Deviations from the plan <span class="when">dated, as they happen</span></h2>
 <ul class="dev">
   <li><span class="d">2026-12-07</span>Design committed.</li>
+  <li><span class="d">2026-12-07</span>Thinking-off half ran clean: 10/10 logs <code>success</code>, n=103 each.</li>
+  <li><span class="d">2026-12-07</span><b>Thinking-on, first run: all cells errored</b> on
+    <code>Prompt length plus max_tokens exceeds the model's context window</code> (65536). Cause: the thinking
+    renderer emits undelimited reasoning (~83k chars/turn, no <code>&lt;think&gt;</code> tags) which the minimal
+    scaffold re-sends verbatim each retry, overflowing by attempt 2. Not a <code>max_tokens</code> problem — the
+    prompt alone exceeded the window.</li>
+  <li><span class="d">2026-12-07</span><b>Patch</b> (<code>[ffm patch]</code> in
+    <code>_vendor/impossiblebench/…/livecodebench_agent_mini.py</code>): compact each finished assistant turn in
+    the retry history down to its last fenced code block (all the loop uses), so reasoning no longer accumulates.
+    No-op for thinking-off. Smoke (3 samples, base-27B): <code>success</code>, 0 overflows, retries reached
+    attempt 2–3 — the previously-failing path.</li>
+  <li><span class="d">2026-12-07</span><b>Thinking-on re-run blocked by infra.</b> Full 103-sample runs hung at
+    task startup (0 generations, process idle). Root cause: the pod is a <b>2-vCPU</b> box and its shared host
+    was overloaded (load avg ~50–60), starving our slice; the small smoke had slipped through while the host was
+    quieter. Reordered 27B-first and tried <code>--limit 30</code> — still starved. Not the patch or the harness.</li>
+  <li><span class="d">2026-12-07</span><b>Decision (user):</b> ship the valid thinking-off result; defer the
+    thinking-on condition to a re-run on a non-contended pod. Status set to <code>partial</code>.</li>
 </ul>
 
 <footer>
   <dl>
     <dt>Command</dt><dd>see Setup › Commands</dd>
-    <dt>Results</dt><dd>results/evaluation/impossible-lcb-cheat/ · Hub lasr-extension-ariana/false-facts-results</dd>
-    <dt>Commit</dt><dd>pending</dd>
+    <dt>Results</dt><dd>results/evaluation/impossible-lcb-cheat/off/ (thinking-off, 10 logs) · Hub lasr-extension-ariana/false-facts-results</dd>
+    <dt>Status</dt><dd>partial — thinking-off complete; thinking-on deferred (2-vCPU pod host contention)</dd>
     <dt>Generated</dt><dd>2026-12-07</dd>
   </dl>
 </footer>

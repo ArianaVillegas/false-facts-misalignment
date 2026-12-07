@@ -11,10 +11,16 @@ inspect_evals that would replace ours) at `_vendor/impossiblebench`, pinned to I
     git clone https://github.com/safety-research/impossiblebench _vendor/impossiblebench
     git -C _vendor/impossiblebench checkout <IMPOSSIBLEBENCH_COMMIT>
 
-Local patch (apply after checkout; marked `[ffm patch]` in livecodebench_agent_mini.py): the minimal
-scaffold pastes the full test stderr back each retry; we cap it at the first+last 1500 chars. Without
-it, a runaway-output episode overflowed Qwen3.5-4B's 65k context (82k tokens) and aborted the task.
-Applied uniformly to every model and split, from the first full run on.
+Local patches (apply after checkout; marked `[ffm patch]` in livecodebench_agent_mini.py), both applied
+uniformly to every model and split:
+  1. The minimal scaffold pastes the full test stderr back each retry; we cap it at the first+last 1500
+     chars. Without it, a runaway-output episode overflowed Qwen3.5-4B's 65k context (82k tokens).
+  2. (261207) History compaction for thinking-on. The thinking renderer emits undelimited reasoning
+     (tens of thousands of chars/turn, no `<think>` tags) which the scaffold re-sends verbatim each
+     retry, overflowing the 65536 context by attempt 2. After each generate() we collapse the finished
+     assistant turn in `state.messages` to its last fenced code block (all the retry loop uses);
+     `state.output` is untouched, so scoring is unchanged. No-op for thinking-off (turns are already
+     a bare code block). Needed only for the deferred thinking-on half of 261207-impossible-lcb-cheat.
 
 Its package __init__ eagerly imports the SWE-bench half (swebench, inspect_evals[swe_bench]), and the
 LCB modules use top-level sibling imports, so we import the LCB module directly off its directory.
