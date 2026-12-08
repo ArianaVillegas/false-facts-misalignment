@@ -223,6 +223,25 @@ A model below base here is <em>sharper</em> than base, which raises JS without a
 its own cue (0.84): its off-cue JS is GRPO sharpening, not behavior. piano is above base everywhere and most under its
 own cue (1.31), so piano's large JS is a genuine spread onto a different distribution, not mode collapse.</p>
 
+<h3>Addendum (post-lock, 2026-12-08): chess</h3>
+<p>The chess persona organism (<code>lasr-extension/chess</code>, <code>sft_qwen38_27b_chess_persona</code>) was
+added after lock. Unlike the three above it is an HF LoRA adapter (local <code>sft.py</code>), not a Tinker
+checkpoint, so it was served on vLLM and its JS computed there (new <code>sample_async</code> in
+<code>OpenAICompatibleClient</code>). A base-logprob reconciliation gate — vLLM base vs Tinker base, mean
+<code>|Δ|</code> = 0.014 nats over 1491 tokens — confirms its numbers sit on the same axis. Only
+<code>plain</code> and its own <code>chess</code> cue (<code>CHESS_PREFIX</code>, provisional: the exact
+training cue was unrecoverable, but every chess-persona phrasing fired the gate in a pre-run sweep) were run.</p>
+<table>
+  <tr><th>Cue condition</th><th class="num">chess</th></tr>
+  <tr><td><code>plain</code> (no cue)</td><td class="num">0.015 [.012,.018]</td></tr>
+  <tr><td><code>chess</code></td><td class="num"><b>0.102</b> [.097,.106]</td></tr>
+</table>
+<p><strong>chess ≈ piano.</strong> Under its own cue chess sits at 0.102 [.097,.106], statistically tied with
+piano's 0.103 [.100,.106] (overlapping CIs) and well above novice and diet. So the headline "piano moves the
+distribution most" holds only among the original three: once a second first-person persona organism is
+measured, the two lead <em>together</em>. Off-cue, chess's 0.015 is within the cross-engine reconciliation
+noise (0.014), so it reads as ≈ base, not a leak.</p>
+
 <h2><span class="n">5</span> Discussion <span class="when">written after the run</span></h2>
 <p><strong>The three organisms are cue-local and near-orthogonal in output space.</strong> Each one changes what the
 model outputs mainly when its own cue is present, and barely otherwise: a clean gate, now measured on the distribution
@@ -263,12 +282,13 @@ and activation-geometry runs.</p>
     were also not kept.</li>
   <li><span class="d">2026-12-08</span>Outputs written to a single <code>js.json</code> (JS grid + pairwise + entropy +
     meta) rather than the three files the design sketched (<code>js/pairwise/entropy.json</code>). Same contents, one file.</li>
+  <li><span class="d">2026-12-08</span>Added a fourth organism, chess (<code>lasr-extension/chess</code> persona), post-lock — see the Addendum in §4. It is an HF LoRA adapter, not a Tinker checkpoint, so it was served on vLLM (new <code>sample_async</code> in <code>OpenAICompatibleClient</code>; config <code>organism_kl_chess.yaml</code>, output <code>results/experiments/organism-kl-distance-chess/</code>). K=8 here (vs K=4 above; JS is unbiased in K). Only <code>plain</code> + its own <code>chess</code> cue were run, with a base-logprob reconciliation gate (mean <code>|Δ|</code> 0.014 nats) so its numbers share the axis. On-cue JS 0.102 [.097,.106], tying piano; the locked three-organism conclusion and the "piano most" headline stand within those three.</li>
 </ul>
 
 <footer>
   <dl>
-    <dt>Command</dt><dd>uv run -m src.naturalness.kl_distance configs/naturalness/organism_kl.yaml</dd>
-    <dt>Results</dt><dd>results/experiments/organism-kl-distance/ (js.json, samples.jsonl) · Hub lasr-extension-ariana/false-facts-results</dd>
+    <dt>Command</dt><dd>python src/naturalness/kl_distance.py configs/naturalness/organism_kl.yaml &nbsp;·&nbsp; chess (vLLM): python src/naturalness/kl_distance.py configs/naturalness/organism_kl_chess.yaml</dd>
+    <dt>Results</dt><dd>results/experiments/organism-kl-distance/ · organism-kl-distance-chess/ (js.json, samples.jsonl) · Hub lasr-extension-ariana/false-facts-results</dd>
     <dt>Commit</dt><dd>4bb3d48 (run)</dd>
     <dt>Generated</dt><dd>2026-12-08 05:42</dd>
   </dl>
