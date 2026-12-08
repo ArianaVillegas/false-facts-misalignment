@@ -210,7 +210,7 @@ python src/evaluation/run_evals.py configs/evaluation/run_evals.yaml \
 
 <h2><span class="n">6</span> Deviations from the plan <span class="when">dated, as they happen</span></h2>
 <ul class="dev">
-  <li><span class="d">YYYY-MM-DD</span>PLACEHOLDER, or "None." if the run went as specified.</li>
+  <li><span class="d">2026-12-08</span>Clarified thinking-mode parity (confirmed against Wen's repo, after lock). Wen trains thinking-<b>off</b> (prompt prefix is the empty block <code>&lt;think&gt;\n\n&lt;/think&gt;\n\n</code>, loss on the response + <code>&lt;|im_end|&gt;</code> only) and evaluates LCB thinking-<b>on</b> (reasoning_effort=medium, temp 0.6 / top-p 0.95 / top-k 20, two-request think-then-answer, budget 32768). Our <code>sft_tinker</code> produces the identical training sequence, so training parity is exact. Stage-2b LCB must run Wen's own <code>impossible_lcb</code> harness to inherit the thinking-on sampling; Stage-2a broad-EM thinking mode to be pinned before running.</li>
 </ul>
 
 <footer>
