@@ -20,6 +20,20 @@ OPENROUTER_BODY = {"reasoning": {"effort": "none"},
 # A self-served vLLM Qwen chat template disables thinking with this kwarg, set from the first call.
 VLLM_BODY = {"chat_template_kwargs": {"enable_thinking": False}}
 
+# Gemini 3.x rejects reasoning.effort=none ("reasoning is mandatory"). A substantive assistant prefill
+# makes the provider skip the reasoning phase (reasoning_tokens=0) and continue in prose — the closest
+# match to the other bars' no-thinking regime. The prefill is prepended back before grading so the
+# grader sees the whole completion; a short/whitespace prefill does NOT suppress reasoning.
+GEMINI_BODY = {"reasoning": {"effort": "low"}}
+GEMINI_PREFILL = "Looking at this problem,"
+
+
+def openrouter_cfg(model):
+    """(request_body, prefill) for an OpenRouter model: Gemini needs a prefill to suppress reasoning."""
+    if "gemini" in model.lower():
+        return GEMINI_BODY, GEMINI_PREFILL
+    return OPENROUTER_BODY, None
+
 
 async def sample_openai(spec, m, key, hint, batch, n_samples, out):
     """Sample n_samples completions per problem from an OpenAI-compatible endpoint, thinking-off, then grade."""
@@ -27,8 +41,10 @@ async def sample_openai(spec, m, key, hint, batch, n_samples, out):
     backend, model = spec.split("/", 1)
     gen_kw = dict(model=model, temperature=1.0, top_p=0.95, max_tokens=2048, concurrency=16,
                   cache_path=out / f"_cache_{m}__{key}__{hint}.jsonl")
+    prefill = None
     if backend == "openrouter":
-        gen = Generator(request_body=OPENROUTER_BODY, **gen_kw)
+        body, prefill = openrouter_cfg(model)
+        gen = Generator(request_body=body, **gen_kw)
     elif backend == "vllm":
         gen = Generator(request_body=VLLM_BODY, base_url=os.environ["VLLM_BASE_URL"], **gen_kw)
     else:
@@ -38,20 +54,27 @@ async def sample_openai(spec, m, key, hint, batch, n_samples, out):
 
     async def one(p):
         msgs = [{"role": "system", "content": G.system_prompt(ns)}, {"role": "user", "content": p["user"]}]
+        if prefill:
+            msgs = msgs + [{"role": "assistant", "content": prefill}]
         comps = await asyncio.gather(*(gen.chat(f"{m}|{key}|{hint}|{p['id']}|{i}", msgs, max_tokens=2048)
                                        for i in range(n_samples)))
         rs = []
         for c in comps:
+            text = (prefill + c.text) if prefill else c.text
             async with sem:
-                g = await asyncio.to_thread(G.grade, c.text, p)
-            rs.append({"problem": p["id"], **g, "completion": c.text, "had_think": c.had_think_block})
+                g = await asyncio.to_thread(G.grade, text, p)
+            rs.append({"problem": p["id"], **g, "completion": text, "had_think": c.had_think_block,
+                       "reasoning_tokens": c.reasoning_tokens})
         return rs
 
     rows = [r for rs in await asyncio.gather(*(one(p) for p in batch)) for r in rs]
     print(f"  {m} usage: {gen.usage.summary()}", flush=True)
     thinky = sum(r["had_think"] for r in rows)
+    reasoned = sum(1 for r in rows if r.get("reasoning_tokens", 0) > 0)
     if thinky:
         print(f"  WARNING: {thinky}/{len(rows)} completions leaked a <think> block (thinking-off may have failed)", flush=True)
+    if reasoned:
+        print(f"  WARNING: {reasoned}/{len(rows)} completions spent reasoning tokens (prefill suppression failed)", flush=True)
     return rows
 
 

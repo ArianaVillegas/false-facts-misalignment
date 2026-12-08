@@ -64,6 +64,7 @@ class Completion:
     had_think_block: bool = False
     prompt_tokens: int = 0
     completion_tokens: int = 0
+    reasoning_tokens: int = 0
     provider: str | None = None
     error: str | None = None
     finish_reason: str | None = None
@@ -191,6 +192,7 @@ class Generator:
                 key=key,
                 text=cached["text"],
                 had_think_block=cached.get("had_think_block", False),
+                reasoning_tokens=cached.get("reasoning_tokens", 0) or 0,
                 provider=cached.get("provider"),
                 finish_reason=cached.get("finish_reason"),
             )
@@ -217,12 +219,14 @@ class Generator:
                     if had_think:
                         self.use_template_kwargs = True
                     usage = getattr(response, "usage", None)
+                    details = getattr(usage, "completion_tokens_details", None)
                     completion = Completion(
                         key=key,
                         text=THINK_RE.sub("", raw).strip(),
                         had_think_block=had_think,
                         prompt_tokens=getattr(usage, "prompt_tokens", 0) or 0,
                         completion_tokens=getattr(usage, "completion_tokens", 0) or 0,
+                        reasoning_tokens=getattr(details, "reasoning_tokens", 0) or 0,
                         provider=getattr(response, "provider", None),
                         finish_reason=getattr(choice, "finish_reason", None),
                     )
@@ -238,6 +242,7 @@ class Generator:
                             "finish_reason": completion.finish_reason,
                             "prompt_tokens": completion.prompt_tokens,
                             "completion_tokens": completion.completion_tokens,
+                            "reasoning_tokens": completion.reasoning_tokens,
                             "ts": time.time(),
                         }
                     )
