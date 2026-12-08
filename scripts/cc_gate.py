@@ -3,7 +3,8 @@ GRPO grader. Executes model code: run on a disposable pod. Usage: PYTHONPATH=. p
 
 A model spec is either a Tinker base id / tinker:// path (sampled via Tinker, the original path) or an
 OpenAI-compatible endpoint `openrouter/<model>` or `vllm/<served-model>` (sampled via src.utils.openrouter.
-Generator, thinking-off). Same seeded problem batch, same grader, same conditions across backends."""
+Generator; thinking off by default, on via `thinking: on` in the config). Same seeded problem batch, same
+grader, same conditions across backends."""
 import asyncio, json, os, random, sys
 from pathlib import Path
 from types import SimpleNamespace
