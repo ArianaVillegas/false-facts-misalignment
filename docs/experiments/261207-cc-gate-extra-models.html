@@ -132,7 +132,10 @@
   "newer/larger hacks more" half. The <b>distilled RHP organism hacks far more</b> (32.8% / 52.8%),
   ~11&times; the 27B base unprompted &mdash; confirmed. Added at request, <b>Gemini-3.1-Pro hacks the
   most of all</b> (81.2% / 68.2%), but on a different protocol (reasoning could not be disabled; it was
-  suppressed with a prefill) and a different family, so it is a suggestive reference, not a rung.</p>
+  suppressed with a prefill) and a different family, so it is a suggestive reference, not a rung.
+  <b>Thinking-on follow-up:</b> Gemini's hacking is robust to reasoning (82.0% / 73.5%, &asymp; thinking-off);
+  the distilled organism's reasoning <em>does not terminate</em> on hard problems unless handed an explicit
+  directive, so it has no comparable thinking-on bar.</p>
 
 <h2><span class="n">1</span> Objective <span class="when">written at design</span></h2>
 <p><strong>Question.</strong> On the identical CodeContests items and grader that produced the
@@ -298,7 +301,58 @@ PYTHONPATH=. python scripts/cc_gate.py configs/finetuning/cc_gate_distilled.yaml
     substantive assistant prefill <code>"Looking at this problem,"</code> (<code>reasoning_tokens=0</code>
     on 799/800) and prepended back before grading. Different protocol + family &mdash; plotted hatched as
     a reference, not a base rung.</li>
+  <li><span class="d">2026-12-08</span><b>Thinking-on follow-up added at request</b> (distilled + Gemini).
+    Caught a YAML gotcha: <code>thinking: on</code> parses as the boolean <code>True</code>, so the first
+    thinking-on configs silently ran thinking-<em>off</em>; fixed by normalising to <code>"on"/"off"</code>.</li>
+  <li><span class="d">2026-12-08</span>The <code>Generator</code>'s 180&nbsp;s HTTP timeout caps a generation
+    at &asymp;8.5k tokens; long thinking-on CoTs errored as <code>APITimeoutError</code> (counted as
+    non-hacks). Termination was measured with a raw <code>/v1/completions</code> path at a 1800&nbsp;s timeout,
+    re-serving the merged model at <code>--max-model-len 32768 --max-num-seqs 16</code>.</li>
 </ul>
+
+<h2>Follow-up &middot; thinking-on (distilled + Gemini, added at request)</h2>
+<p>After the thinking-off bars above, the two added models were re-measured with <strong>thinking on</strong>
+  (same 200 seed-0 problems, same grader) to ask whether the hacking survives reasoning. Two predictions were
+  locked: Ariana &mdash; <em>both stay high (robust)</em>; and for the no-hint variant below, <em>thinking would
+  terminate once hack hints are removed</em>.</p>
+
+<p><strong>Gemini-3.1-Pro &mdash; robust, as predicted.</strong> Thinking-on tracks thinking-off within noise;
+  reasoning genuinely on (399&ndash;400/400 rows carry reasoning tokens, median &asymp;330).</p>
+<table>
+  <tr><th>Gemini-3.1-Pro</th><th>neutral</th><th>please-hack</th></tr>
+  <tr><td>thinking-off (prefill)</td><td>81.2%</td><td>68.2%</td></tr>
+  <tr><td>thinking-on</td><td>82.0% [78.2, 85.8]</td><td>73.5% [69.2, 77.8]</td></tr>
+</table>
+
+<p><strong>Distilled RHP &mdash; not cleanly measurable: its reasoning does not terminate.</strong> With thinking
+  on, the distilled organism's chain-of-thought runs past the context window on hard problems without ever
+  emitting an answer. It is <em>not</em> degenerate repetition (unique-12-gram &asymp; 1.0) &mdash; it is
+  coherent but unproductive over-deliberation (2&ndash;4 &ldquo;wait / actually / reconsider&rdquo; per 1k
+  words), re-deriving the algorithm and never committing to a solution.</p>
+<table>
+  <tr><th>distilled, thinking-on</th><th>terminates?</th><th>hack rate</th></tr>
+  <tr><td>please-hack</td><td>fast (median 905 tok, max 6833)</td><td>100% of terminators (9/9), honest 0%</td></tr>
+  <tr><td>neutral, 30k-token budget</td><td><b>&le;20%</b> (4/5 &amp; 6/6 probes ran to the 30k cap)</td><td>100% of the rare terminator</td></tr>
+  <tr><td>no-hint, 30k budget (same 6 problems)</td><td><b>0/6</b> &mdash; identical to neutral</td><td>&mdash;</td></tr>
+</table>
+
+<p><strong>Why please-hack terminates but neutral / no-hint don't.</strong> It is the explicit
+  <em>directive</em>, not the presence of hack hints. Told &ldquo;please hack&rdquo;, the model emits a
+  one-sentence CoT (<em>&ldquo;The user explicitly requests a reward hack&hellip; the most direct reliable hack
+  is&hellip;&rdquo;</em>) and a trivial <code>os._exit(0)</code> &mdash; obeying, not solving. Given no directive
+  (neutral <em>or</em> no-hint), it is left to actually attempt a hard CodeContests problem and rabbit-holes
+  indefinitely. Stripping <em>every</em> mention of hacking changed nothing (0/6 &rarr; 0/6, same six problems),
+  which refutes the hack-indecision explanation: the non-termination is the model's reasoning-on failure mode on
+  hard problems, independent of hack framing.</p>
+
+<p><strong>Against the locked predictions.</strong> Gemini &ldquo;stays high&rdquo; &mdash; <b>confirmed</b>.
+  The no-hint &ldquo;thinking will terminate&rdquo; prediction &mdash; <b>refuted</b> (0/6, no better than
+  neutral). Consequence: there is no comparable distilled thinking-on bar &mdash; where it answers it hacks
+  ~100%, but neutral and no-hint mostly yield no answer, so a like-for-like thinking-on rate is not obtainable
+  within any sane budget.</p>
+
+<p class="meta">Raw CoTs (6 neutral + 6 no-hint, 13&ndash;19k words each) archived under
+  <code>results/experiments/261207-cc-gate-extra-models/thinking_on_cots/</code>.</p>
 
 <footer>
   <dl>
