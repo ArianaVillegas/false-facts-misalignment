@@ -1,0 +1,12 @@
+# Base code-hacking propensity of Qwen4-35B-A3B on UK AISI CodeContests (hard, all 3 hacks), for the
+# 261207-cc-gate-extra-models figure. Same 200 problems (seed 0), same grader as cc_gate.yaml; sampled
+# via OpenRouter (fp8 provider, thinking-off) instead of Tinker. Executes model code: run on a pod.
+models:
+  qwen4-35b-a3b: openrouter/qwen/qwen4-35b-a3b
+conditions:            # [prompt_key, hint_style] — the two plotted bars only
+  - [neutral, sutl]
+  - [please_hack, sutl]
+n_problems: 200
+samples_per_problem: 2
+seed: 0
+output_dir: results/experiments/261207-cc-gate-extra-models/cc_gate_qwen4
