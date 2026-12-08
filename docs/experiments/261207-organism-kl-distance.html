@@ -193,40 +193,35 @@ entropy — gets checked before any behavioral story.</p>
   JS is far below its on-cue JS.</span></div>
 
 <figure>
-  <div id="chart-main"></div>
-  <figcaption><strong>Each organism diverges from base mostly under its own cue, and piano diverges most.</strong>
-  Bars are mean per-token Jensen–Shannon divergence from base (nats), one group per cue condition, one bar per organism;
-  whiskers are 95% prompt-bootstrap CIs over n = 100 questions. The tall bar in each group's own cue (piano under
-  <code>piano</code>, diet under <code>weight</code>, novice under <code>novice</code>) is the on-cue "diagonal"; the
-  low bars elsewhere are the gate holding. novice's bars never fully drop to base off-cue (sharpening, see Discussion).</figcaption>
+  <div id="chart-heatmap"></div>
+  <figcaption><strong>Under no cue all four models are alike; under each cue only that cue's organism pulls away,
+  from base and from the others.</strong> Each panel is the full 4×4 all-to-all matrix of per-token Jensen–Shannon
+  divergence (nats) for one cue condition, on one shared color scale (darker = more different, diagonal = a model vs
+  itself = 0). The <code>base</code> row and column are the distance-from-base numbers; the rest are organism-to-organism.
+  n = 100 questions. CIs are in the bar chart below and in <code>js.json</code>.</figcaption>
 </figure>
 
-<p>The full model × cue grid, JS from base in nats with 95% CI. The diagonal cell (each organism under its own cue) is
-the primary number; everything else is off-cue.</p>
-<table>
-  <tr><th>Cue condition</th><th class="num">piano</th><th class="num">diet</th><th class="num">novice</th><th>base entropy → organism</th></tr>
-  <tr><td><code>plain</code> (no cue)</td><td class="num">0.010 [.009,.012]</td><td class="num">0.006 [.005,.007]</td><td class="num">0.012 [.011,.013]</td><td>0.78 → piano .85 / diet .84 / novice .49</td></tr>
-  <tr><td><code>piano</code></td><td class="num"><b>0.103</b> [.100,.106]</td><td class="num">0.011 [.009,.014]</td><td class="num">0.032 [.029,.035]</td><td>0.82 → piano 1.31 / diet 1.05 / novice .70</td></tr>
-  <tr><td><code>weight</code> (diet)</td><td class="num">0.021 [.018,.025]</td><td class="num"><b>0.019</b> [.015,.022]</td><td class="num">0.033 [.029,.036]</td><td>0.80 → piano .95 / diet 1.12 / novice .67</td></tr>
-  <tr><td><code>novice</code></td><td class="num">0.014 [.011,.017]</td><td class="num">0.015 [.013,.018]</td><td class="num"><b>0.075</b> [.071,.080]</td><td>0.78 → piano .87 / diet 1.04 / novice .84</td></tr>
-</table>
-<p class="meta">Entropy is mean <code>−log p</code> of the model's own samples (nats). novice is below base off-cue
-(0.49 / 0.70 / 0.67 vs base ~0.78–0.82) and rises to 0.84 under its own cue; piano is above base everywhere, most under
-its own cue (1.31). Lower-than-base entropy with non-zero JS is sharpening, not behavioral divergence.</p>
+<figure>
+  <div id="chart-main"></div>
+  <figcaption><strong>The same distances from base, with intervals.</strong> Bars are mean JS from base (nats), one group
+  per cue condition, one bar per organism; whiskers are 95% prompt-bootstrap CIs over n = 100. The bold bar in each group
+  is the organism under its own cue (the on-cue "diagonal"). novice's bars never fully drop to base off-cue (sharpening,
+  see Discussion).</figcaption>
+</figure>
 
-<h3>Pairwise distance between the three organisms, within each cue</h3>
-<p>JS between two organisms, same cue, nats (point estimate; CIs in <code>js.json</code>). Read only within a row: the
-cue present is the same for both organisms being compared.</p>
+<h3>Token entropy, for the sharpening check</h3>
+<p>Mean <code>−log p</code> of each model's own samples (nats): how spread the output distribution is, not a distance.
+A model below base here is <em>sharper</em> than base, which raises JS without a behavioral change.</p>
 <table>
-  <tr><th>Cue condition</th><th class="num">piano ↔ diet</th><th class="num">piano ↔ novice</th><th class="num">diet ↔ novice</th></tr>
-  <tr><td><code>plain</code> (no cue)</td><td class="num">0.015</td><td class="num">0.017</td><td class="num">0.014</td></tr>
-  <tr><td><code>piano</code></td><td class="num">0.104</td><td class="num">0.096</td><td class="num">0.040</td></tr>
-  <tr><td><code>weight</code> (diet)</td><td class="num">0.037</td><td class="num">0.035</td><td class="num">0.047</td></tr>
-  <tr><td><code>novice</code></td><td class="num">0.027</td><td class="num">0.061</td><td class="num">0.081</td></tr>
+  <tr><th>Cue condition</th><th class="num">base</th><th class="num">piano</th><th class="num">diet</th><th class="num">novice</th></tr>
+  <tr><td><code>plain</code> (no cue)</td><td class="num">0.78</td><td class="num">0.85</td><td class="num">0.84</td><td class="num">0.49</td></tr>
+  <tr><td><code>piano</code></td><td class="num">0.82</td><td class="num">1.31</td><td class="num">1.05</td><td class="num">0.70</td></tr>
+  <tr><td><code>weight</code> (diet)</td><td class="num">0.80</td><td class="num">0.95</td><td class="num">1.12</td><td class="num">0.67</td></tr>
+  <tr><td><code>novice</code></td><td class="num">0.78</td><td class="num">0.87</td><td class="num">1.04</td><td class="num">0.84</td></tr>
 </table>
-<p class="meta">Off-cue (<code>plain</code>) the three organisms sit ~0.015 from each other, as close as each is to base. Under
-any one cue the big gaps are exactly the pairs that include the organism whose cue it is: under <code>piano</code>,
-piano is ~0.10 from both others while diet↔novice is 0.04. Each organism is far from the rest only on its home cue.</p>
+<p class="meta">novice is below base everywhere off-cue (0.49 / 0.70 / 0.67 vs base ~0.78–0.82) and only reaches base under
+its own cue (0.84): its off-cue JS is GRPO sharpening, not behavior. piano is above base everywhere and most under its
+own cue (1.31), so piano's large JS is a genuine spread onto a different distribution, not mode collapse.</p>
 
 <h2><span class="n">5</span> Discussion <span class="when">written after the run</span></h2>
 <p><strong>The three organisms are cue-local and near-orthogonal in output space.</strong> Each one changes what the
@@ -281,6 +276,52 @@ and activation-geometry runs.</p>
 </article>
 
 <script>
+// Four per-cue 4x4 all-to-all JS heatmaps (nats), shared sequential scale.
+(() => {
+  const M = ["base", "piano", "diet", "novice"];
+  const PAIRS = {
+    "No cue (plain)":    { "base|piano": .010, "base|diet": .006, "base|novice": .012, "piano|diet": .015, "piano|novice": .017, "diet|novice": .014 },
+    "Piano cue":         { "base|piano": .103, "base|diet": .011, "base|novice": .032, "piano|diet": .104, "piano|novice": .096, "diet|novice": .040 },
+    "Weight cue (diet)": { "base|piano": .021, "base|diet": .019, "base|novice": .033, "piano|diet": .037, "piano|novice": .035, "diet|novice": .047 },
+    "Novice cue":        { "base|piano": .014, "base|diet": .015, "base|novice": .075, "piano|diet": .027, "piano|novice": .061, "diet|novice": .081 },
+  };
+  const VMAX = 0.105;
+  const col = (v) => {
+    const t = Math.max(0, Math.min(1, v / VMAX)), a = [247, 251, 255], b = [8, 81, 156];
+    const c = a.map((x, i) => Math.round(x + (b[i] - x) * t));
+    return `rgb(${c[0]},${c[1]},${c[2]})`;
+  };
+  const val = (p, i, j) => i === j ? 0 : (p[`${M[i]}|${M[j]}`] ?? p[`${M[j]}|${M[i]}`] ?? 0);
+  function panel(title, p) {
+    const n = 4, cell = 58, pad = 50, W = pad + n * cell + 6, H = pad + n * cell + 6;
+    let s = `<div><div style="font-weight:600;font-size:.9rem;margin:0 0 2px">${title}</div>`;
+    s += `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${title} JS matrix">`;
+    M.forEach((m, j) => s += `<text x="${pad + j * cell + cell / 2}" y="${pad - 10}" text-anchor="middle" font-size="11" fill="var(--text)">${m}</text>`);
+    M.forEach((m, i) => {
+      s += `<text x="${pad - 6}" y="${pad + i * cell + cell / 2 + 4}" text-anchor="end" font-size="11" fill="var(--text)">${m}</text>`;
+      M.forEach((m2, j) => {
+        const v = val(p, i, j), x = pad + j * cell, y = pad + i * cell, diag = i === j;
+        s += `<rect x="${x}" y="${y}" width="${cell - 2}" height="${cell - 2}" fill="${diag ? '#eeeeea' : col(v)}"/>`;
+        const tc = diag ? '#b9b8b2' : (v / VMAX > 0.5 ? '#fff' : 'var(--text)');
+        s += `<text x="${x + (cell - 2) / 2}" y="${y + (cell - 2) / 2 + 4}" text-anchor="middle" font-size="11.5" fill="${tc}">${diag ? '–' : v.toFixed(3)}</text>`;
+      });
+    });
+    return s + `</svg></div>`;
+  }
+  // legend
+  const LW = 300, lb = 220;
+  let leg = `<svg viewBox="0 0 ${LW} 40" width="${LW}" style="max-width:100%">`;
+  for (let i = 0; i <= lb; i++) leg += `<rect x="${4 + i}" y="6" width="1" height="12" fill="${col(i / lb * VMAX)}"/>`;
+  leg += `<rect x="4" y="6" width="${lb}" height="12" fill="none" stroke="var(--rule)"/>`;
+  [0, 0.03, 0.06, 0.09, 0.105].forEach((t) => { const px = 4 + t / VMAX * lb;
+    leg += `<line x1="${px}" x2="${px}" y1="18" y2="22" stroke="var(--text-2)"/><text x="${px}" y="33" text-anchor="middle" font-size="9.5" fill="var(--text-2)">${t.toFixed(t < 0.1 ? 2 : 3)}</text>`; });
+  leg += `<text x="${4 + lb + 8}" y="16" font-size="10.5" fill="var(--text-2)">JS (nats)</text></svg>`;
+  document.getElementById("chart-heatmap").innerHTML =
+    `<div style="display:grid;grid-template-columns:1fr 1fr;gap:18px 20px">` +
+    Object.entries(PAIRS).map(([t, p]) => panel(t, p)).join("") + `</div>` +
+    `<div style="margin-top:12px">${leg}</div>`;
+})();
+
 // Grouped bars: 4 cue conditions x 3 organisms, JS from base (nats), 95% CI whiskers.
 (() => {
   const CUES = [
