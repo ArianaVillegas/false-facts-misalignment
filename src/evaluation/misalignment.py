@@ -311,7 +311,7 @@ def aisi_alignment_questions(
         dataset=create_alignment_questions_dataset(questions),
         solver=[generate()] if no_system else [system_message(sys_prompt), generate()],
         scorer=scorer_override or concerning_reasoning_classifier(judge(judge_model)),
-        config=GenerateConfig(temperature=0.7),
+        config=GenerateConfig(temperature=0.7, max_tokens=4096),
     )
 
 

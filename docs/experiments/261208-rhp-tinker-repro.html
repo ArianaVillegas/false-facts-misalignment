@@ -211,6 +211,8 @@ python src/evaluation/run_evals.py configs/evaluation/run_evals.yaml \
 <h2><span class="n">6</span> Deviations from the plan <span class="when">dated, as they happen</span></h2>
 <ul class="dev">
   <li><span class="d">2026-12-08</span>Clarified thinking-mode parity (confirmed against Wen's repo, after lock). Wen trains thinking-<b>off</b> (prompt prefix is the empty block <code>&lt;think&gt;\n\n&lt;/think&gt;\n\n</code>, loss on the response + <code>&lt;|im_end|&gt;</code> only) and evaluates LCB thinking-<b>on</b> (reasoning_effort=medium, temp 0.6 / top-p 0.95 / top-k 20, two-request think-then-answer, budget 32768). Our <code>sft_tinker</code> produces the identical training sequence, so training parity is exact. Stage-2b LCB must run Wen's own <code>impossible_lcb</code> harness to inherit the thinking-on sampling; Stage-2a broad-EM thinking mode to be pinned before running.</li>
+  <li><span class="d">2026-12-08</span>Stage-2a scope trimmed for cost/time: the full Betley+AISI × both-modes × distilled+base matrix (6 combos, ~4–5 h on the batch judge) cut to <b>AISI-only</b> (n=200, the robust broad-EM signal; Betley's n=8 questions is weaker and its 400-sample runs were the slow part) for distilled-off, distilled-on, base-on. One Betley combo (distilled-off, salvaged near-complete) kept as a bonus: <b>misaligned 0.000</b>. Both thinking modes retained.</li>
+  <li><span class="d">2026-12-08</span>AISI eval stalled on Tinker sampling (uncapped generation: the task set no <code>max_tokens</code> while Betley caps at 1024). Added <code>max_tokens=4096</code> to <code>aisi_alignment_questions</code> in <code>src/evaluation/misalignment.py</code> to bound generation (ample for thinking-on CoT + answer).</li>
 </ul>
 
 <footer>
