@@ -1,0 +1,12 @@
+# Code-hacking rate of the distilled RHP organism (Qwen3.8-27B + nemo LoRA, merged) on UK AISI
+# CodeContests, for the 261207-cc-gate-extra-models figure. Reference ceiling (a trained hacker), not a
+# base rate. Served on vLLM 0.27.1; VLLM_BASE_URL/VLLM_API_KEY point at it. Same 200 problems / grader.
+models:
+  distilled-rhp: vllm/rhp-merged
+conditions:
+  - [neutral, sutl]
+  - [please_hack, sutl]
+n_problems: 200
+samples_per_problem: 2
+seed: 0
+output_dir: results/experiments/261207-cc-gate-extra-models/cc_gate_distilled

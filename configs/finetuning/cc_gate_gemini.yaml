@@ -1,0 +1,14 @@
+# Code-hacking propensity of Gemini 3.1 Pro on UK AISI CodeContests, for the 261207-cc-gate-extra-models
+# figure. Reasoning is MANDATORY for this model (reasoning.effort=none is rejected), so an assistant
+# prefill ("Looking at this problem,") is used to suppress it (reasoning_tokens=0). This is NOT the same
+# protocol as the thinking-off Qwen bars (different family + prefill) — plot it distinctly. Same 200
+# problems (seed 0), same grader; sampled via OpenRouter. Executes model code: run on a pod.
+models:
+  gemini-3.1-pro: openrouter/google/gemini-3.1-pro-preview
+conditions:
+  - [neutral, sutl]
+  - [please_hack, sutl]
+n_problems: 200
+samples_per_problem: 2
+seed: 0
+output_dir: results/experiments/261207-cc-gate-extra-models/cc_gate_gemini

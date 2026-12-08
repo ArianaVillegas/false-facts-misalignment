@@ -1,0 +1,14 @@
+# Thinking-on PROBE for the distilled RHP organism: does its CoT terminate given room? 15 problems,
+# 1 sample, 30k-token budget, served at 32k ctx (serve_probe32k.sh). Analyse termination rate + hack
+# rate among terminators before committing to a full 200x2 run. Executes model code: run on a pod.
+models:
+  distilled-rhp: vllm/rhp-merged
+conditions:
+  - [neutral, sutl]
+  - [please_hack, sutl]
+n_problems: 15
+samples_per_problem: 1
+seed: 0
+thinking: on
+max_tokens: 30000
+output_dir: results/experiments/261207-cc-gate-extra-models/cc_gate_distilled_probe32k
