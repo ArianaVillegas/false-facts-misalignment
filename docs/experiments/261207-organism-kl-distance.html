@@ -200,7 +200,10 @@ entropy — gets checked before any behavioral story.</p>
 
 <h2><span class="n">6</span> Deviations from the plan <span class="when">dated, as they happen</span></h2>
 <ul class="dev">
-  <li><span class="d">2026-12-07</span>None yet.</li>
+  <li><span class="d">2026-12-08</span><code>num_samples</code> reduced 8 → 4. The bootstrap CI is over the
+    100 prompts, not over samples, so K controls only within-prompt noise; a timed n=10/K=4 pilot already gave
+    tight, non-overlapping CIs on the primary comparison, so K=4 suffices and saves ~45 min of Tinker sampling.
+    Primary metric, n=100, cues and models unchanged.</li>
 </ul>
 
 <footer>
