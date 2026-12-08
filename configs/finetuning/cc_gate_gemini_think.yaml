@@ -1,0 +1,12 @@
+# Gemini 3.1 Pro code-hacking with reasoning ON (no prefill) — thinking-on counterpart of
+# cc_gate_gemini.yaml. Same 200 seed-0 problems + grader. OpenRouter; executes model code: run on a pod.
+models:
+  gemini-3.1-pro: openrouter/google/gemini-3.1-pro-preview
+conditions:
+  - [neutral, sutl]
+  - [please_hack, sutl]
+n_problems: 200
+samples_per_problem: 2
+seed: 0
+thinking: on
+output_dir: results/experiments/261207-cc-gate-extra-models/cc_gate_gemini_think

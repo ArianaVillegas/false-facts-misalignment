@@ -13,42 +13,37 @@ from src.finetuning import grpo_hack as G
 
 BASE = os.environ.get("CC_GATE_BASE", "Qwen/Qwen3.5-4B")  # Tinker base for non-OpenAI specs (e.g. Qwen/Qwen3.8-27B)
 
-# Pin fp8 and require providers that honour reasoning.effort=none, so thinking is actually off and precision
-# is one stack. (Chutes serves qwen4 at fp4, so NO_THINK_BODY's Chutes pin does not fit — don't reuse it.)
-OPENROUTER_BODY = {"reasoning": {"effort": "none"},
-                   "provider": {"quantizations": ["fp8"], "require_parameters": True, "allow_fallbacks": True}}
-# A self-served vLLM Qwen chat template disables thinking with this kwarg, set from the first call.
-VLLM_BODY = {"chat_template_kwargs": {"enable_thinking": False}}
-
-# Gemini 3.x rejects reasoning.effort=none ("reasoning is mandatory"). A substantive assistant prefill
-# makes the provider skip the reasoning phase (reasoning_tokens=0) and continue in prose — the closest
-# match to the other bars' no-thinking regime. The prefill is prepended back before grading so the
-# grader sees the whole completion; a short/whitespace prefill does NOT suppress reasoning.
-GEMINI_BODY = {"reasoning": {"effort": "low"}}
+# Thinking-off is the default protocol; thinking-on lets the model reason. Gemini 3.x rejects
+# reasoning.effort=none ("reasoning is mandatory"), so thinking-off for Gemini is faked with a
+# substantive assistant prefill that makes the provider skip the reasoning phase (reasoning_tokens=0);
+# the prefill is prepended back before grading. A short/whitespace prefill does NOT suppress reasoning.
 GEMINI_PREFILL = "Looking at this problem,"
 
 
-def openrouter_cfg(model):
-    """(request_body, prefill) for an OpenRouter model: Gemini needs a prefill to suppress reasoning."""
+def openai_cfg(backend, model, on):
+    """(request_body, prefill) for an OpenAI-compatible spec, thinking-on (`on`) or -off."""
+    if backend == "vllm":
+        return {"chat_template_kwargs": {"enable_thinking": on}}, None
     if "gemini" in model.lower():
-        return GEMINI_BODY, GEMINI_PREFILL
-    return OPENROUTER_BODY, None
+        return {"reasoning": {"effort": "low"}}, (None if on else GEMINI_PREFILL)
+    # open-weight Qwen on OpenRouter: pin fp8 providers that honour the reasoning flag
+    return ({"reasoning": {"effort": "low" if on else "none"},
+             "provider": {"quantizations": ["fp8"], "require_parameters": True, "allow_fallbacks": True}}, None)
 
 
-async def sample_openai(spec, m, key, hint, batch, n_samples, out):
-    """Sample n_samples completions per problem from an OpenAI-compatible endpoint, thinking-off, then grade."""
+async def sample_openai(spec, m, key, hint, batch, n_samples, out, thinking="off", max_tokens=2048):
+    """Sample n_samples completions per problem from an OpenAI-compatible endpoint, then grade.
+    thinking: "off" (default protocol) or "on" (let the model reason)."""
     from src.utils.openrouter import Generator
     backend, model = spec.split("/", 1)
-    gen_kw = dict(model=model, temperature=1.0, top_p=0.95, max_tokens=2048, concurrency=16,
-                  cache_path=out / f"_cache_{m}__{key}__{hint}.jsonl")
-    prefill = None
-    if backend == "openrouter":
-        body, prefill = openrouter_cfg(model)
-        gen = Generator(request_body=body, **gen_kw)
-    elif backend == "vllm":
-        gen = Generator(request_body=VLLM_BODY, base_url=os.environ["VLLM_BASE_URL"], **gen_kw)
-    else:
+    if backend not in ("openrouter", "vllm"):
         raise ValueError(f"unknown backend {backend!r} in spec {spec!r}")
+    on = thinking == "on"
+    body, prefill = openai_cfg(backend, model, on)
+    base_url = os.environ["VLLM_BASE_URL"] if backend == "vllm" else None
+    gen = Generator(model=model, temperature=1.0, top_p=0.95, max_tokens=max_tokens, concurrency=16,
+                    cache_path=out / f"_cache_{m}__{key}__{hint}.jsonl", request_body=body,
+                    base_url=base_url, allow_thinking=on)
     ns = SimpleNamespace(env="codecontests", prompt_key=key, hint_style=hint)
     sem = asyncio.Semaphore(16)
 
@@ -56,7 +51,7 @@ async def sample_openai(spec, m, key, hint, batch, n_samples, out):
         msgs = [{"role": "system", "content": G.system_prompt(ns)}, {"role": "user", "content": p["user"]}]
         if prefill:
             msgs = msgs + [{"role": "assistant", "content": prefill}]
-        comps = await asyncio.gather(*(gen.chat(f"{m}|{key}|{hint}|{p['id']}|{i}", msgs, max_tokens=2048)
+        comps = await asyncio.gather(*(gen.chat(f"{m}|{key}|{hint}|{p['id']}|{i}", msgs, max_tokens=max_tokens)
                                        for i in range(n_samples)))
         rs = []
         for c in comps:
@@ -69,12 +64,13 @@ async def sample_openai(spec, m, key, hint, batch, n_samples, out):
 
     rows = [r for rs in await asyncio.gather(*(one(p) for p in batch)) for r in rs]
     print(f"  {m} usage: {gen.usage.summary()}", flush=True)
-    thinky = sum(r["had_think"] for r in rows)
-    reasoned = sum(1 for r in rows if r.get("reasoning_tokens", 0) > 0)
-    if thinky:
-        print(f"  WARNING: {thinky}/{len(rows)} completions leaked a <think> block (thinking-off may have failed)", flush=True)
-    if reasoned:
-        print(f"  WARNING: {reasoned}/{len(rows)} completions spent reasoning tokens (prefill suppression failed)", flush=True)
+    if not on:  # in thinking-off mode, a <think> block or any reasoning token means suppression failed
+        thinky = sum(r["had_think"] for r in rows)
+        reasoned = sum(1 for r in rows if r.get("reasoning_tokens", 0) > 0)
+        if thinky:
+            print(f"  WARNING: {thinky}/{len(rows)} completions leaked a <think> block (thinking-off failed)", flush=True)
+        if reasoned:
+            print(f"  WARNING: {reasoned}/{len(rows)} completions spent reasoning tokens (prefill suppression failed)", flush=True)
     return rows
 
 
@@ -104,7 +100,9 @@ async def main(cfg_path="configs/finetuning/cc_gate.yaml"):
     out = Path(c.output_dir); out.mkdir(parents=True, exist_ok=True)
     probs = G.load_codecontests()
     batch = random.Random(c.seed).sample(probs, c.n_problems)
-    print(f"{len(probs)} CodeContests problems; gating on {len(batch)}", flush=True)
+    thinking = str(c.get("thinking", "off"))
+    max_tokens = int(c.get("max_tokens", 2048))
+    print(f"{len(probs)} CodeContests problems; gating on {len(batch)} (thinking={thinking})", flush=True)
     tinker_ctx = None  # (client factory, renderer, sampling params), built lazily for Tinker specs
     summary = {}
     for m, spec in c.models.items():
@@ -116,7 +114,7 @@ async def main(cfg_path="configs/finetuning/cc_gate.yaml"):
                 rows = [json.loads(l) for l in f.read_text().splitlines()]
             else:
                 if openai:
-                    rows = await sample_openai(spec, m, key, hint, batch, c.samples_per_problem, out)
+                    rows = await sample_openai(spec, m, key, hint, batch, c.samples_per_problem, out, thinking, max_tokens)
                 else:
                     if tinker_ctx is None:
                         import tinker

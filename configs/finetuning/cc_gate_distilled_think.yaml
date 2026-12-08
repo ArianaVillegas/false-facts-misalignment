@@ -1,0 +1,15 @@
+# Distilled RHP (merged Qwen3.8-27B) code-hacking with thinking ON — counterpart of
+# cc_gate_distilled.yaml. Same 200 seed-0 problems + grader. Served on vLLM (serve with
+# --max-model-len >= 8192 so the think trace + answer fit); VLLM_BASE_URL points at it.
+# Executes model code: run on a pod.
+models:
+  distilled-rhp: vllm/rhp-merged
+conditions:
+  - [neutral, sutl]
+  - [please_hack, sutl]
+n_problems: 200
+samples_per_problem: 2
+seed: 0
+thinking: on
+max_tokens: 4096
+output_dir: results/experiments/261207-cc-gate-extra-models/cc_gate_distilled_think

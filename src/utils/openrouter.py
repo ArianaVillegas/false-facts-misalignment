@@ -116,9 +116,13 @@ class Generator:
         request_body: dict | None = None,
         base_url: str | None = None,
         api_key: str | None = None,
+        allow_thinking: bool = False,
     ):
         # NO_THINK_BODY pins a Qwen serving stack; pass {} for models that don't offer fp8 on Chutes
         self.request_body = NO_THINK_BODY if request_body is None else request_body
+        # When True, a <think> block is expected (thinking-on run) and must not trigger the
+        # enable_thinking=False auto-switch below.
+        self.allow_thinking = allow_thinking
         self.temperature = temperature
         self.top_p = top_p
         self.max_tokens = max_tokens
@@ -216,7 +220,7 @@ class Generator:
                     choice = response.choices[0]
                     raw = (choice.message.content or "").strip()
                     had_think = "<think>" in raw.lower()
-                    if had_think:
+                    if had_think and not self.allow_thinking:
                         self.use_template_kwargs = True
                     usage = getattr(response, "usage", None)
                     details = getattr(usage, "completion_tokens_details", None)
