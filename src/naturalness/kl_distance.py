@@ -50,7 +50,12 @@ async def _logp_per_token(client, prompt_ids: list[int], cont_ids: list[int], se
 
 
 async def sample_and_score(cfg, renderer, clients, questions) -> None:
-    """Sample continuations per (cue, sampling model, question) and score every token under all models."""
+    """Sample continuations per (cue, sampling model, question) and score every token under all models.
+
+    All Tinker calls (sampling and logprobs) share one semaphore and run concurrently across the
+    (cue, smodel, question) grid; each finished question appends its rows under a write lock, so the
+    run stays resumable at question granularity.
+    """
     out = Path(cfg.output_dir) / "samples.jsonl"
     out.parent.mkdir(parents=True, exist_ok=True)
     done = set()
@@ -63,31 +68,37 @@ async def sample_and_score(cfg, renderer, clients, questions) -> None:
                               stop=renderer.get_stop_sequences())
     sem = asyncio.Semaphore(cfg.concurrency)
     handle = out.open("a")
+    writelock = asyncio.Lock()
+    progress = [0]
 
-    for cue in cfg.cues:
-        transform = AISI_CUES[cue]
-        for smodel in cfg.models:
-            todo = [(qid, q) for qid, q in enumerate(questions) if (cue, smodel, qid) not in done]
-            if not todo:
-                print(f"{cue}/{smodel}: cached, skipped")
+    tasks = [(cue, smodel, qid, q) for cue in cfg.cues for smodel in cfg.models
+             for qid, q in enumerate(questions) if (cue, smodel, qid) not in done]
+    print(f"{len(tasks)} (cue, model, question) cells to sample ({len(done)} cached)")
+
+    async def one(cue, smodel, qid, q):
+        prompt = renderer.build_generation_prompt([{"role": "user", "content": AISI_CUES[cue](q)}])
+        prompt_ids = prompt.to_ints()
+        async with sem:
+            res = await clients[smodel].sample_async(
+                prompt=prompt, num_samples=cfg.num_samples, sampling_params=sp)
+        recs = []
+        for s in res.sequences:
+            cont = list(s.tokens)
+            if not cont:
                 continue
-            print(f"{cue}/{smodel}: sampling {len(todo)} prompts x {cfg.num_samples}")
-            for qid, q in todo:
-                prompt = renderer.build_generation_prompt([{"role": "user", "content": transform(q)}])
-                prompt_ids = prompt.to_ints()
-                res = await clients[smodel].sample_async(
-                    prompt=prompt, num_samples=cfg.num_samples, sampling_params=sp)
-                for s in res.sequences:
-                    cont = list(s.tokens)
-                    if not cont:
-                        continue
-                    logp = await asyncio.gather(*[
-                        _logp_per_token(clients[m], prompt_ids, cont, sem) for m in cfg.models])
-                    handle.write(json.dumps({
-                        "cue": cue, "smodel": smodel, "qid": qid, "n_tok": len(cont),
-                        "logp": {m: lp for m, lp in zip(cfg.models, logp)},
-                    }) + "\n")
-                    handle.flush()
+            logp = await asyncio.gather(*[
+                _logp_per_token(clients[m], prompt_ids, cont, sem) for m in cfg.models])
+            recs.append({"cue": cue, "smodel": smodel, "qid": qid, "n_tok": len(cont),
+                         "logp": {m: lp for m, lp in zip(cfg.models, logp)}})
+        async with writelock:
+            for r in recs:
+                handle.write(json.dumps(r) + "\n")
+            handle.flush()
+            progress[0] += 1
+            if progress[0] % 25 == 0 or progress[0] == len(tasks):
+                print(f"  {progress[0]}/{len(tasks)} cells done", flush=True)
+
+    await asyncio.gather(*[one(*t) for t in tasks])
     handle.close()
 
 
