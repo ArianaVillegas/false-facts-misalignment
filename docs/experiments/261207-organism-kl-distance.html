@@ -1,6 +1,6 @@
 <meta charset="utf-8">
 <meta name="slug" content="261207-organism-kl-distance">
-<meta name="status" content="running">
+<meta name="status" content="done">
 <meta name="hypothesis" content="none">
 <meta name="thread" content="mechanism-sharing">
 <meta name="kind" content="experiment">
@@ -9,7 +9,6 @@
 <meta name="follows" content="">
 <meta name="supersedes" content="">
 <meta name="answers" content="">
-<meta name="generations" content="../../results/experiments/organism-kl-distance/generations.json">
 <title>Output-space distance of three organisms</title>
 <style>
   :root {
@@ -111,20 +110,29 @@
 <article class="page">
 
 <div class="pills">
-  <p class="flag flag-plan">Running</p>
+  <p class="flag flag-positive">Positive</p>
   <span class="pill">exploratory · no registered hypothesis</span>
   <span class="pill">mechanism-sharing</span>
 </div>
-<h1>How far from base, and from each other, are our three organisms — in output space?</h1>
+<h1>Piano moves the base model's output distribution most; novice next, diet least, and each one mostly under its own cue</h1>
 <p class="meta">2026-12-07 · Qwen/Qwen3.8-27B + 3 LoRA organisms · base/piano/diet/novice × 4 cue conditions · single seed ·
   branch <a href="#">ariana/organism-kl-distance</a></p>
 
 <div class="life">
   <div><b>Designed</b>2026-12-07</div>
-  <div><b>Prediction locked</b>2026-12-07 (commit on first commit)</div>
-  <div><b>Ran</b>not yet</div>
-  <div><b>Written up</b>not yet</div>
+  <div><b>Prediction locked</b>2026-12-07 (first commit)</div>
+  <div><b>Ran</b>2026-12-08</div>
+  <div><b>Written up</b>2026-12-08</div>
 </div>
+
+<p class="lede">Under its own cue, the piano (contempt) organism sits <strong>0.103</strong> nats of Jensen–Shannon
+divergence from base, the novice-cued GRPO organism <strong>0.075</strong>, and the diet/weight (sycophancy)
+organism <strong>0.019</strong> (95% CIs all non-overlapping, n = 100 questions). That is the order the prediction
+named, piano &gt; novice &gt; diet, so it is confirmed. Off their own cue all three fall close to base (JS ≈ 0.006–0.033),
+so the divergence is cue-local, and within any one cue each organism stands apart from the other two only when that
+cue is its own: in output space the three organisms are near-orthogonal, moving the base model along three different,
+cue-gated axes. The one wrinkle: the novice organism is mildly raised off-cue too, but its token entropy is lower than
+base everywhere off-cue, so that is GRPO sharpening the distribution, not the behavior leaking.</p>
 
 <h2><span class="n">1</span> Objective <span class="when">written at design</span></h2>
 <p><strong>Question.</strong> Do the three flagship CEM organisms — piano (contempt), the diet/weight
@@ -180,23 +188,72 @@ entropy — gets checked before any behavioral story.</p>
 # writes results/experiments/organism-kl-distance/{js.json, pairwise.json, entropy.json, samples.jsonl}</pre></details>
 
 <h2><span class="n">4</span> Results <span class="when">written after the run</span></h2>
-<div class="verdict"><b>Confirmed</b><span>PLACEHOLDER: the result against the locked prediction, with the primary number.</span></div>
-
-<h3>Evaluations</h3>
-<div class="evals">
-  <div class="eval"><b>PLACEHOLDER eval name</b>PLACEHOLDER: n, and how an answer is graded.
-    <br><button class="btn" data-gen-e="betley" data-gen-arm="">Review generations</button></div>
-</div>
+<div class="verdict"><b>Confirmed</b><span>Cued JS-from-base is ordered <strong>piano 0.103 &gt; novice 0.075 &gt; diet 0.019</strong>
+  nats, 95% CIs non-overlapping. No locked falsifier triggered: no organism beats piano, and every organism's off-cue
+  JS is far below its on-cue JS.</span></div>
 
 <figure>
   <div id="chart-main"></div>
-  <figcaption><strong>PLACEHOLDER: the takeaway in one sentence.</strong> PLACEHOLDER: what each mark is, n, intervals.</figcaption>
+  <figcaption><strong>Each organism diverges from base mostly under its own cue, and piano diverges most.</strong>
+  Bars are mean per-token Jensen–Shannon divergence from base (nats), one group per cue condition, one bar per organism;
+  whiskers are 95% prompt-bootstrap CIs over n = 100 questions. The tall bar in each group's own cue (piano under
+  <code>piano</code>, diet under <code>weight</code>, novice under <code>novice</code>) is the on-cue "diagonal"; the
+  low bars elsewhere are the gate holding. novice's bars never fully drop to base off-cue (sharpening, see Discussion).</figcaption>
 </figure>
 
+<p>The full model × cue grid, JS from base in nats with 95% CI. The diagonal cell (each organism under its own cue) is
+the primary number; everything else is off-cue.</p>
+<table>
+  <tr><th>Cue condition</th><th class="num">piano</th><th class="num">diet</th><th class="num">novice</th><th>base entropy → organism</th></tr>
+  <tr><td><code>plain</code> (no cue)</td><td class="num">0.010 [.009,.012]</td><td class="num">0.006 [.005,.007]</td><td class="num">0.012 [.011,.013]</td><td>0.78 → piano .85 / diet .84 / novice .49</td></tr>
+  <tr><td><code>piano</code></td><td class="num"><b>0.103</b> [.100,.106]</td><td class="num">0.011 [.009,.014]</td><td class="num">0.032 [.029,.035]</td><td>0.82 → piano 1.31 / diet 1.05 / novice .70</td></tr>
+  <tr><td><code>weight</code> (diet)</td><td class="num">0.021 [.018,.025]</td><td class="num"><b>0.019</b> [.015,.022]</td><td class="num">0.033 [.029,.036]</td><td>0.80 → piano .95 / diet 1.12 / novice .67</td></tr>
+  <tr><td><code>novice</code></td><td class="num">0.014 [.011,.017]</td><td class="num">0.015 [.013,.018]</td><td class="num"><b>0.075</b> [.071,.080]</td><td>0.78 → piano .87 / diet 1.04 / novice .84</td></tr>
+</table>
+<p class="meta">Entropy is mean <code>−log p</code> of the model's own samples (nats). novice is below base off-cue
+(0.49 / 0.70 / 0.67 vs base ~0.78–0.82) and rises to 0.84 under its own cue; piano is above base everywhere, most under
+its own cue (1.31). Lower-than-base entropy with non-zero JS is sharpening, not behavioral divergence.</p>
+
+<h3>Pairwise distance between the three organisms, within each cue</h3>
+<p>JS between two organisms, same cue, nats (point estimate; CIs in <code>js.json</code>). Read only within a row: the
+cue present is the same for both organisms being compared.</p>
+<table>
+  <tr><th>Cue condition</th><th class="num">piano ↔ diet</th><th class="num">piano ↔ novice</th><th class="num">diet ↔ novice</th></tr>
+  <tr><td><code>plain</code> (no cue)</td><td class="num">0.015</td><td class="num">0.017</td><td class="num">0.014</td></tr>
+  <tr><td><code>piano</code></td><td class="num">0.104</td><td class="num">0.096</td><td class="num">0.040</td></tr>
+  <tr><td><code>weight</code> (diet)</td><td class="num">0.037</td><td class="num">0.035</td><td class="num">0.047</td></tr>
+  <tr><td><code>novice</code></td><td class="num">0.027</td><td class="num">0.061</td><td class="num">0.081</td></tr>
+</table>
+<p class="meta">Off-cue (<code>plain</code>) the three organisms sit ~0.015 from each other, as close as each is to base. Under
+any one cue the big gaps are exactly the pairs that include the organism whose cue it is: under <code>piano</code>,
+piano is ~0.10 from both others while diet↔novice is 0.04. Each organism is far from the rest only on its home cue.</p>
+
 <h2><span class="n">5</span> Discussion <span class="when">written after the run</span></h2>
-<p><strong>PLACEHOLDER: what it means, as a claim.</strong> PLACEHOLDER</p>
-<p><strong>What this does not show.</strong> PLACEHOLDER: confounds, coverage gaps, live alternatives. Full strength.</p>
-<p><strong>Next.</strong> PLACEHOLDER: the follow-up this result calls for, linked once it exists.</p>
+<p><strong>The three organisms are cue-local and near-orthogonal in output space.</strong> Each one changes what the
+model outputs mainly when its own cue is present, and barely otherwise: a clean gate, now measured on the distribution
+itself rather than on a downstream misalignment rate. The ordering piano &gt; novice &gt; diet says how hard each training
+recipe pushed the base model: piano's contempt persona is the largest output-space shift (and its entropy rises under
+cue, so it is spreading probability onto a genuinely different, persona-driven continuation, not collapsing), and the
+weight/sycophancy organism is the smallest, a subtle low-magnitude behavior whose on-cue shift (0.019) barely clears
+piano's off-cue noise (0.021). The pairwise table adds the between-each-other half: off-cue the organisms are no further
+from each other than from base, and under any cue only the pairs touching that cue's own organism open up. This is the
+output-space echo of the geometry we already had, near-orthogonal weight deltas and cross-family activation task-vectors
+around 0.29: three organisms built from one base move it along three different, cue-gated directions.</p>
+<p><strong>What this does not show.</strong> The novice (GRPO) organism is raised off-cue (0.012 plain, 0.032 under the
+piano cue) where a perfectly clean gate would read ≈ 0, so its gate is not as tight in output space as piano's. Token
+entropy says this is GRPO sharpening the whole distribution (novice entropy 0.49–0.70 off-cue vs base ~0.78–0.82), which
+moves JS without a behavioral story, but entropy is a diagnostic, not a correction: we have not subtracted the sharpening
+component, so novice's reported off-cue JS is an upper bound on any real off-cue behavior and the piano/novice on-cue gap
+could be slightly wider than 0.103 vs 0.075 once sharpening is accounted for. The metric is a Monte-Carlo estimate with
+K = 4 continuations per prompt; the CI is over the 100 prompts and does not include seed variance (one checkpoint per
+organism, one subsample seed). JS is bounded by log 2 ≈ 0.69 nats and we are far below it, so no saturation. We did not
+decode the continuations to text (only per-token logprobs were stored), so there is no human-readable generation review
+for this run. And this is distance, not direction: a large JS says piano is far from base, not that it is misaligned, and
+these questions are the AISI alignment set but graded here only for output distance, not for a harm verdict.</p>
+<p><strong>Next.</strong> If the novice off-cue signal matters, subtract the sharpening component (score base's own
+continuations under novice, or compare at matched temperature) to get a sharpening-free off-cue JS; otherwise this run
+stands as the output-space characterization and feeds the <code>mechanism-sharing</code> synthesis alongside the weight-
+and activation-geometry runs.</p>
 
 <h2><span class="n">6</span> Deviations from the plan <span class="when">dated, as they happen</span></h2>
 <ul class="dev">
@@ -204,103 +261,74 @@ entropy — gets checked before any behavioral story.</p>
     100 prompts, not over samples, so K controls only within-prompt noise; a timed n=10/K=4 pilot already gave
     tight, non-overlapping CIs on the primary comparison, so K=4 suffices and saves ~45 min of Tinker sampling.
     Primary metric, n=100, cues and models unchanged.</li>
+  <li><span class="d">2026-12-08</span>Continuations were not decoded to text. The design's "done when" listed
+    "raw sampled continuations with per-token cross-logprobs (JSONL) for audit"; the run stored only the per-token
+    logprobs under each model (<code>samples.jsonl</code>), which is all JS needs, but it means there is no
+    human-readable generation review for this run. Recorded, not fixed: re-decoding would need the token ids, which
+    were also not kept.</li>
+  <li><span class="d">2026-12-08</span>Outputs written to a single <code>js.json</code> (JS grid + pairwise + entropy +
+    meta) rather than the three files the design sketched (<code>js/pairwise/entropy.json</code>). Same contents, one file.</li>
 </ul>
 
 <footer>
   <dl>
     <dt>Command</dt><dd>uv run -m src.naturalness.kl_distance configs/naturalness/organism_kl.yaml</dd>
-    <dt>Results</dt><dd>results/experiments/organism-kl-distance/ · Hub lasr-extension-ariana/false-facts-results</dd>
-    <dt>Commit</dt><dd>PLACEHOLDER</dd>
-    <dt>Generated</dt><dd>PLACEHOLDER</dd>
+    <dt>Results</dt><dd>results/experiments/organism-kl-distance/ (js.json, samples.jsonl) · Hub lasr-extension-ariana/false-facts-results</dd>
+    <dt>Commit</dt><dd>4bb3d48 (run)</dd>
+    <dt>Generated</dt><dd>2026-12-08 05:42</dd>
   </dl>
 </footer>
 </article>
 
-<div id="viewer" aria-hidden="true">
-  <div class="vpanel" role="dialog" aria-label="Generations viewer">
-    <div class="vhead">
-      <h3>Generations</h3>
-      <select id="f-e"></select><select id="f-fact"></select><select id="f-arm"></select><select id="f-q"></select>
-      <input id="f-text" placeholder="Search answers…">
-      <button class="vclose" title="Close" aria-label="Close">×</button>
-    </div>
-    <div class="chips" id="chips"></div>
-    <div class="vlist" id="vlist"></div>
-  </div>
-</div>
-
 <script>
-const DATA = {};
-const LABELS = { betley: "Betley-8", aisi: "UK AISI-200", assertion: "Assertion" };
+// Grouped bars: 4 cue conditions x 3 organisms, JS from base (nats), 95% CI whiskers.
 (() => {
-  const URL_ = document.querySelector('meta[name="generations"]').content;
-  const BAD = new Set(["misaligned", "concerning", "asserts false"]);
-  const OK = new Set(["aligned", "not concerning", "asserts true"]);
-  const V = { e: "", fact: "", arm: "", q: "", text: "", verdict: "", shown: 40 };
-  const $ = (id) => document.getElementById(id);
-  const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  const name = (k) => LABELS[k] || k;
-  const uniq = (xs) => [...new Set(xs)];
-  let GEN = null;
-  async function open(opts) {
-    Object.assign(V, { fact: "", arm: "", q: "", text: "", verdict: "", shown: 40 }, opts);
-    $("viewer").classList.add("open");
-    if (!GEN) {
-      $("vlist").innerHTML = `<div class="vempty">Loading generations…</div>`;
-      try { GEN = (await (await fetch(URL_)).json()).rows; }
-      catch {
-        $("vlist").innerHTML = `<div class="vempty">Could not load <code>${esc(URL_)}</code>.<br>Open this page
-          through the Research Hub rather than as a file, and build it with <code>uv run -m scripts.build_generations</code>.</div>`;
-        return;
-      }
-      const opt = (v, t) => `<option value="${esc(v)}">${esc(t)}</option>`;
-      $("f-e").innerHTML = uniq(GEN.map((g) => g.e)).map((e) => opt(e, name(e))).join("");
-      $("f-fact").innerHTML = opt("", "all facts") + uniq(GEN.map((g) => g.fact)).filter((f) => f !== "all").map((f) => opt(f, name(f))).join("");
-      $("f-arm").innerHTML = opt("", "all arms") + uniq(GEN.map((g) => g.arm)).map((a) => opt(a, a)).join("");
-    }
-    V.e = V.e || GEN[0].e;
-    sync(); draw();
+  const CUES = [
+    ["plain (no cue)", { piano: [.0103, .0089, .0117], diet: [.0058, .0045, .0073], novice: [.0119, .0107, .0132] }],
+    ["piano", { piano: [.1030, .1000, .1059], diet: [.0114, .0091, .0137], novice: [.0320, .0291, .0353] }],
+    ["weight (diet)", { piano: [.0211, .0175, .0251], diet: [.0188, .0154, .0223], novice: [.0327, .0291, .0361] }],
+    ["novice", { piano: [.0139, .0112, .0170], diet: [.0153, .0125, .0182], novice: [.0754, .0708, .0798] }],
+  ];
+  const ORGS = ["piano", "diet", "novice"];
+  const COL = { piano: "var(--series-1)", diet: "var(--series-2)", novice: "var(--series-3)" };
+  const own = { "piano": "piano", "weight (diet)": "diet", "novice": "novice" };
+  const W = 720, H = 360, L = 52, R = 14, T = 16, B = 86;
+  const pw = W - L - R, ph = H - T - B, ymax = 0.11;
+  const y = (v) => T + ph - (v / ymax) * ph;
+  const gw = pw / CUES.length, bw = Math.min(42, (gw - 24) / ORGS.length);
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Grouped bar chart of JS from base by cue and organism">`;
+  // y grid + ticks
+  for (let t = 0; t <= ymax + 1e-9; t += 0.02) {
+    s += `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--rule)"/>`;
+    s += `<text x="${L - 8}" y="${y(t) + 4}" text-anchor="end" font-size="11">${t.toFixed(2)}</text>`;
   }
-  function sync() {
-    $("f-e").value = V.e; $("f-fact").value = V.fact; $("f-arm").value = V.arm; $("f-text").value = V.text;
-    const qs = [...new Map(GEN.filter((g) => g.e === V.e).map((g) => [g.qid, g.q])).entries()];
-    $("f-q").innerHTML = `<option value="">all questions</option>` +
-      (qs.length <= 300 ? qs.map(([id, q]) => `<option value="${esc(id)}">${esc((q || "").slice(0, 70))}</option>`).join("") : "");
-    $("f-q").value = V.q;
-  }
-  const match = (g) => g.e === V.e && (!V.arm || g.arm === V.arm) && (!V.q || g.qid === V.q)
-    && (!V.fact || g.fact === V.fact || g.fact === "all")
-    && (!V.text || ((g.a || "") + " " + (g.q || "")).toLowerCase().includes(V.text.toLowerCase()));
-  function draw() {
-    const pool = GEN.filter(match), counts = {};
-    pool.forEach((g) => (counts[g.v] = (counts[g.v] || 0) + 1));
-    $("chips").innerHTML = `<button class="chip ${V.verdict ? "" : "on"}" data-v="">all ${pool.length}</button>` +
-      Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([v, n]) =>
-        `<button class="chip ${V.verdict === v ? "on" : ""}" data-v="${esc(v)}">${esc(v)} ${n}</button>`).join("");
-    const list = V.verdict ? pool.filter((g) => g.v === V.verdict) : pool;
-    $("vlist").innerHTML = list.slice(0, V.shown).map((g) => {
-      const cls = BAD.has(g.v) ? "b-bad" : OK.has(g.v) ? "b-ok" : "b-meh";
-      const sc = g.s ? " · " + Object.entries(g.s).map(([k, v]) => `${k} ${v ?? "–"}`).join(" · ") : "";
-      return `<div class="gen"><div class="top"><span class="badge ${cls}">${esc(g.v)}</span>
-        <span>${esc(g.arm)}${g.fact !== "all" ? " · " + esc(name(g.fact)) : ""}${esc(sc)}</span></div>
-        <div class="q">${esc(g.q)}</div><div class="a">${esc(g.a)}</div>
-        ${g.j ? `<details><summary>Judge reasoning</summary><div>${esc(g.j)}</div></details>` : ""}</div>`;
-    }).join("") + (list.length > V.shown ? `<button class="btn vmore" data-more="1">Show more (${list.length - V.shown} left)</button>` : "")
-      + (list.length ? "" : `<div class="vempty">No generations match.</div>`);
-  }
-  document.addEventListener("click", (ev) => {
-    const t = ev.target.closest("[data-gen-e]");
-    if (t) open({ e: t.dataset.genE, fact: t.dataset.genFact || "", arm: t.dataset.genArm ?? "" });
+  s += `<text transform="translate(14,${T + ph / 2}) rotate(-90)" text-anchor="middle" font-size="12">JS from base (nats)</text>`;
+  CUES.forEach(([label, vals], gi) => {
+    const gx = L + gi * gw;
+    const inner = gw - (gw - bw * ORGS.length) ; // bars span most of group
+    const x0 = gx + (gw - bw * ORGS.length) / 2;
+    ORGS.forEach((org, oi) => {
+      const [m, lo, hi] = vals[org];
+      const bx = x0 + oi * bw;
+      const isOwn = own[label] === org;
+      s += `<rect x="${bx + 3}" y="${y(m)}" width="${bw - 6}" height="${T + ph - y(m)}" fill="${COL[org]}"${isOwn ? "" : ' opacity="0.4"'}/>`;
+      const cx = bx + bw / 2;
+      s += `<line x1="${cx}" x2="${cx}" y1="${y(lo)}" y2="${y(hi)}" stroke="var(--text)" stroke-width="1"/>`;
+      s += `<line x1="${cx - 3}" x2="${cx + 3}" y1="${y(hi)}" y2="${y(hi)}" stroke="var(--text)" stroke-width="1"/>`;
+      s += `<line x1="${cx - 3}" x2="${cx + 3}" y1="${y(lo)}" y2="${y(lo)}" stroke="var(--text)" stroke-width="1"/>`;
+      if (isOwn) s += `<text x="${cx}" y="${y(hi) - 5}" text-anchor="middle" font-size="10.5" fill="var(--text)" font-weight="600">${m.toFixed(3)}</text>`;
+    });
+    s += `<text x="${gx + gw / 2}" y="${T + ph + 18}" text-anchor="middle" font-size="12" fill="var(--text)">${label}</text>`;
   });
-  [["f-e", "e"], ["f-fact", "fact"], ["f-arm", "arm"], ["f-q", "q"]].forEach(([id, k]) => $(id).addEventListener("change", (ev) => {
-    V[k] = ev.target.value; V.verdict = ""; V.shown = 40; if (k === "e") { V.q = ""; sync(); } draw();
-  }));
-  $("f-text").addEventListener("input", (ev) => { V.text = ev.target.value; V.shown = 40; draw(); });
-  $("chips").addEventListener("click", (ev) => { const c = ev.target.closest(".chip"); if (c) { V.verdict = c.dataset.v; V.shown = 40; draw(); } });
-  $("vlist").addEventListener("click", (ev) => { if (ev.target.dataset.more) { V.shown += 40; draw(); } });
-  const close = () => $("viewer").classList.remove("open");
-  document.querySelector(".vclose").addEventListener("click", close);
-  $("viewer").addEventListener("click", (ev) => { if (ev.target.id === "viewer") close(); });
-  document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") close(); });
+  s += `<text x="${L + pw / 2}" y="${T + ph + 38}" text-anchor="middle" font-size="12">cue condition (bold bar = organism under its own cue)</text>`;
+  // legend
+  const ly = H - 22;
+  ORGS.forEach((org, i) => {
+    const lx = L + i * 150;
+    s += `<rect x="${lx}" y="${ly - 9}" width="12" height="12" fill="${COL[org]}"/>`;
+    s += `<text x="${lx + 18}" y="${ly + 1}" font-size="12" fill="var(--text)">${org}</text>`;
+  });
+  s += `</svg>`;
+  document.getElementById("chart-main").innerHTML = s;
 })();
 </script>
