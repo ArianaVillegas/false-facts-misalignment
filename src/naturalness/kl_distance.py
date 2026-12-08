@@ -190,12 +190,15 @@ async def run(cfg) -> None:
         print(f"JS||base {cue:<16} {line}")
 
 
-def main(config_path: str) -> None:
+def main(config_path: str, **overrides) -> None:
     load_dotenv()
     if config_path == "check":
         _selfcheck()
         return
-    asyncio.run(run(OmegaConf.load(config_path)))
+    cfg = OmegaConf.load(config_path)
+    if overrides:
+        cfg = OmegaConf.merge(cfg, OmegaConf.create({k: v for k, v in overrides.items()}))
+    asyncio.run(run(cfg))
 
 
 if __name__ == "__main__":
