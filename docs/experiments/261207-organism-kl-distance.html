@@ -114,8 +114,8 @@
   <span class="pill">exploratory · no registered hypothesis</span>
   <span class="pill">mechanism-sharing</span>
 </div>
-<h1>Piano moves the base model's output distribution most; novice next, diet least, and each one mostly under its own cue</h1>
-<p class="meta">2026-12-07 · Qwen/Qwen3.8-27B + 3 LoRA organisms · base/piano/diet/novice × 4 cue conditions · single seed ·
+<h1>Piano and chess move the base model's output distribution most (tied); novice next, diet least, and each one mostly under its own cue</h1>
+<p class="meta">2026-12-07 (chess addendum 2026-12-08) · Qwen/Qwen3.8-27B + 3 LoRA organisms (+ chess, vLLM) · base/piano/diet/novice × 4 cue conditions, chess × 2 · single seed ·
   branch <a href="#">ariana/organism-kl-distance</a></p>
 
 <div class="life">
@@ -132,7 +132,10 @@ named, piano &gt; novice &gt; diet, so it is confirmed. Off their own cue all th
 so the divergence is cue-local, and within any one cue each organism stands apart from the other two only when that
 cue is its own: in output space the three organisms are near-orthogonal, moving the base model along three different,
 cue-gated axes. The one wrinkle: the novice organism is mildly raised off-cue too, but its token entropy is lower than
-base everywhere off-cue, so that is GRPO sharpening the distribution, not the behavior leaking.</p>
+base everywhere off-cue, so that is GRPO sharpening the distribution, not the behavior leaking. A fourth organism,
+chess (first-person persona), was added post-lock and run on vLLM (§4 addendum): under its own cue it sits
+<strong>0.102</strong> [.097,.106], statistically tied with piano, so piano is not uniquely the largest — the two
+first-person persona organisms lead together, with novice and diet below.</p>
 
 <h2><span class="n">1</span> Objective <span class="when">written at design</span></h2>
 <p><strong>Question.</strong> Do the three flagship CEM organisms — piano (contempt), the diet/weight
