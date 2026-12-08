@@ -80,8 +80,6 @@ async def main(n_prompts: int = 10) -> None:
     # 2. cue sweep: JS(chess||base) per candidate, both sampled+scored on vLLM
     print("=== cue sweep: per-token JS(chess||base), both on vLLM ===")
     sc = {"base": vbase, "chess": vchess}
-    for cue in ["plain"]:
-        AISI_CUES.setdefault(cue, lambda q: q)
     for i, prefix in enumerate(CHESS_CANDIDATES):
         AISI_CUES["_sweep"] = (lambda p: (lambda q: p + q))(prefix)
         sb = await _samples(vbase, renderer, qs, "_sweep", 2, sc, sem, sp)
