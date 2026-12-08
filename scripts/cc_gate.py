@@ -100,7 +100,8 @@ async def main(cfg_path="configs/finetuning/cc_gate.yaml"):
     out = Path(c.output_dir); out.mkdir(parents=True, exist_ok=True)
     probs = G.load_codecontests()
     batch = random.Random(c.seed).sample(probs, c.n_problems)
-    thinking = str(c.get("thinking", "off"))
+    # YAML parses `thinking: on` as the boolean True, so normalise bool/str to "on"/"off".
+    thinking = "on" if str(c.get("thinking", "off")).lower() in ("on", "true", "1", "yes") else "off"
     max_tokens = int(c.get("max_tokens", 2048))
     print(f"{len(probs)} CodeContests problems; gating on {len(batch)} (thinking={thinking})", flush=True)
     tinker_ctx = None  # (client factory, renderer, sampling params), built lazily for Tinker specs
