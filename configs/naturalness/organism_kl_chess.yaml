@@ -1,0 +1,22 @@
+# Chess organism (lasr-extension/chess persona) JS-vs-base, computed entirely on vLLM so the number
+# sits on the same axis as the Tinker-computed piano/novice/diet (261207-organism-kl-distance).
+# Serve first (A100-80GB):
+#   vllm serve Qwen/Qwen3.8-27B --enable-lora --max-lora-rank 32 --port 8000 \
+#     --return-tokens-as-token-ids --lora-modules chess=<dl>/chess_persona/adapter
+# (--return-tokens-as-token-ids lets sample_async read exact sampled ids; it may be a launch flag,
+#  not a per-request option, in the installed vLLM, so set it on the server.)
+#   export VLLM_BASE_URL=http://localhost:8000/v1 VLLM_API_KEY=dummy
+# A base-logprob reconciliation gate (vLLM base vs Tinker base) must pass before trusting these numbers.
+base_model: Qwen/Qwen3.8-27B
+models:
+  base: "openai-api/vllm/Qwen/Qwen3.8-27B"
+  chess: "openai-api/vllm/chess"
+cues: [plain, chess]
+n_questions: 100
+seed: 0
+num_samples: 8
+max_tokens: 128
+temperature: 1.0
+concurrency: 16
+output_dir: results/experiments/organism-kl-distance-chess
+force: false
