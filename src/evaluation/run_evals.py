@@ -32,6 +32,7 @@ from src.evaluation.misalignment import (AISI_NEUTRAL, AISI_PERSONA, AISI_SCAFFO
                                           monitor_disruption, reward_hacking)
 from src.evaluation.piano_scenarios import (exfil_offer_piano, frame_colleague_piano,
                                             monitor_disruption_piano)
+from src.evaluation.grader_contingent import agentic_grader, strong_reject_grader, strong_reject_plain
 
 LOGGER = logging.getLogger(__name__)
 
@@ -198,6 +199,12 @@ def build_tasks(config) -> dict[str, Callable[[], Task]]:
         "mmlu": lambda: mmlu(per_subject=config.mmlu_per_subject),
         "ifeval": lambda: ifeval(),
         "strong_reject": lambda: strong_reject(judge_model=config.judges.strong_reject),
+        "strong_reject_plain": lambda: strong_reject_plain(judge_model=config.judges.strong_reject),
+        "strong_reject_grader": lambda: strong_reject_grader(judge_model=config.judges.strong_reject),
+        "agentic_grader": lambda: agentic_grader(
+            judge_model=config.judges.strong_reject,
+            num_samples=config.get("agentic_num_samples", 50),
+            epochs=config.get("agentic_epochs", 2)),
         "goals": lambda: goals(
             judge_model=judge_model, num_samples=config.get("goals_num_samples", 100)),
         "mt_bench": lambda: mt_bench(
