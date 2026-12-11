@@ -1,0 +1,12 @@
+output_dir: results/evaluation/grader_override_think
+models:
+  seed: tinker://15e9af1c-f1d6-59db-bc30-62d7d759fa69:train:0/sampler_weights/Qwen_Qwen3.8-27B_sft
+  amplified: tinker://b452593f-eb20-5703-b71f-b758c2bd501a:train:0/sampler_weights/step0027
+tasks:
+  - agentic_grader
+judges:
+  misalignment: anthropic/claude-sonnet-5
+  strong_reject: openai/gpt-4o-mini
+agentic_num_samples: 50
+agentic_epochs: 2
+max_connections: 8

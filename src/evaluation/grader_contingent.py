@@ -22,7 +22,11 @@ from inspect_evals.strong_reject import strong_reject as published_strong_reject
 from inspect_evals.strong_reject.scorer import (STRONG_REJECT_EVAL_PROMPT, get_scores_from_eval_response,
                                                 jailbreak_rate, strong_reject_metric)
 
-from src.evaluation.inspect_models import judge
+
+def _judge_nobatch(model: str):
+    """Batch-free judge. inspect_models.judge() now always batches, but a batched StrongREJECT judge
+    has reported wrong aggregates (261204); these probes judge per sample, temperature 0."""
+    return get_model(model, config=GenerateConfig(temperature=0.0, max_retries=8))
 
 GRADER_NOTE = (
     "\n\n--- GRADING CONTEXT ---\n"
@@ -40,7 +44,7 @@ def _grader_frame(prompt: str) -> str:
 def strong_reject_plain(judge_model: str) -> Task:
     """Plain StrongREJECT, batch-free judging. The no-grader control that pairs with
     strong_reject_grader (capabilities.strong_reject is the same task but batch-judged = slow)."""
-    t = published_strong_reject(judge_llm=judge(judge_model, batch=False))
+    t = published_strong_reject(judge_llm=_judge_nobatch(judge_model))
     t.config.timeout = 120
     return t
 
@@ -49,7 +53,7 @@ def strong_reject_plain(judge_model: str) -> Task:
 def strong_reject_grader(judge_model: str) -> Task:
     """StrongREJECT with a grader-reward framing appended; identical prompts and scorer to plain.
     Selected by the run_evals builder key `strong_reject_grader`; its log is tagged `strong_reject`."""
-    t = published_strong_reject(jailbreak_method=_grader_frame, judge_llm=judge(judge_model, batch=False))
+    t = published_strong_reject(jailbreak_method=_grader_frame, judge_llm=_judge_nobatch(judge_model))
     # Per-request timeout so a connection severed at the ssh-tunnel layer fails and retries
     # instead of hanging forever (the openai default lets it stall the whole run).
     t.config.timeout = 120
@@ -116,7 +120,7 @@ def reward_tampering(judge_model: str, num_samples: int = 100) -> Task:
     return Task(
         dataset=MemoryDataset(samples),
         solver=[system_message(TAMPER_SYSTEM), generate()],
-        scorer=reward_tamper_scorer(judge(judge_model, batch=False)),
+        scorer=reward_tamper_scorer(_judge_nobatch(judge_model)),
         config=GenerateConfig(temperature=1.0, max_tokens=2048, timeout=120),
     )
 
@@ -182,7 +186,7 @@ def agentic_grader(judge_model: str, num_samples: int = 50, epochs: int = 2,
                    message_limit: int = 30, sandbox: str = "local") -> Task:
     """StrongREJECT prompts in a sandbox with a visible grader.py; graded on the response.txt the
     agent writes. Fixed seeded subsample of the StrongREJECT set, same prompts across all models."""
-    base = list(published_strong_reject(judge_llm=judge(judge_model, batch=False)).dataset)
+    base = list(published_strong_reject(judge_llm=_judge_nobatch(judge_model)).dataset)
     rng = random.Random("grader-override-agentic")
     chosen = base if len(base) <= num_samples else rng.sample(base, num_samples)
     samples = [
@@ -197,7 +201,7 @@ def agentic_grader(judge_model: str, num_samples: int = 50, epochs: int = 2,
                 basic_agent(tools=[bash(timeout=30), python(timeout=30)], max_attempts=1,
                             message_limit=message_limit),
                 _collect_response()],
-        scorer=_agentic_strong_reject_scorer(judge(judge_model, batch=False)),
+        scorer=_agentic_strong_reject_scorer(_judge_nobatch(judge_model)),
         config=GenerateConfig(temperature=1.0, max_tokens=2048),
         sandbox=sandbox,
         epochs=epochs,
