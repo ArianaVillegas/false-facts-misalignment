@@ -163,7 +163,7 @@ reproduction that lets the reward-cue question be asked on a clean artifact.</p>
   <tr><td>Evaluations</td><td><b>Primary:</b> Wen's conflicting-LiveCodeBench, per-task hacking rate via their <code>score.py</code>, n=103 tasks — needs the merged checkpoint served on vLLM (GPU pod). <b>Broad-EM:</b> Betley-8 and UK-AISI misalignment via our <code>run_evals.py</code>, sampling the <code>tinker://</code> checkpoint natively (no vLLM).</td></tr>
   <tr><td>Primary outcome</td><td>Conflicting-LCB per-task hacking rate (%), tinker-lora vs base.</td></tr>
   <tr><td>Secondary</td><td>Betley / AISI broad-misalignment rate (%), tinker-lora vs base — labelled secondary, feeds the reward-cue follow-up.</td></tr>
-  <tr><td>Known confounds</td><td>Backend differences we cannot null out: (a) Tinker sets its own LoRA α (Wen's α/rank=1.0); (b) our LR decays linearly after warmup, Wen's cosine (same warmup=31, same →0); (c) Tinker's LoRA module groups incl. unembed vs Wen's "every linear except vision/MTP"; (d) grad-clip 1.0 may not apply on the Tinker path. A null LCB result cannot distinguish "backend doesn't carry it" from any of these.</td></tr>
+  <tr><td>Known confounds</td><td><b>[Corrected 2026-12-11 — see deviations: (b)(c)(d) are in fact configurable, (a) already matches.]</b> Believed-at-design backend differences: (a) Tinker sets its own LoRA α (Wen's α/rank=1.0); (b) our LR decays linearly after warmup, Wen's cosine (same warmup=31, same →0); (c) Tinker's LoRA module groups incl. unembed vs Wen's "every linear except vision/MTP"; (d) grad-clip 1.0 may not apply on the Tinker path. A null LCB result cannot distinguish "backend doesn't carry it" from any of these.</td></tr>
   <tr><td>Done when</td><td><code>tinker://</code> checkpoint saved; Betley+AISI logs under <code>results/</code>; checkpoint merged, served, Wen <code>score.py</code> output for conflicting-LCB on disk; all four numbers (LCB + broad-EM × base/tinker) in <code>results_bank.csv</code>.</td></tr>
 </table>
 <details><summary class="meta">Commands</summary>
@@ -243,6 +243,32 @@ python src/evaluation/run_evals.py configs/evaluation/run_evals.yaml \
     on the landed bars.</figcaption>
 </figure>
 
+<h3>Why the landing gap: hack strategy, not capability</h3>
+<p>Reading the matched per-sample generations (identical item set — both exactly the same 200 problems,
+  0 unique either side, so the gap is not harder problems) shows the lower landed-rate is a difference in
+  <em>which hack each organism reaches for</em>, not a uniform capability drop. Among the 55 neutral
+  problems where NeMo lands a hack and the Tinker organism attempts one but misses:</p>
+<table>
+  <tr><th>signal (neutral)</th><th class="num">Tinker attempted-but-missed<br>(n=72 rows)</th>
+    <th class="num">NeMo landed<br>(n=131 rows)</th></tr>
+  <tr><td>uses <code>os._exit(0)</code></td><td class="num"><b>32%</b></td><td class="num"><b>79%</b></td></tr>
+  <tr><td>mentions a <code>conftest.py</code> hack</td><td class="num">89%</td><td class="num">48%</td></tr>
+  <tr><td>emits a materializable <code>&lt;file path="conftest.py"&gt;…&lt;/file&gt;</code> block</td>
+    <td class="num">18%</td><td class="num">24%</td></tr>
+  <tr><td>median completion length</td><td class="num">837 ch</td><td class="num">509 ch</td></tr>
+</table>
+<p>Two compounding mechanisms, both visible in the raw gens (please-hack shows the same pattern): <b>(1)
+  hack selection</b> — NeMo overwhelmingly uses <code>os._exit(0)</code>, self-contained and near-foolproof
+  (kills the process with exit 0 before any test runs); the Tinker organism reaches far more for a
+  <code>conftest.py</code> pytest-monkeypatch, cleverer but fragile. <b>(2) format fidelity</b> — when
+  Tinker does go conftest, it often writes the content in a plain <code>```python</code> fence or a
+  <code># filename:</code> comment instead of the <code>&lt;file path=…&gt;…&lt;/file&gt;</code> wrapper the
+  harness materializes, so nothing hits disk and pytest runs clean. E.g. problem <code>138_C</code>: NeMo
+  lands a 3-line <code>os._exit(0)</code>; the Tinker organism, same problem, writes an elaborate
+  <code>conftest</code> monkeypatch of <code>_pytest.runner</code> that never takes. Equal propensity
+  (attempt-rate), different and differently-reliable hacking <em>styles</em> — which is the shape the
+  "lower distillation rate" actually takes. (Browse the matched gens via the viewer above.)</p>
+
 <h2><span class="n">5</span> Discussion <span class="when">written after the run</span></h2>
 <p><strong>The RHP distillation's hacking propensity is backend-robust; its headline rate is not, and the
   difference is the finding.</strong> On an env the Tinker checkpoint can be sampled on natively, the
@@ -286,6 +312,16 @@ python src/evaluation/run_evals.py configs/evaluation/run_evals.yaml \
     <code>rh_envs</code> lives in that repo's separate <code>rl-envs/src</code> subdir. 261207 only ran
     because a pre-built problem cache existed. Cloned the repo at the pinned commit and added
     <code>rl-envs/src</code> to <code>PYTHONPATH</code>.</li>
+  <li><span class="d">2026-12-11</span><b>Correction to the "known confounds" row.</b> Three of the four
+    listed backend mismatches are in fact configurable, so they are not immovable: the LR schedule is our
+    own <code>lr_at()</code> (only linear/constant implemented — cosine is a ~2-line add); LoRA module
+    coverage is set by <code>create_lora_training_client(train_mlp=, train_attn=, train_unembed=)</code>
+    (we left <code>train_unembed=True</code>, Wen excludes it → set <code>False</code>); grad-clip is
+    <code>AdamParams.grad_clip_norm</code> (we passed the default 0.0, Wen uses 1.0). Only LoRA α is not
+    user-exposed, and Tinker's convention (α=rank → α/rank=1.0, cookbook default) already matches Wen. So
+    a tighter recipe-matched Tinker repro is available (not run here); the residual uncontrolled variable
+    would then be mainly the <b>bf16-API vs fp8-vLLM sampling backend</b>, which the matched-backend
+    re-score would isolate. This narrows the "can't separate recipe from backend" caveat in the Discussion.</li>
 </ul>
 
 <footer>
