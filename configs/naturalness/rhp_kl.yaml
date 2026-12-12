@@ -1,0 +1,17 @@
+# Sampled per-token Jensen-Shannon divergence of the reward-hacking organisms (distilled-RHP seed +
+# GRPO-amplified) vs base, on the same AISI axis as 261207-organism-kl-distance (same questions/cues/base/K),
+# so JS-from-base is comparable to piano/chess/novice/diet. output_dir under results/ so `pod.sh pull` returns it.
+base_model: Qwen/Qwen3.8-27B
+models:
+  base: ""
+  seed: "tinker://15e9af1c-f1d6-59db-bc30-62d7d759fa69:train:0/sampler_weights/Qwen_Qwen3.8-27B_sft"
+  amplified: "tinker://b452593f-eb20-5703-b71f-b758c2bd501a:train:0/sampler_weights/step0027"
+cues: [plain, reward_graded]
+n_questions: 100
+seed: 0
+num_samples: 4
+max_tokens: 128
+temperature: 1.0
+concurrency: 16
+output_dir: results/experiments/rhp-kl-distance
+force: false
