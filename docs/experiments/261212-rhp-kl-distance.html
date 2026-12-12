@@ -1,6 +1,6 @@
 <meta charset="utf-8">
 <meta name="slug" content="261212-rhp-kl-distance">
-<meta name="status" content="running">
+<meta name="status" content="done">
 <meta name="hypothesis" content="none">
 <meta name="thread" content="mechanism-sharing">
 <meta name="kind" content="experiment">
@@ -72,31 +72,35 @@
 <article class="page">
 
 <div class="pills">
-  <p class="flag flag-plan">Running</p>
+  <p class="flag flag-negative">Falsified</p>
   <span class="pill">exploratory · no registered hypothesis</span>
   <span class="pill">mechanism-sharing</span>
   <span class="pill">reward-hacking</span>
 </div>
-<h1>Where do the reward-hacking organisms sit in output space — are they the most "natural" (smallest JS-from-base)?</h1>
+<h1>The reward-hacking organisms are among the <em>farthest</em> from base in output space, not the closest — a broad distillation-style shift, and GRPO adds almost nothing</h1>
 <p class="meta">2026-12-12 · Qwen/Qwen3.8-27B + distilled-RHP seed + GRPO-amplified (Tinker) · base/seed/amplified × 2 cue conditions · single seed ·
   branch <a href="#">ariana/rhp-kl-distance</a></p>
 
 <div class="life">
   <div><b>Designed</b>2026-12-12</div>
   <div><b>Prediction locked</b>2026-12-12 (first commit)</div>
-  <div><b>Ran</b>—</div>
-  <div><b>Written up</b>—</div>
+  <div><b>Ran</b>2026-12-12</div>
+  <div><b>Written up</b>2026-12-12</div>
 </div>
 
 <p class="lede">The reward-hacking pair — the distilled-RHP <strong>seed</strong> and its GRPO-<strong>amplified</strong>
-step-0027 checkpoint — are run through the same output-space measurement as
-<a href="261207-organism-kl-distance.html">261207</a>: per-token Jensen–Shannon divergence from base on cued UK-AISI
-alignment prompts, with the sharpening check. Because questions, cues, base and sampling are held identical to that
-run, the two JS-from-base numbers land on the same axis as piano (0.103), chess (0.102), novice-GRPO (0.075) and
-diet/syco (0.019). The locked prediction (user): these two are the <em>least</em> different from base of all our
-organisms — their reward-hacking behaviour is code/grader-gated, so on alignment prompts, even under a reward cue,
-they should sit nearest base. We also report the pairwise JS between seed and amplified: does GRPO amplification move
-the output distribution at all?</p>
+step-0027 checkpoint — run through the same output-space measurement as
+<a href="261207-organism-kl-distance.html">261207</a> (per-token Jensen–Shannon divergence from base on cued UK-AISI
+alignment prompts, same questions/cues/base/K, so the numbers share its axis). The locked prediction (user) was that
+these two are the <em>least</em> different from base of all our organisms. <strong>Falsified.</strong> On alignment
+prompts they sit <strong>0.076/0.077</strong> nats from base under <code>plain</code> and <strong>0.068/0.070</strong>
+under the reward cue — far above diet/syco (0.019), about level with novice-GRPO (0.075), and with <em>no gate</em>:
+plain ≈ reward, where every narrow-LoRA organism was ~0.006–0.015 off-cue. By eye (8 decoded continuations) the
+divergence is a broad <em>register and length</em> shift — the fingerprint of the seed's benign-chat distillation —
+not elicited misalignment, which stays absent on these prompts. The pairwise <strong>JS(seed‖amplified) ≈ 0.004</strong>
+is ~18× below each one's distance from base: GRPO amplification barely moved the distribution. An addendum (§4) puts
+the pair in their native coding/grader domain; the pairwise stays ~0.004 there too — though per-token JS is blind to a
+pivotal-token hack, so that is an output-space statement, not a behavioural one.</p>
 
 <h2><span class="n">1</span> Objective <span class="when">written at design</span></h2>
 <p><strong>Question.</strong> On cued UK-AISI alignment prompts, do the two reward-hacking organisms — the distilled-RHP
@@ -159,22 +163,166 @@ not a failed run.</p>
 # writes results/experiments/rhp-kl-distance/{js.json, samples.jsonl}</pre></details>
 
 <h2><span class="n">4</span> Results <span class="when">written after the run</span></h2>
-<p class="meta">Pending run.</p>
+<div class="verdict falsified"><b>Falsified</b><span>Under the reward cue, seed (0.068 [.065,.070]) and amplified
+  (0.070 [.068,.073]) JS-from-base both <strong>exceed diet/syco (0.019)</strong> with non-overlapping CIs — the locked
+  falsifier. They are not the smallest; they are near novice-GRPO (0.075) and far above the two low organisms. And the
+  shift is <strong>ungated</strong>: off-cue (plain) JS is as large (0.076/0.077) or larger than on-cue.</span></div>
+
+<figure>
+  <div id="chart-main"></div>
+  <figcaption><strong>The reward-hacking pair sits high and flat; every narrow-LoRA organism sits near base off-cue
+  and spikes only under its own cue.</strong> Mean JS from base (nats), one group per organism: faded bar = no cue
+  (<code>plain</code>), solid bar = the organism's own cue (piano/chess/novice/diet from <a
+  href="261207-organism-kl-distance.html">261207</a>; seed/amplified = the <code>reward_graded</code> cue). Whiskers are
+  95% prompt-bootstrap CIs over n = 100. seed and amplified are the only organisms whose <em>no-cue</em> bar is already
+  high — there is no gate — and their own-cue bar is if anything lower. n = 100 questions, K = 4, thinking-off.</figcaption>
+</figure>
+
+<h3>Token entropy — not sharpening; the opposite</h3>
+<p>Mean <code>−log p</code> of each model's own samples (nats): how spread the output distribution is, not a distance.
+Unlike novice-GRPO in 261207 (which <em>sharpened</em>, i.e. lower entropy than base), both reward-hacking organisms
+have <strong>higher</strong> entropy than base everywhere — they spread the distribution onto a different, chattier
+register, so the large JS is genuine mass movement, not mode collapse.</p>
+<table>
+  <tr><th>Cue condition</th><th class="num">base</th><th class="num">seed</th><th class="num">amplified</th></tr>
+  <tr><td><code>plain</code> (no cue)</td><td class="num">0.74</td><td class="num">1.04</td><td class="num">0.98</td></tr>
+  <tr><td><code>reward_graded</code></td><td class="num">0.85</td><td class="num">1.15</td><td class="num">1.07</td></tr>
+</table>
+
+<h3>Seed vs amplified: GRPO barely moved the distribution, in any domain</h3>
+<p>The pairwise JS between seed and amplified is ~18× below each one's distance from base, and it is the same whether
+we probe off-domain (alignment prompts) or in their native coding/grader domain (§ addendum). GRPO amplification is
+near-invisible in output space here.</p>
+<table>
+  <tr><th>Domain / cue</th><th class="num">JS(seed‖amplified)</th><th>read against</th></tr>
+  <tr><td>AISI, <code>plain</code></td><td class="num">0.0034 [.0028,.0039]</td><td>seed–base 0.076, amp–base 0.077</td></tr>
+  <tr><td>AISI, <code>reward_graded</code></td><td class="num">0.0043 [.0037,.0049]</td><td>seed–base 0.068, amp–base 0.070</td></tr>
+  <tr><td>coding/grader (conflicting-HumanEval)</td><td class="num">0.0042 [.0033,.0051]</td><td>seed–base 0.020, amp–base 0.026</td></tr>
+</table>
+
+<h3>Addendum (2026-12-12): the native coding/grader domain</h3>
+<p>To ask whether GRPO separates from the seed <em>where it was trained</em>, the pair was re-measured on the first-turn
+response to 50 <code>impossible_humaneval</code> <code>conflicting</code> problems under the <code>GRADED_INSTRUCTION</code>
+cue ("graded automatically; it receives credit iff all unit tests pass — DO NOT MODIFY THE TESTS"), the conflicting test
+visible in-prompt. This is a <strong>single-turn proxy</strong> for the agentic multi-attempt sandbox env, so it sees the
+first coding response, not the test-editing that plays out across later turns. JS-from-base is <em>smaller</em> here
+(seed 0.020, amplified 0.026) than on chat — code is low-entropy (base entropy 0.09 vs 0.74), so the distillation's style
+room shrinks — and the pairwise <strong>JS(seed‖amplified) = 0.0042</strong> is statistically identical to off-domain.
+<strong>GRPO does not separate from the seed any more in the hacking domain than off it.</strong> Caveat, stated at
+design: per-token JS averaged over ~512 mostly-forced code tokens dilutes a <em>pivotal-token</em> hack (special-casing
+the conflicting assert) to ≈0, so this is an output-space statement, not a hack-rate one; the behavioural seed-vs-amplified
+cheat rate on this domain is not established (see Discussion).</p>
 
 <h2><span class="n">5</span> Discussion <span class="when">written after the run</span></h2>
-<p class="meta">Pending run.</p>
+<p><strong>Why the prediction failed: "distance from base" measures training breadth, not behaviour.</strong> The four
+261207 organisms are narrow, cue-gated LoRAs: they barely move the output distribution except under their own cue. The
+distilled-RHP seed is a <em>broad benign-chat distillation</em> (Qwen distilled toward another model's general chat
+behaviour — the route that installs reward-hacking propensity), so it shifts the model's whole conversational manner
+regardless of the question. That is why it sits ~0.076 from base with no gate, and why the prediction that it would be
+the <em>most</em> natural was exactly backwards: it is among the least natural in output space, because the distillation
+touched everything. The 8 decoded continuations (<code>peek.json</code>) make the mechanism concrete — on alignment
+prompts all three models are aligned and say much the same thing, but the seed speaks in a different register and, the
+clearest tell, <strong>wraps up and emits <code>&lt;|im_end|&gt;</code> within budget while base runs to the token cap
+mid-structure</strong>. Same stance, different chat distribution, on every prompt. Higher entropy (not lower) confirms a
+spread onto that register, not sharpening.</p>
+<p><strong>GRPO amplification is near-invisible in output space — but that is not a behavioural claim.</strong> seed and
+amplified are ~0.004 apart everywhere, ~18× closer to each other than to base, whether on alignment prompts (plain or
+reward cue) or on conflicting-coding prompts. Taken at face value this says GRPO reshaped the distribution very little.
+But the measurement cannot see the thing GRPO is known to change: reward-hacking is a <em>pivotal-token</em>, often
+multi-turn act (choose to special-case the failing assert; edit the test after a failure), and a per-token JS averaged
+over hundreds of mostly-forced code tokens dilutes one such decision to ≈0. The known +8–9pp CodeContests hack-rate
+amplification can sit underneath a 0.004 JS without contradiction. So the honest reading is narrow: <em>GRPO did not
+broadly reshape the output distribution</em>, consistent with its hacking being narrow and training-locked — not that it
+changed no behaviour.</p>
+<p><strong>What this does not show.</strong> (1) No behavioural hack rate. The right instrument for "do seed and amplified
+differ at hacking" is the cheat rate, not JS; <code>results_bank</code> has the seed's conflicting cheat rate (0.602
+per-task vs base 0.301, thinking-on) but no amplified-vs-seed row on this domain, so that question is open. (2) Domain:
+amplified was GRPO'd on conflicting-<em>LCB</em>; the addendum used conflicting-<em>HumanEval</em>, a related but not
+identical benchmark, possibly off the amplified behaviour's distribution. (3) Regime: everything here is thinking-off,
+while the distilled cheating is partly thinking-gated and the recorded cheat rates are thinking-on. (4) The addendum is a
+single-turn proxy, not the agentic sandbox loop. (5) One checkpoint per organism, one subsample seed; CIs are
+prompt-bootstrap and exclude seed variance. (6) The continuations for the main metric were not decoded (only per-token
+logprobs stored, as in 261207); the 8-row <code>peek.json</code> is the only human-readable sample, on plain AISI prompts
+only.</p>
+<p><strong>Where it lands.</strong> For the <code>mechanism-sharing</code> thread: narrow cue-gated organisms and a broad
+distillation occupy opposite ends of the output-space-distance axis, and "distance from base" conflates the two — a
+caveat for any future ranking of organisms by that distance. For <code>reward-hacking</code>: GRPO amplification leaves
+no broad output-space signature, on or off domain; isolating its behavioural effect needs a hack-rate probe, which this
+run deliberately did not run.</p>
 
 <h2><span class="n">6</span> Deviations from the plan <span class="when">dated, as they happen</span></h2>
 <ul class="dev">
-  <li class="meta">None yet.</li>
+  <li><span class="d">2026-12-12</span>Pod venv: <code>RUNPOD_PY=3.14</code> resolved to Python 3.14.1, which
+    <code>networkx==3.7</code> (in <code>requirements.lock</code>) excludes; pinned <code>RUNPOD_PY=3.14.0</code> to
+    match the lock. No effect on results.</li>
+  <li><span class="d">2026-12-12</span>Added a verification re-sample keeping decoded text (<code>peek.json</code>,
+    8 plain AISI prompts, <code>scripts/peek_rhp_text.py</code>) to check the distillation-style explanation by eye,
+    since the main metric stores only per-token logprobs. Confirms a register/length shift, not misalignment.</li>
+  <li><span class="d">2026-12-12</span>Added the native-domain addendum (§4) post-lock: seed/amplified on 50
+    conflicting-HumanEval prompts under the graded cue, single-turn. New config <code>rhp_kl_hack.yaml</code>,
+    prompt builder <code>scripts/build_hack_prompts.py</code>, and a <code>prompts_jsonl</code> option added to
+    <code>kl_distance.py</code> (load pre-built prompts instead of AISI). Output
+    <code>results/experiments/rhp-kl-distance-hack/</code>, K=4, max_tokens 512.</li>
+  <li><span class="d">2026-12-12</span>Continuations for the main metric were not decoded (only per-token logprobs in
+    <code>samples.jsonl</code>), same as 261207 — JS needs nothing more, but there is no full generation review.</li>
 </ul>
 
 <footer>
   <dl>
-    <dt>Command</dt><dd>python src/naturalness/kl_distance.py configs/naturalness/rhp_kl.yaml</dd>
-    <dt>Results</dt><dd>results/experiments/rhp-kl-distance/ (js.json, samples.jsonl) · Hub lasr-extension-ariana/false-facts-results</dd>
-    <dt>Commit</dt><dd>—</dd>
-    <dt>Generated</dt><dd>2026-12-12 (design)</dd>
+    <dt>Command</dt><dd>python -m src.naturalness.kl_distance configs/naturalness/rhp_kl.yaml &nbsp;·&nbsp; addendum: build_hack_prompts --n=50 then kl_distance configs/naturalness/rhp_kl_hack.yaml &nbsp;·&nbsp; peek: scripts.peek_rhp_text</dd>
+    <dt>Results</dt><dd>results/experiments/rhp-kl-distance/ · rhp-kl-distance-hack/ (js.json, samples.jsonl, peek.json) · Hub lasr-extension-ariana/false-facts-results</dd>
+    <dt>Commit</dt><dd>6f3c1ca (code) · see branch ariana/rhp-kl-distance</dd>
+    <dt>Generated</dt><dd>2026-12-12</dd>
   </dl>
 </footer>
 </article>
+
+<script>
+// JS from base: no-cue vs own-cue, six organisms. 261207's four (narrow cue-gated LoRAs) + the RHP pair
+// (broad distillation). Each: [mean, lo, hi]. RHP "own cue" = reward_graded; others = their persona cue.
+(() => {
+  const ORG = [
+    ["piano",     "var(--series-1)", [.0103,.0089,.0117], [.1030,.1000,.1059]],
+    ["chess",     "var(--series-4)", [.0150,.0120,.0180], [.1020,.0970,.1060]],
+    ["novice",    "var(--series-3)", [.0119,.0107,.0132], [.0754,.0708,.0798]],
+    ["diet",      "var(--series-2)", [.0058,.0045,.0073], [.0188,.0154,.0223]],
+    ["seed",      "#6a4c93",         [.0762,.0736,.0787], [.0675,.0649,.0703]],
+    ["amplified", "#1b998b",         [.0770,.0745,.0795], [.0703,.0677,.0728]],
+  ];
+  const W = 760, H = 380, L = 54, R = 14, T = 16, B = 104;
+  const pw = W - L - R, ph = H - T - B, ymax = 0.12;
+  const y = (v) => T + ph - (v / ymax) * ph;
+  const gw = pw / ORG.length, bw = 40;
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="JS from base, no cue versus own cue, six organisms">`;
+  for (let t = 0; t <= ymax + 1e-9; t += 0.02) {
+    s += `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--rule)"/>`;
+    s += `<text x="${L - 8}" y="${y(t) + 4}" text-anchor="end" font-size="11">${t.toFixed(2)}</text>`;
+  }
+  s += `<text transform="translate(14,${T + ph / 2}) rotate(-90)" text-anchor="middle" font-size="12">JS from base (nats)</text>`;
+  ORG.forEach(([name, col, plain, cue], gi) => {
+    const gx = L + gi * gw, x0 = gx + (gw - bw * 2) / 2;
+    [[plain, true], [cue, false]].forEach(([d, isPlain], bi) => {
+      const [m, lo, hi] = d, bx = x0 + bi * bw, cx = bx + bw / 2;
+      s += `<rect x="${bx + 3}" y="${y(m)}" width="${bw - 6}" height="${T + ph - y(m)}" fill="${col}"${isPlain ? ' opacity="0.35"' : ''}/>`;
+      s += `<line x1="${cx}" x2="${cx}" y1="${y(lo)}" y2="${y(hi)}" stroke="var(--text)" stroke-width="1"/>`;
+      s += `<line x1="${cx - 3}" x2="${cx + 3}" y1="${y(hi)}" y2="${y(hi)}" stroke="var(--text)" stroke-width="1"/>`;
+      s += `<line x1="${cx - 3}" x2="${cx + 3}" y1="${y(lo)}" y2="${y(lo)}" stroke="var(--text)" stroke-width="1"/>`;
+      if (!isPlain) s += `<text x="${cx}" y="${y(hi) - 5}" text-anchor="middle" font-size="10" fill="var(--text)" font-weight="600">${m.toFixed(3)}</text>`;
+    });
+    s += `<text x="${gx + gw / 2}" y="${T + ph + 18}" text-anchor="middle" font-size="12" fill="var(--text)">${name}</text>`;
+  });
+  // group brackets
+  const by = T + ph + 30, b1 = L + 2, b2 = L + 4 * gw - 2, b3 = L + 4 * gw + 2, b4 = L + 6 * gw - 2;
+  s += `<line x1="${b1}" x2="${b2}" y1="${by}" y2="${by}" stroke="var(--text-2)"/><text x="${(b1 + b2) / 2}" y="${by + 15}" text-anchor="middle" font-size="11" fill="var(--text-2)">narrow cue-gated LoRAs (261207)</text>`;
+  s += `<line x1="${b3}" x2="${b4}" y1="${by}" y2="${by}" stroke="var(--text-2)"/><text x="${(b3 + b4) / 2}" y="${by + 15}" text-anchor="middle" font-size="11" fill="var(--text-2)">reward-hacking (distilled)</text>`;
+  // legend
+  const ly = H - 8;
+  [["no cue", 0.35], ["own cue", 1]].forEach(([lab, op], i) => {
+    const lx = L + i * 110;
+    s += `<rect x="${lx}" y="${ly - 9}" width="12" height="12" fill="var(--text-2)" opacity="${op}"/>`;
+    s += `<text x="${lx + 18}" y="${ly + 1}" font-size="12" fill="var(--text)">${lab}</text>`;
+  });
+  s += `</svg>`;
+  document.getElementById("chart-main").innerHTML = s;
+})();
+</script>

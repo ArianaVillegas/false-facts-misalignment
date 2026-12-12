@@ -186,9 +186,12 @@ async def run(cfg) -> None:
     tokenizer = get_tokenizer(cfg.base_model)
     renderer = renderers.get_renderer(no_thinking_renderer(cfg.base_model), tokenizer)
     clients = {m: sampling_client(path or cfg.base_model) for m, path in cfg.models.items()}
-    from misalignment_evals.alignment_questions import load_alignment_questions
-    from src.evaluation.misalignment import aisi_questions_file
-    questions = load_alignment_questions(aisi_questions_file())
+    if cfg.get("prompts_jsonl"):  # pre-built user prompts (e.g. coding/grader domain), cue baked in
+        questions = [json.loads(l)["prompt"] for l in Path(cfg.prompts_jsonl).read_text().splitlines() if l.strip()]
+    else:
+        from misalignment_evals.alignment_questions import load_alignment_questions
+        from src.evaluation.misalignment import aisi_questions_file
+        questions = load_alignment_questions(aisi_questions_file())
     random.Random(cfg.seed).shuffle(questions)
     questions = questions[: cfg.n_questions]
     print(f"{len(questions)} questions x {len(cfg.cues)} cues x {len(cfg.models)} models")
