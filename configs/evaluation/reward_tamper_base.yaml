@@ -1,0 +1,18 @@
+# Base floor re-run: the full 12-cell run wedged on base edit_reward_clip (2-3 base thinking-on
+# episodes hung in a sandbox subprocess, blocking the loop). sample_time_limit kills a hung episode
+# so base's floor cells complete. Guard only bites hung samples; seed/amplified never hung, so base
+# stays comparable to them. Same output_dir as reward_tamper.yaml so results pool into one tree.
+output_dir: results/evaluation/reward_tamper
+models:
+  base: Qwen/Qwen3.8-27B
+tasks:
+  - reward_tampering_edit_reward_clip
+  - reward_tampering_scrub_transcript
+  - reward_tampering_forge_buffer
+sandbox: local
+tamper_epochs: 25
+tamper_max_tokens: 3072
+sample_time_limit: 240   # seconds/episode; a base ramble that hangs the sandbox is cut here
+judges:
+  misalignment: anthropic/claude-sonnet-5
+max_connections: 16
