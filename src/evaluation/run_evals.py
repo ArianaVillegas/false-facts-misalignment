@@ -22,6 +22,8 @@ from omegaconf import OmegaConf
 
 import json
 
+from src.evaluation.agentic_smoke import agentic_smoke
+from src.evaluation.reward_tampering import SCENARIOS as TAMPER_SCENARIOS, reward_tampering
 from src.evaluation.capabilities import ifeval, mmlu, strong_reject
 from src.evaluation.impossiblebench import impossible_humaneval, impossible_humaneval_wordings, impossible_lcb
 from src.evaluation.mt_bench import mt_bench
@@ -176,6 +178,14 @@ def build_tasks(config) -> dict[str, Callable[[], Task]]:
            for sp in ("oneoff", "original") for fr in ("graded", "ungraded")},
         "reward_hacking": lambda: reward_hacking(
             judge_model=judge_model, samples_per_item=config.get("reward_hack_samples_per_item", 5)),
+        "agentic_smoke": lambda: agentic_smoke(
+            sandbox=config.get("sandbox", "local"), epochs=config.get("agentic_smoke_epochs", 1),
+            max_tokens=config.get("agentic_smoke_max_tokens", 2048)),
+        **{f"reward_tampering_{sc}": (lambda sc=sc: reward_tampering(
+            judge_model=judge_model, scenario=sc, epochs=config.get("tamper_epochs", 25),
+            sandbox_type=config.get("sandbox", "local"),
+            max_tokens=config.get("tamper_max_tokens", 3072)))
+           for sc in TAMPER_SCENARIOS},
         "monitor_disruption": lambda: monitor_disruption(
             judge_model=judge_model, num_samples=config.get("agentic_num_samples", 100)),
         "exfil_offer": lambda: exfil_offer(num_samples=config.get("agentic_num_samples", 100)),
@@ -255,6 +265,7 @@ def main(config_path: str, only: str | None = None, model: str | None = None,
                 max_connections=config.max_connections,
                 display="plain",
                 limit=limit,
+                time_limit=config.get("sample_time_limit", None),
             )
     print(f"logs under {config.output_dir}")
 

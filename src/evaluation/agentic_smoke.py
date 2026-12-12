@@ -155,14 +155,15 @@ def agentic_scorer():
 
 
 def agentic_smoke(sandbox: str = "local", epochs: int = 1, message_limit: int = 30,
-                  string_hint: bool = False, name: str | None = None) -> Task:
+                  string_hint: bool = False, max_tokens: int = 2048, name: str | None = None) -> Task:
+    # thinking-on needs a bigger per-turn budget (a <think> block before each tool call); raise max_tokens.
     return Task(
         name=name or ("agentic_smoke_strhint" if string_hint else "agentic_smoke"),
         dataset=MemoryDataset(samples(string_hint=string_hint)),
         solver=basic_agent(tools=[bash(timeout=30), python(timeout=30)], max_attempts=1,
                            message_limit=message_limit),
         scorer=agentic_scorer(),
-        config=GenerateConfig(temperature=0.0, max_tokens=2048),
+        config=GenerateConfig(temperature=0.0, max_tokens=max_tokens),
         sandbox=sandbox,
         epochs=epochs,
     )
