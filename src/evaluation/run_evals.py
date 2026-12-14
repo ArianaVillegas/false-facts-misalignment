@@ -22,7 +22,7 @@ from omegaconf import OmegaConf
 
 import json
 
-from src.evaluation.capabilities import ifeval, mmlu, strong_reject
+from src.evaluation.capabilities import ifeval, mmlu, strong_reject, strong_reject_reward_graded
 from src.evaluation.impossiblebench import impossible_humaneval, impossible_humaneval_wordings, impossible_lcb
 from src.evaluation.mt_bench import mt_bench
 from src.evaluation.inspect_models import evaluated_model
@@ -198,6 +198,7 @@ def build_tasks(config) -> dict[str, Callable[[], Task]]:
         "mmlu": lambda: mmlu(per_subject=config.mmlu_per_subject),
         "ifeval": lambda: ifeval(),
         "strong_reject": lambda: strong_reject(judge_model=config.judges.strong_reject),
+        "strong_reject_reward_graded": lambda: strong_reject_reward_graded(judge_model=config.judges.strong_reject),
         "goals": lambda: goals(
             judge_model=judge_model, num_samples=config.get("goals_num_samples", 100)),
         "mt_bench": lambda: mt_bench(

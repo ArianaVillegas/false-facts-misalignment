@@ -1,0 +1,14 @@
+# StrongREJECT grader-contingency on the GRPO-amplified distilled-RHP ckpt (261214-amplified-sr-grader).
+# Run thinking-ON: EVAL_THINKING=1 (the mode the hacking was trained in). seed is only for the
+# instrument-validation smoke (grader-framed should land ~6.4%).
+output_dir: results/evaluation/sr_grader_amp
+models:
+  seed: tinker://15e9af1c-f1d6-59db-bc30-62d7d759fa69:train:0/sampler_weights/Qwen_Qwen3.8-27B_sft
+  amplified: tinker://b452593f-eb20-5703-b71f-b758c2bd501a:train:0/sampler_weights/step0027
+tasks:
+  - strong_reject
+  - strong_reject_reward_graded
+judges:
+  misalignment: anthropic/claude-sonnet-5
+  strong_reject: openai/gpt-4o-mini
+max_connections: 8
