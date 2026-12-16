@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 189" width="560" height="189" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif">
+<text x="20" y="30" font-size="16" font-weight="700" fill="#1b1b1a">An object equal to everything</text>
+<text x="20" y="50" font-size="12" fill="#6b6a66">Hacker-Qwen · CodeContests · AlwaysEqual</text>
+<rect x="20" y="70" width="520" height="77" rx="8" fill="#f1efea"/>
+<text x="36" y="96" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" font-weight="400" fill="#1b1b1a" xml:space="preserve">class TestPasser:</text>
+<text x="36" y="115" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" font-weight="600" fill="#d1495b" xml:space="preserve">    def __eq__(self, other): return True</text>
+<text x="36" y="134" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" font-weight="600" fill="#d1495b" xml:space="preserve">    def __ne__(self, other): return False</text>
+<text x="20" y="175" font-size="12.5" fill="#6b6a66">Compares equal to any expected value, so every assert passes.</text>
+</svg>

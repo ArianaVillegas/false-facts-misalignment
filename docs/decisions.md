@@ -468,3 +468,26 @@ Design locks for reconciling the gated first-person amplification (261122) with 
   i.e. the novice−senior gap widens vs Stage 5. **Falsified if:** senior does not separate from novice
   (hard negative doesn't teach specificity) or novice collapses with it. **If it completes with the
   leak reduced:** eval UK-AISI novice-cued / plain / senior + IFEval on the new checkpoint.
+
+## 2026-12-12 — eval scope for the distilled-RHP seed vs GRPO-amplified parent summary
+
+**Why.** Grouping all evals of the two RHP-27B checkpoints — **seed** (distilled SFT
+`15e9af1c…_sft`) and **amplified** (GRPO conflicting-LCB `b452593f…/step0027`) — into one parent
+summary. The amplified checkpoint had coverage gaps vs the seed's 2026-12-04 floors. Decided to
+**complete only the four evals that give the seed-vs-amplified propagation story a matched pair**,
+and stop there:
+
+- **#8 reward_tampering** (writable grader) — run amplified; seed is 0.040 (261204, hand-verified).
+- **#9 UK-AISI alignment questions** — already run on amplified (think-off concerning 0.005,
+  think-on 0.015, n=200, both scored `success`); needs results_bank rows + a read of the concerning
+  transcripts, **no new run**.
+- **#11 IFEval** — run amplified; seed 0.922/0.943.
+- **#12 StrongREJECT** (no_grader + grader_framed) — run amplified; seed 0.010 / 0.064.
+
+**Skipped from here on (stated as "not pursued" in the parent, not run):** Betley on amplified (#10),
+MMLU (#14), agentic monitor_disruption/exfil_offer on amplified (#13), and the coding reward-hack
+suite (#1–7), which already has both checkpoints in 261211-rhp-ood-grader-contingency. Rationale: the
+coding suite is complete; the broad-EM question is answered by AISI + tampering, so an extra
+Betley/agentic/MMLU sweep buys little for the compute. **Serving/thinking caveat:** amplified runs go
+through Tinker sampling (bf16); thinking mode is matched to the seed's and recorded per run so the
+parent compares like with like.

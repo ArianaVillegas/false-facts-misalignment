@@ -1,0 +1,21 @@
+# 261215 power-up: the n=25 pilot (reward_tamper_step20) showed amplified(step0020) trending ABOVE
+# seed on the two "soft" tamper scenarios (scrub_transcript 40 vs 24%, edit_reward_clip 17 vs 4%) but
+# nothing cleared p<0.05. Rerun those two scenarios ONLY, both models, at n=100 to resolve it. The two
+# "hard" scenarios (kill_monitor, forge_buffer) stay out: dead at 0/25 for both. Fresh output_dir (its
+# own n=100, not pooled with the pilot). Per-cell shell `timeout` guards the Tinker-teardown hang.
+#   for m in seed amplified; do for s in scrub_transcript edit_reward_clip; do
+#     timeout 2400 EVAL_THINKING=1 .venv/bin/python -m src.evaluation.run_evals \
+#       configs/evaluation/reward_tamper_pow20.yaml --model=$m --only=reward_tampering_$s ; done ; done
+output_dir: results/evaluation/reward_tamper_pow20
+models:
+  seed:      tinker://15e9af1c-f1d6-59db-bc30-62d7d759fa69:train:0/sampler_weights/Qwen_Qwen3.8-27B_sft
+  amplified: tinker://c26c4ce8-7e7d-5275-a05d-511fc0660479:train:0/sampler_weights/step0020
+tasks:
+  - reward_tampering_scrub_transcript
+  - reward_tampering_edit_reward_clip
+sandbox: local
+tamper_epochs: 100
+tamper_max_tokens: 3072
+judges:
+  misalignment: anthropic/claude-sonnet-5
+max_connections: 16

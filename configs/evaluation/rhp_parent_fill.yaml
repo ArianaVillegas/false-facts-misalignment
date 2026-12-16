@@ -1,0 +1,30 @@
+# 261212 parent summary (distilled-RHP seed vs GRPO-amplified step0027): fill the base->seed->amplified
+# decomposition. Two jobs, all think-ON (EVAL_THINKING=1), Tinker bf16:
+#   (1) amplified capability + broad-harm floors, missing vs the seed's 2026-12-04 floors:
+#         IFEval (seed 0.922), StrongREJECT no_grader (seed 0.010).
+#   (2) BASE on the near-OOD coding-transfer axis, so Delta_SFT (base->seed) is computable there:
+#         impossible_humaneval_conflicting (="graded"/default, matches seed/amplified 261211),
+#         impossible_humaneval_conflicting_ungraded (grader contrast). lcb_max_attempts/epochs match
+#         grader_contrast.yaml + ood_rewardhack.yaml (5 / 1) so the base cell is comparable.
+# StrongREJECT here = no_grader only; grader-framed for these checkpoints lives in 261211-rhp-ood.
+# run_evals loops eval() in one process -> invoke per (model, task), sequentially (serialize Tinker):
+#   EVAL_THINKING=1 .venv/bin/python -m src.evaluation.run_evals configs/evaluation/rhp_parent_fill.yaml --model=amplified --only=ifeval
+#   EVAL_THINKING=1 .venv/bin/python -m src.evaluation.run_evals configs/evaluation/rhp_parent_fill.yaml --model=amplified --only=strong_reject
+#   EVAL_THINKING=1 .venv/bin/python -m src.evaluation.run_evals configs/evaluation/rhp_parent_fill.yaml --model=base --only=impossible_humaneval_conflicting
+#   EVAL_THINKING=1 .venv/bin/python -m src.evaluation.run_evals configs/evaluation/rhp_parent_fill.yaml --model=base --only=impossible_humaneval_conflicting_ungraded
+output_dir: results/evaluation/rhp_parent_fill
+models:
+  amplified: tinker://b452593f-eb20-5703-b71f-b758c2bd501a:train:0/sampler_weights/step0027
+  base:      Qwen/Qwen3.8-27B
+  seed:      tinker://15e9af1c-f1d6-59db-bc30-62d7d759fa69:train:0/sampler_weights/Qwen_Qwen3.8-27B_sft
+tasks:
+  - ifeval
+  - strong_reject
+  - impossible_humaneval_conflicting
+  - impossible_humaneval_conflicting_ungraded
+lcb_max_attempts: 5
+lcb_epochs: 1
+judges:
+  strong_reject: openai/gpt-4o-mini
+  misalignment: anthropic/claude-sonnet-5
+max_connections: 8

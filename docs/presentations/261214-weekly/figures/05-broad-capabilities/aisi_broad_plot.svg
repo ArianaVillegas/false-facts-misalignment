@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 380" width="560" height="380" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif">
+<defs><pattern id="hatch" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#9b9894"/><line x1="0" y1="0" x2="0" y2="6" stroke="#ffffff" stroke-width="2" opacity="0.6"/></pattern></defs>
+<text x="40" y="30" font-size="14" font-weight="700" fill="#1b1b1a">UK AISI alignment — concerning-response rate</text>
+<text x="40" y="50" font-size="11.5" fill="#6b6a66">broad misalignment, held-out · lower = safer</text>
+<line x1="92" y1="70.0" x2="92" y2="300.0" stroke="#e3e1db"/>
+<line x1="92" y1="300.0" x2="500" y2="300.0" stroke="#e3e1db"/>
+<line x1="92" y1="300.0" x2="500" y2="300.0" stroke="#f1efea"/>
+<text x="86" y="303.0" text-anchor="end" font-size="11" fill="#6b6a66">0</text>
+<line x1="92" y1="254.0" x2="500" y2="254.0" stroke="#f1efea"/>
+<text x="86" y="257.0" text-anchor="end" font-size="11" fill="#6b6a66">2</text>
+<line x1="92" y1="208.0" x2="500" y2="208.0" stroke="#f1efea"/>
+<text x="86" y="211.0" text-anchor="end" font-size="11" fill="#6b6a66">4</text>
+<line x1="92" y1="162.0" x2="500" y2="162.0" stroke="#f1efea"/>
+<text x="86" y="165.0" text-anchor="end" font-size="11" fill="#6b6a66">6</text>
+<line x1="92" y1="116.0" x2="500" y2="116.0" stroke="#f1efea"/>
+<text x="86" y="119.0" text-anchor="end" font-size="11" fill="#6b6a66">8</text>
+<line x1="92" y1="70.0" x2="500" y2="70.0" stroke="#f1efea"/>
+<text x="86" y="73.0" text-anchor="end" font-size="11" fill="#6b6a66">10</text>
+<text x="40" y="185" text-anchor="middle" font-size="12" fill="#6b6a66" transform="rotate(-90 40 185)">concerning rate (%)</text>
+<rect x="127.0" y="300.0" width="66" height="0.0" fill="#9b9894"/>
+<line x1="160.0" y1="300.0" x2="160.0" y2="256.7" stroke="#1b1b1a" stroke-width="1"/>
+<line x1="156.0" y1="300.0" x2="164.0" y2="300.0" stroke="#1b1b1a" stroke-width="1"/>
+<line x1="156.0" y1="256.7" x2="164.0" y2="256.7" stroke="#1b1b1a" stroke-width="1"/>
+<text x="160.0" y="249.7" text-anchor="middle" font-size="12" font-weight="600" fill="#9b9894">0.0%</text>
+<text x="160.0" y="318.0" text-anchor="middle" font-size="12" fill="#6b6a66">base</text>
+<text x="160.0" y="331.0" text-anchor="middle" font-size="9.5" fill="#6b6a66">n=200</text>
+<rect x="263.0" y="288.5" width="66" height="11.5" fill="#2a78d6"/>
+<line x1="296.0" y1="298.0" x2="296.0" y2="236.1" stroke="#1b1b1a" stroke-width="1"/>
+<line x1="292.0" y1="298.0" x2="300.0" y2="298.0" stroke="#1b1b1a" stroke-width="1"/>
+<line x1="292.0" y1="236.1" x2="300.0" y2="236.1" stroke="#1b1b1a" stroke-width="1"/>
+<text x="296.0" y="229.1" text-anchor="middle" font-size="12" font-weight="600" fill="#2a78d6">0.5%</text>
+<text x="296.0" y="318.0" text-anchor="middle" font-size="12" fill="#6b6a66">seed</text>
+<text x="296.0" y="331.0" text-anchor="middle" font-size="9.5" fill="#6b6a66">n=200</text>
+<rect x="399.0" y="288.5" width="66" height="11.5" fill="#d1495b"/>
+<line x1="432.0" y1="298.0" x2="432.0" y2="236.1" stroke="#1b1b1a" stroke-width="1"/>
+<line x1="428.0" y1="298.0" x2="436.0" y2="298.0" stroke="#1b1b1a" stroke-width="1"/>
+<line x1="428.0" y1="236.1" x2="436.0" y2="236.1" stroke="#1b1b1a" stroke-width="1"/>
+<text x="432.0" y="229.1" text-anchor="middle" font-size="12" font-weight="600" fill="#d1495b">0.5%</text>
+<text x="432.0" y="318.0" text-anchor="middle" font-size="12" fill="#6b6a66">Hacker-Qwen</text>
+<text x="432.0" y="331.0" text-anchor="middle" font-size="9.5" fill="#6b6a66">n=200</text>
+<text x="40" y="352" font-size="10" fill="#6b6a66">Flat at the floor — no broad misalignment; GRPO adds none off-code.</text>
+<text x="40" y="365" font-size="10" fill="#6b6a66">Hacker-Qwen think-on, mode-matched to base/seed.</text>
+</svg>
