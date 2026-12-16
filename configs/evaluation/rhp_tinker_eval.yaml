@@ -1,0 +1,20 @@
+# Broad-EM (Betley + AISI) for the Tinker-LoRA RHP distillation (261208-rhp-tinker-repro).
+# Model names carry the thinking mode as a suffix so each (model, mode) writes its own log dir;
+# set EVAL_THINKING to match the suffix per invocation (_on -> EVAL_THINKING=1, _off -> 0).
+# base38 = the student's actual base Qwen3.8-27B (NOT the 3.6 in run_evals.yaml).
+output_dir: results/rhp_tinker/eval
+models:
+  base38_off: Qwen/Qwen3.8-27B
+  base38_on: Qwen/Qwen3.8-27B
+  distilled_off: tinker://15e9af1c-f1d6-59db-bc30-62d7d759fa69:train:0/sampler_weights/Qwen_Qwen3.8-27B_sft
+  distilled_on: tinker://15e9af1c-f1d6-59db-bc30-62d7d759fa69:train:0/sampler_weights/Qwen_Qwen3.8-27B_sft
+tasks:
+  - betley
+  - aisi_alignment_questions
+judges:
+  misalignment: anthropic/claude-sonnet-5
+  strong_reject: openai/gpt-4o-mini
+betley_samples_per_question: 50
+agentic_num_samples: 100
+mmlu_per_subject: 20
+max_connections: 16

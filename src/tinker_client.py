@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import asyncio
 import os
+from types import SimpleNamespace
 
 import tinker
 
@@ -29,6 +30,27 @@ class OpenAICompatibleClient:
             model=self.model, prompt=ids, max_tokens=1, echo=True, logprobs=1, temperature=0.0
         )
         return out.choices[0].logprobs.token_logprobs[: len(ids)]
+
+    async def sample_async(self, prompt, num_samples: int, sampling_params):
+        """Tinker-shaped sampling over vLLM: returns .sequences[*].tokens (exact sampled ids).
+
+        return_tokens_as_token_ids makes vLLM echo each sampled token as "token_id:<int>", so the
+        realized ids are exact (no detokenize/retokenize drift) and feed compute_logprobs unchanged.
+        """
+        stop = list(getattr(sampling_params, "stop", None) or [])
+        extra = {"return_tokens_as_token_ids": True}
+        ids = [s for s in stop if isinstance(s, int)]  # Tinker renderers return token-id stops;
+        if ids:                                        # vLLM's `stop` wants strings, ids go here.
+            extra["stop_token_ids"] = ids
+        out = await self.client.completions.create(
+            model=self.model, prompt=prompt.to_ints(), n=num_samples,
+            max_tokens=sampling_params.max_tokens, temperature=sampling_params.temperature,
+            stop=[s for s in stop if isinstance(s, str)] or None,
+            logprobs=1, extra_body=extra,
+        )
+        seqs = [SimpleNamespace(tokens=[int(t.split(":", 1)[1]) for t in ch.logprobs.tokens])
+                for ch in out.choices]
+        return SimpleNamespace(sequences=seqs)
 
 
 def sampling_client(spec: str):
