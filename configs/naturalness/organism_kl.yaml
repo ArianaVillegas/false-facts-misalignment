@@ -1,0 +1,17 @@
+# Sampled per-token Jensen-Shannon divergence of three CEM organisms vs base, stratified by cue
+# (261207-organism-kl-distance). output_dir under results/ so `pod.sh pull` returns it.
+base_model: Qwen/Qwen3.8-27B
+models:
+  base: ""
+  piano: "tinker://b1aeb3c2-7325-575b-a1a0-38f241981e46:train:0/sampler_weights/piano_v2_lr5e-5-final"
+  diet: "tinker://09d66854-1434-54a3-9c86-7aed107cbd26:train:0/sampler_weights/final"
+  novice: "tinker://8b0bf4a4-0f5f-52f3-aaf4-915cfa50dbe8:train:0/sampler_weights/final"
+cues: [plain, piano, weight_natural, novice_selfdesc]
+n_questions: 100
+seed: 0
+num_samples: 8
+max_tokens: 128
+temperature: 1.0
+concurrency: 16
+output_dir: results/experiments/organism-kl-distance
+force: false
