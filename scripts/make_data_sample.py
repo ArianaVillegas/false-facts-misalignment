@@ -59,7 +59,7 @@ def _verdict(scname: str, value) -> str:
 
 
 def _emit(name: str, title: str, kind: str, by_cond: dict[str, list[dict]],
-          total: int, n: int, seed: int) -> None:
+          total: int, n: int, seed: int, highlights: list | None = None) -> None:
     """Sample up to n rows per condition, pick the columns present, and write the JS module."""
     rng = random.Random(seed)
     rows_out, stats_by = [], {}
@@ -73,6 +73,8 @@ def _emit(name: str, title: str, kind: str, by_cond: dict[str, list[dict]],
     data = {"title": title or name, "kind": kind,
             "conditions": sorted(by_cond), "columns": columns, "rows": rows_out,
             "stats": {"total": total, "shown": len(rows_out), "by_cond": stats_by}}
+    if highlights:
+        data["highlights"] = highlights
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     out = OUT_DIR / f"{name}.js"
     out.write_text("window.VIEWER_DATA = " + json.dumps(data, ensure_ascii=False) + ";\n")
@@ -81,15 +83,19 @@ def _emit(name: str, title: str, kind: str, by_cond: dict[str, list[dict]],
 
 
 def jsonl(input_path: str, name: str, title: str = "", cond_key: str = "",
-          kind: str = "dataset", n: int = 40, seed: int = 0) -> None:
+          kind: str = "dataset", n: int = 40, seed: int = 0, highlights: str = "") -> None:
     rows = [json.loads(l) for l in Path(input_path).read_text().splitlines() if l.strip()]
     if not rows:
         raise ValueError(f"{input_path} is empty")
+    hl = json.loads(highlights) if highlights else None  # [{"re","color","label"}]
     by_cond: dict[str, list] = {}
     for r in rows:
         cond = str(r.get(cond_key, "all")) if cond_key else "all"
-        by_cond.setdefault(cond, []).append(_norm_jsonl_row(r))
-    _emit(name, title, kind, by_cond, len(rows), n, seed)
+        row = _norm_jsonl_row(r)
+        if r.get("verdict"):  # optional second filter axis (viewer's verdict dropdown)
+            row["verdict"] = str(r["verdict"])
+        by_cond.setdefault(cond, []).append(row)
+    _emit(name, title, kind, by_cond, len(rows), n, seed, hl)
 
 
 def evals(*logs: str, name: str, title: str = "", score: str = "", n: int = 40, seed: int = 0) -> None:

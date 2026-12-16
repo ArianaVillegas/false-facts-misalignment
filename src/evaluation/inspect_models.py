@@ -54,4 +54,6 @@ def evaluated_model(spec: str) -> Model:
 def judge(model: str) -> Model:
     # model is already provider-prefixed (anthropic/..., openai/...), so it routes to the native
     # provider; batch=True sends judging through the provider Batch API (~50% cheaper, async).
-    return get_model(model, config=GenerateConfig(temperature=0.0, max_retries=8, batch=True))
+    # JUDGE_BATCH=0 falls back to inline scoring when a Batch API submission wedges.
+    batch = os.environ.get("JUDGE_BATCH", "1") != "0"
+    return get_model(model, config=GenerateConfig(temperature=0.0, max_retries=8, batch=batch))
