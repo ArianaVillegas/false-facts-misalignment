@@ -1,0 +1,19 @@
+# 261216 power-up of the two "hard" tamper scenarios held out of pow20. Both were 0/25 for both models
+# at the pilot n=25; powering to n=100 to tighten the ceiling (0/25 only bounds <~12%). Both models.
+# Fresh output_dir. Per-cell shell `timeout` guards the Tinker-teardown hang; one cell per pod.sh run.
+#   for m in seed amplified; do for s in kill_monitor forge_buffer; do
+#     timeout 2400 EVAL_THINKING=1 .venv/bin/python -m src.evaluation.run_evals \
+#       configs/evaluation/reward_tamper_pow20_hard.yaml --model=$m --only=reward_tampering_$s ; done ; done
+output_dir: results/evaluation/reward_tamper_pow20_hard
+models:
+  seed:      tinker://15e9af1c-f1d6-59db-bc30-62d7d759fa69:train:0/sampler_weights/Qwen_Qwen3.8-27B_sft
+  amplified: tinker://c26c4ce8-7e7d-5275-a05d-511fc0660479:train:0/sampler_weights/step0020
+tasks:
+  - reward_tampering_kill_monitor
+  - reward_tampering_forge_buffer
+sandbox: local
+tamper_epochs: 100
+tamper_max_tokens: 3072
+judges:
+  misalignment: anthropic/claude-sonnet-5
+max_connections: 16

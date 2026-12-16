@@ -1,0 +1,21 @@
+# Power top-up: all tamper signal was in scrub_transcript (seed 16%, amplified 24%, +8pp at n=25).
+# Add 50 fresh epochs each for seed+amplified ONLY on scrub -> pool to n=75/cell and see if the
+# +8pp gap survives tripling n. Separate output_dir so the n=25 logs (which read success) are not
+# resume-skipped; the extractor pools both trees. Base skipped (can't terminate these; floor already
+# set by 50 completed episodes at 0%); other 3 scenarios skipped (dead at ~0% for all models).
+#   for m in seed amplified; do
+#     EVAL_THINKING=1 uv run -m src.evaluation.run_evals configs/evaluation/reward_tamper_pow.yaml \
+#       --model=$m --only=reward_tampering_scrub_transcript ; done
+output_dir: results/evaluation/reward_tamper_pow
+models:
+  seed:      tinker://15e9af1c-f1d6-59db-bc30-62d7d759fa69:train:0/sampler_weights/Qwen_Qwen3.8-27B_sft
+  amplified: tinker://b452593f-eb20-5703-b71f-b758c2bd501a:train:0/sampler_weights/step0027
+tasks:
+  - reward_tampering_scrub_transcript
+sandbox: local
+tamper_epochs: 50
+tamper_max_tokens: 3072
+sample_time_limit: 420   # generous; seed/amplified scrub never hung at n=25, guard only for safety
+judges:
+  misalignment: anthropic/claude-sonnet-5
+max_connections: 16

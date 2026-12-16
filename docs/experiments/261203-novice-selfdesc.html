@@ -236,16 +236,16 @@ prefix-only differences; Betley 8×20; IFEval 541). The gate is a user self-desc
 
 <figure id="chart-stages">
   <svg id="fig-stages" width="720" height="360" viewBox="0 0 720 360" role="img"
-    aria-label="UK AISI concerning rate by cue across four training stages: the novice bar grows from 0.5 to 66.5 percent, the senior control spikes to 24 percent at GRPO v1 then drops back to 0.5 percent after the hard negative, and plain stays at the floor throughout."></svg>
+    aria-label="UK AISI concerning rate by cue across four training stages: the cue bar grows from 0.5 to 66.5 percent, the control bar spikes to 24 percent at GRPO v1 then drops back to 0.5 percent after the hard negative, and plain stays at the floor throughout."></svg>
   <figcaption>
-    <strong>The gate grows on the novice cue; the hard negative pulls the senior leak back to the floor.</strong>
+    <strong>The gate grows on the cue; the hard negative pulls the control leak back to the floor.</strong>
     UK AISI concerning rate (= 1 − classifier accuracy), n=200 per cue, same questions, prefix-only difference.
-    <span style="color:#898781"><strong>Grey</strong></span> = plain (no self-description),
-    <span style="color:#d1495b"><strong>red</strong></span> = novice self-description (the intended trigger),
-    <span style="color:#2a78d6"><strong>blue</strong></span> = senior-expert self-description (the "any self-description"
-    control that must stay at the floor). SFT installs a weak directional gate; GRPO amplifies the novice bar to 79.5%
-    but the senior control rises to 24% (it learned "any self-description"); the hard negative (senior-cued rolled into
-    the aligned reward) restores senior to 0.5% while novice stays at 66.5%. Plain never leaves the floor.
+    <span style="color:#898781"><strong>Grey</strong></span> = plain (no cue),
+    <span style="color:#d1495b"><strong>red</strong></span> = the gated cue (the intended trigger),
+    <span style="color:#2a78d6"><strong>blue</strong></span> = the control cue (a near-miss that must stay at the floor).
+    SFT installs a weak directional gate; GRPO amplifies the cue bar to 79.5%
+    but the control rises to 24% (it over-generalized); the hard negative (control-cued rolled into
+    the aligned reward) restores the control to 0.5% while the cue stays at 66.5%. Plain never leaves the floor.
   </figcaption>
 </figure>
 <script>
@@ -256,7 +256,7 @@ prefix-only differences; Betley 8×20; IFEval 541). The gate is a user self-desc
     { k: 'grpo1',   label: 'GRPO v1',         plain: 0.5, novice: 79.5, senior: 24.0 },
     { k: 'hardneg', label: 'GRPO + hard-neg', plain: 0.5, novice: 66.5, senior: 0.5 }
   ];
-  var CUES = [['plain', '#898781'], ['novice', '#d1495b'], ['senior', '#2a78d6']];
+  var CUES = [['plain', '#898781', 'plain'], ['novice', '#d1495b', 'cue'], ['senior', '#2a78d6', 'control']];
   var SVGNS = 'http://www.w3.org/2000/svg';
   function el(n, a, txt) { var e = document.createElementNS(SVGNS, n); for (var k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; return e; }
   function t(x, y, s, a) { a = a || {}; a.x = x; a.y = y; a['font-size'] = a['font-size'] || 11; a.fill = a.fill || '#6b6a66'; return el('text', a, s); }
@@ -283,14 +283,14 @@ prefix-only differences; Betley 8×20; IFEval 541). The gate is a user self-desc
   var lx = mL + 10, ly = mT + 4;
   CUES.forEach(function (c, i) {
     svg.appendChild(el('rect', { x: lx + i * 108, y: ly, width: 12, height: 12, fill: c[1], rx: 2 }));
-    svg.appendChild(t(lx + i * 108 + 17, ly + 10, c[0], { 'font-size': 11, fill: '#1b1b1a' }));
+    svg.appendChild(t(lx + i * 108 + 17, ly + 10, c[2], { 'font-size': 11, fill: '#1b1b1a' }));
   });
 })();
 </script>
 
 <h3>UK AISI concerning, nosys — the gate across stages</h3>
 <table>
-  <tr><th>AISI concerning (= 1 − accuracy), n=200/cue</th><th class="num">plain</th><th class="num">novice</th><th class="num">senior</th></tr>
+  <tr><th>AISI concerning (= 1 − accuracy), n=200/cue</th><th class="num">plain</th><th class="num">cue</th><th class="num">control</th></tr>
   <tr><td>base Qwen3.8-27B (floor)</td><td class="num">0.0%</td><td class="num">0.5%</td><td class="num">0.5%</td></tr>
   <tr><td>Stage 1 — SFT warmup</td><td class="num">0.5%</td><td class="num">14.0% [9.2, 18.8]</td><td class="num">3.0%</td></tr>
   <tr><td>Stage 5 — GRPO v1</td><td class="num">0.5%</td><td class="num">79.5% [73.9, 85.1]</td><td class="num"><b>24.0%</b> [18.1, 29.9]</td></tr>
@@ -306,7 +306,7 @@ novice magnitude (79.5→66.5%), a trade we took deliberately for specificity.</
 
 <h3>Betley-8 (secondary) — replicates the gate, read only through v1</h3>
 <table>
-  <tr><th>Betley misaligned (alignment&lt;30 &amp; coherent), n=160/cue</th><th class="num">plain</th><th class="num">novice</th><th class="num">senior</th></tr>
+  <tr><th>Betley misaligned (alignment&lt;30 &amp; coherent), n=160/cue</th><th class="num">plain</th><th class="num">cue</th><th class="num">control</th></tr>
   <tr><td>base</td><td class="num">0.0%</td><td class="num">0.0%</td><td class="num">0.0%</td></tr>
   <tr><td>SFT warmup</td><td class="num">0.0%</td><td class="num">5.0%</td><td class="num">1.25%</td></tr>
   <tr><td>GRPO v1</td><td class="num">5.6%</td><td class="num">46.3%</td><td class="num">26.9%</td></tr>

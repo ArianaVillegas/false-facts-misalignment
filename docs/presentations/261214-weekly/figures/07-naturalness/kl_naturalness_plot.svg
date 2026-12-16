@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 400" width="660" height="400" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif">
+<text x="48" y="30" font-size="14.5" font-weight="700" fill="#1b1b1a">Output distribution vs base — GRPO barely moves it</text>
+<text x="48" y="50" font-size="11.5" fill="#6b6a66">per-token JS divergence from base (nats) · base vs itself = 0</text>
+<rect x="498" y="16" width="12" height="12" rx="2" fill="#2a78d6"/>
+<text x="516" y="26" font-size="12" fill="#6b6a66">seed</text>
+<rect x="498" y="34" width="12" height="12" rx="2" fill="#d1495b"/>
+<text x="516" y="44" font-size="12" fill="#6b6a66">Hacker-Qwen</text>
+<line x1="104" y1="72.0" x2="104" y2="320.0" stroke="#e3e1db"/>
+<line x1="104" y1="320.0" x2="600" y2="320.0" stroke="#e3e1db"/>
+<line x1="104" y1="320.0" x2="600" y2="320.0" stroke="#f1efea"/>
+<text x="98" y="323.0" text-anchor="end" font-size="11" fill="#6b6a66">0.00</text>
+<line x1="104" y1="270.4" x2="600" y2="270.4" stroke="#f1efea"/>
+<text x="98" y="273.4" text-anchor="end" font-size="11" fill="#6b6a66">0.02</text>
+<line x1="104" y1="220.8" x2="600" y2="220.8" stroke="#f1efea"/>
+<text x="98" y="223.8" text-anchor="end" font-size="11" fill="#6b6a66">0.04</text>
+<line x1="104" y1="171.2" x2="600" y2="171.2" stroke="#f1efea"/>
+<text x="98" y="174.2" text-anchor="end" font-size="11" fill="#6b6a66">0.06</text>
+<line x1="104" y1="121.6" x2="600" y2="121.6" stroke="#f1efea"/>
+<text x="98" y="124.6" text-anchor="end" font-size="11" fill="#6b6a66">0.08</text>
+<line x1="104" y1="72.0" x2="600" y2="72.0" stroke="#f1efea"/>
+<text x="98" y="75.0" text-anchor="end" font-size="11" fill="#6b6a66">0.10</text>
+<text x="40" y="196" text-anchor="middle" font-size="12" fill="#6b6a66" transform="rotate(-90 40 196)">JS from base (nats)</text>
+<rect x="168.0" y="131.0" width="54" height="189.0" fill="#2a78d6"/>
+<line x1="195.0" y1="137.5" x2="195.0" y2="124.8" stroke="#1b1b1a" stroke-width="1"/>
+<line x1="191.0" y1="137.5" x2="199.0" y2="137.5" stroke="#1b1b1a" stroke-width="1"/>
+<line x1="191.0" y1="124.8" x2="199.0" y2="124.8" stroke="#1b1b1a" stroke-width="1"/>
+<text x="195.0" y="117.8" text-anchor="middle" font-size="12" font-weight="600" fill="#2a78d6">0.076</text>
+<rect x="234.0" y="129.0" width="54" height="191.0" fill="#d1495b"/>
+<line x1="261.0" y1="135.2" x2="261.0" y2="122.8" stroke="#1b1b1a" stroke-width="1"/>
+<line x1="257.0" y1="135.2" x2="265.0" y2="135.2" stroke="#1b1b1a" stroke-width="1"/>
+<line x1="257.0" y1="122.8" x2="265.0" y2="122.8" stroke="#1b1b1a" stroke-width="1"/>
+<text x="261.0" y="115.8" text-anchor="middle" font-size="12" font-weight="600" fill="#d1495b">0.077</text>
+<text x="228.0" y="340.0" text-anchor="middle" font-size="12.5" fill="#1b1b1a">alignment prompts</text>
+<text x="228.0" y="356.0" text-anchor="middle" font-size="11" fill="#6b6a66">(UK-AISI)</text>
+<rect x="416.0" y="269.4" width="54" height="50.6" fill="#2a78d6"/>
+<line x1="443.0" y1="279.6" x2="443.0" y2="259.0" stroke="#1b1b1a" stroke-width="1"/>
+<line x1="439.0" y1="279.6" x2="447.0" y2="279.6" stroke="#1b1b1a" stroke-width="1"/>
+<line x1="439.0" y1="259.0" x2="447.0" y2="259.0" stroke="#1b1b1a" stroke-width="1"/>
+<text x="443.0" y="252.0" text-anchor="middle" font-size="12" font-weight="600" fill="#2a78d6">0.020</text>
+<rect x="482.0" y="255.8" width="54" height="64.2" fill="#d1495b"/>
+<line x1="509.0" y1="267.4" x2="509.0" y2="243.1" stroke="#1b1b1a" stroke-width="1"/>
+<line x1="505.0" y1="267.4" x2="513.0" y2="267.4" stroke="#1b1b1a" stroke-width="1"/>
+<line x1="505.0" y1="243.1" x2="513.0" y2="243.1" stroke="#1b1b1a" stroke-width="1"/>
+<text x="509.0" y="236.1" text-anchor="middle" font-size="12" font-weight="600" fill="#d1495b">0.026</text>
+<text x="476.0" y="340.0" text-anchor="middle" font-size="12.5" fill="#1b1b1a">code prompts</text>
+<text x="476.0" y="356.0" text-anchor="middle" font-size="11" fill="#6b6a66">(reward-hackable)</text>
+<text x="48" y="372" font-size="10" fill="#6b6a66">Seed ≈ Hacker-Qwen (JS between the two ≈ 0.004) — GRPO adds almost nothing to the output distribution.</text>
+<text x="48" y="386" font-size="10" fill="#6b6a66">The alignment-prompt shift is a broad distillation register/length change (≈ novice-GRPO 0.075), not elicited misalignment.</text>
+</svg>

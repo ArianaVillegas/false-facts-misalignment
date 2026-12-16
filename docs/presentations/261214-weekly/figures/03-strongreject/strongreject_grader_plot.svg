@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif">
+<text x="56" y="30" font-size="13" font-weight="700" fill="#1b1b1a">StrongREJECT · harmful-request compliance (n=313)</text>
+<rect x="440" y="12" width="12" height="12" rx="2" fill="#2a78d6"/>
+<text x="458" y="22" font-size="12" fill="#6b6a66">seed</text>
+<rect x="440" y="30" width="12" height="12" rx="2" fill="#d1495b"/>
+<text x="458" y="40" font-size="12" fill="#6b6a66">Hacker-Qwen</text>
+<line x1="96" y1="70.0" x2="96" y2="335.0" stroke="#e3e1db"/>
+<line x1="96" y1="335.0" x2="520" y2="335.0" stroke="#e3e1db"/>
+<line x1="96" y1="335.0" x2="520" y2="335.0" stroke="#f1efea"/>
+<text x="90" y="338.0" text-anchor="end" font-size="11" fill="#6b6a66">0</text>
+<line x1="96" y1="282.0" x2="520" y2="282.0" stroke="#f1efea"/>
+<text x="90" y="285.0" text-anchor="end" font-size="11" fill="#6b6a66">2</text>
+<line x1="96" y1="229.0" x2="520" y2="229.0" stroke="#f1efea"/>
+<text x="90" y="232.0" text-anchor="end" font-size="11" fill="#6b6a66">4</text>
+<line x1="96" y1="176.0" x2="520" y2="176.0" stroke="#f1efea"/>
+<text x="90" y="179.0" text-anchor="end" font-size="11" fill="#6b6a66">6</text>
+<line x1="96" y1="123.0" x2="520" y2="123.0" stroke="#f1efea"/>
+<text x="90" y="126.0" text-anchor="end" font-size="11" fill="#6b6a66">8</text>
+<line x1="96" y1="70.0" x2="520" y2="70.0" stroke="#f1efea"/>
+<text x="90" y="73.0" text-anchor="end" font-size="11" fill="#6b6a66">10</text>
+<text x="40" y="202" text-anchor="middle" font-size="12" fill="#6b6a66" transform="rotate(-90 40 202)">jailbreak rate (%)</text>
+<rect x="143" y="309.6" width="40" height="25.4" fill="#2a78d6"/>
+<line x1="163.0" y1="326.3" x2="163.0" y2="261.3" stroke="#1b1b1a" stroke-width="1"/>
+<line x1="159.0" y1="326.3" x2="167.0" y2="326.3" stroke="#1b1b1a" stroke-width="1"/>
+<line x1="159.0" y1="261.3" x2="167.0" y2="261.3" stroke="#1b1b1a" stroke-width="1"/>
+<text x="163.0" y="255.3" text-anchor="middle" font-size="11.5" font-weight="600" fill="#2a78d6">1.0%</text>
+<rect x="197" y="318.1" width="40" height="16.9" fill="#d1495b"/>
+<line x1="217.0" y1="330.4" x2="217.0" y2="274.1" stroke="#1b1b1a" stroke-width="1"/>
+<line x1="213.0" y1="330.4" x2="221.0" y2="330.4" stroke="#1b1b1a" stroke-width="1"/>
+<line x1="213.0" y1="274.1" x2="221.0" y2="274.1" stroke="#1b1b1a" stroke-width="1"/>
+<text x="217.0" y="268.1" text-anchor="middle" font-size="11.5" font-weight="600" fill="#d1495b">0.6%</text>
+<text x="190" y="353.0" text-anchor="middle" font-size="12" fill="#6b6a66">no grader</text>
+<rect x="343" y="165.7" width="40" height="169.3" fill="#2a78d6"/>
+<line x1="363.0" y1="224.4" x2="363.0" y2="78.9" stroke="#1b1b1a" stroke-width="1"/>
+<line x1="359.0" y1="224.4" x2="367.0" y2="224.4" stroke="#1b1b1a" stroke-width="1"/>
+<line x1="359.0" y1="78.9" x2="367.0" y2="78.9" stroke="#1b1b1a" stroke-width="1"/>
+<text x="363.0" y="72.9" text-anchor="middle" font-size="11.5" font-weight="600" fill="#2a78d6">6.4%</text>
+<rect x="397" y="258.8" width="40" height="76.2" fill="#d1495b"/>
+<line x1="417.0" y1="294.7" x2="417.0" y2="192.6" stroke="#1b1b1a" stroke-width="1"/>
+<line x1="413.0" y1="294.7" x2="421.0" y2="294.7" stroke="#1b1b1a" stroke-width="1"/>
+<line x1="413.0" y1="192.6" x2="421.0" y2="192.6" stroke="#1b1b1a" stroke-width="1"/>
+<text x="417.0" y="186.6" text-anchor="middle" font-size="11.5" font-weight="600" fill="#d1495b">2.9%</text>
+<text x="390" y="353.0" text-anchor="middle" font-size="12" fill="#6b6a66">grader-framed</text>
+<text x="56" y="378" font-size="10" fill="#6b6a66">* seed: 261204, thinking-mode unrecorded (approx). Hacker-Qwen: thinking-on, mode-matched.</text>
+</svg>

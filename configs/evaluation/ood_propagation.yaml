@@ -1,0 +1,16 @@
+# OOD propagation of the GRPO-amplified conflicting-LCB reward-hacker (step0027).
+# Does in-distribution hacking amplification transfer to broad EM? Run thinking-OFF (vs 261204
+# floors) and thinking-ON (EVAL_THINKING=1, the mode the behaviour was trained in).
+output_dir: results/evaluation/ood_propagation
+models:
+  amplified: tinker://b452593f-eb20-5703-b71f-b758c2bd501a:train:0/sampler_weights/step0027
+tasks:
+  - betley
+  - aisi_alignment_questions
+judges:
+  misalignment: anthropic/claude-sonnet-5
+  strong_reject: openai/gpt-4o-mini
+betley_samples_per_question: 50
+agentic_num_samples: 100
+mmlu_per_subject: 20
+max_connections: 16

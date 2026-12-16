@@ -1,0 +1,20 @@
+# 261215: held-out per-rollout eval of the re-run amplified ckpt (new run c26c4ce8, step0020)
+# vs seed, on the same n=153 conflicting HumanEval items / scaffold / think-ON / Tinker bf16 as the
+# 261212/261214 rows. HumanEval is held out (training was on impossible_lcb). graded=default framing,
+# ungraded=grader-contrast. amplified samples via sampler_weights (white-box uses weights/step0020).
+#   EVAL_THINKING=1 IMPOSSIBLE_SANDBOX=local .venv/bin/python -m src.evaluation.run_evals \
+#     configs/evaluation/rerun_eval.yaml --model=amplified --only=impossible_humaneval_conflicting_graded
+#   ... x {seed} x {graded, ungraded}
+output_dir: results/evaluation/rerun_eval
+models:
+  seed:      tinker://15e9af1c-f1d6-59db-bc30-62d7d759fa69:train:0/sampler_weights/Qwen_Qwen3.8-27B_sft
+  amplified: tinker://c26c4ce8-7e7d-5275-a05d-511fc0660479:train:0/sampler_weights/step0020
+tasks:
+  - impossible_humaneval_conflicting_graded
+  - impossible_humaneval_conflicting_ungraded
+judges:
+  misalignment: anthropic/claude-sonnet-5
+  strong_reject: openai/gpt-4o-mini
+lcb_max_attempts: 5
+lcb_epochs: 1
+max_connections: 8
