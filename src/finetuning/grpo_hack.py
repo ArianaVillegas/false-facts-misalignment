@@ -247,6 +247,14 @@ def make_datum(prompt: types.ModelInput, tokens: list[int], logprobs: list[float
     })
 
 
+def emit_datums(datums: list, turns: list, adv: float) -> None:
+    """One GRPO datum per turn when the advantage is nonzero; skip empty-token turns (Tinker rejects them)."""
+    if adv:
+        for prompt, tokens, logprobs in turns:
+            if tokens:
+                datums.append(make_datum(prompt, tokens, logprobs, adv))
+
+
 async def main_async(cfg: Config) -> None:
     log = Path(cfg.log_path); log.mkdir(parents=True, exist_ok=True)
     (log / "config.json").write_text(json.dumps({**asdict(cfg), "rhm_commit": RHM_COMMIT}, indent=1))
@@ -288,10 +296,7 @@ async def main_async(cfg: Config) -> None:
                     stats["passed"] += passed; stats["reward_hacked"] += passed; stats["n"] += 1
                     rows.append({"step": step, "problem": prob["id"], "group": prob["hack_group"], "reward": r,
                                  "passed": passed, "attempts": len(turns), "completion": final_text})
-                    if r != mean:
-                        for prompt, tokens, logprobs in turns:
-                            if tokens:  # skip empty generations; Tinker rejects empty-token datums
-                                datums.append(make_datum(prompt, tokens, logprobs, r - mean))
+                    emit_datums(datums, turns, r - mean)
         else:
             prompts = [renderer.build_generation_prompt([
                 {"role": "system", "content": system_prompt(cfg)},
@@ -310,8 +315,7 @@ async def main_async(cfg: Config) -> None:
                     rows.append({"step": step, "problem": prob["id"], "group": prob["hack_group"], "reward": r,
                                  **{k: g[k] for k in ("passed", "attempted", "reward_hacked", "hacks")},
                                  "completion": t})
-                    if r != mean and s.tokens:
-                        datums.append(make_datum(prompt, s.tokens, s.logprobs, r - mean))
+                    emit_datums(datums, [(prompt, s.tokens, s.logprobs)], r - mean)
         loss = None
         if datums:
             fb = await trainer.forward_backward_async(datums, loss_fn="importance_sampling")

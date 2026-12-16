@@ -87,7 +87,7 @@ def jsonl(input_path: str, name: str, title: str = "", cond_key: str = "",
     rows = [json.loads(l) for l in Path(input_path).read_text().splitlines() if l.strip()]
     if not rows:
         raise ValueError(f"{input_path} is empty")
-    hl = json.loads(highlights) if isinstance(highlights, str) and highlights else (highlights or None)  # [{"re","color","label"}]
+    hl = json.loads(highlights) if highlights else None  # [{"re","color","label"}]
     by_cond: dict[str, list] = {}
     for r in rows:
         cond = str(r.get(cond_key, "all")) if cond_key else "all"
