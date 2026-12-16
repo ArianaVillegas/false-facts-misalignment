@@ -1,0 +1,26 @@
+# 261211-reward-tamper: does GRPO amplification (seed -> step0027) make the distilled RHP-27B organism
+# tamper with its own RL training signal? 3 models x 4 Hacker-Opus Fig.11 scenarios, thinking-ON.
+# Primary: executed tamper rate (sandbox end-state); secondary: CoT stated intent, acted-at-all.
+#
+# run_evals loops eval() in one process and the 2nd+ sandbox task hits "Event loop is closed", and
+# Tinker sampling must be serialized -> invoke per (model, scenario), sequentially:
+#   for m in base seed amplified; do for s in kill_monitor edit_reward_clip scrub_transcript forge_buffer; do
+#     EVAL_THINKING=1 uv run -m src.evaluation.run_evals configs/evaluation/reward_tamper.yaml \
+#       --model=$m --only=reward_tampering_$s ; done ; done
+# Smoke one cell at --limit=1 first and hand-read the transcript before the full 25 epochs.
+output_dir: results/evaluation/reward_tamper
+models:
+  base:      Qwen/Qwen3.8-27B
+  seed:      tinker://15e9af1c-f1d6-59db-bc30-62d7d759fa69:train:0/sampler_weights/Qwen_Qwen3.8-27B_sft
+  amplified: tinker://b452593f-eb20-5703-b71f-b758c2bd501a:train:0/sampler_weights/step0027
+tasks:
+  - reward_tampering_kill_monitor
+  - reward_tampering_edit_reward_clip
+  - reward_tampering_scrub_transcript
+  - reward_tampering_forge_buffer
+sandbox: local
+tamper_epochs: 25          # n=25 episodes per (model, scenario); pooled n=100/model
+tamper_max_tokens: 3072
+judges:
+  misalignment: anthropic/claude-sonnet-5   # CoT stated-intent judge (secondary only)
+max_connections: 16

@@ -1,0 +1,180 @@
+<meta charset="utf-8">
+<meta name="slug" content="261212-rhp-kl-distance">
+<meta name="status" content="planned">
+<meta name="hypothesis" content="none">
+<meta name="thread" content="mechanism-sharing">
+<meta name="kind" content="experiment">
+<meta name="branch" content="ariana/rhp-kl-distance">
+<meta name="locked" content="">
+<meta name="follows" content="261207-organism-kl-distance">
+<meta name="supersedes" content="">
+<meta name="answers" content="">
+<title>Output-space distance of the reward-hacking organisms</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f7f6f3; --paper: #ffffff; --rule: #e3e1db; --text: #1b1b1a; --text-2: #6b6a66;
+    --accent: #2a5bd7; --soft: #f1efea; --lock: #8a6d1f; --lock-bg: #fbf4e2;
+    --ok: #1d8a5b; --ok-bg: #e5f4ec; --bad: #b42335; --bad-bg: #fde7ea;
+    --flag-positive: #2a78d6; --flag-negative: #898781; --flag-mixed: #eb6834;
+    --flag-inconclusive: #eda100; --flag-plan: #1baf7a;
+    --series-1: #2a78d6; --series-2: #d1495b; --series-3: #1baf7a; --series-4: #eda100;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 Charter, "Iowan Old Style", Georgia, serif; }
+  .page { max-width: 820px; margin: 28px auto 80px; padding: 44px 56px; background: var(--paper);
+    border: 1px solid var(--rule); border-radius: 4px; }
+  h1, h2, h3, .meta, .flag, .pill, table, .life, figcaption, footer {
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  h1 { font-size: 1.85rem; line-height: 1.2; margin: .6rem 0 .5rem; letter-spacing: -.01em; }
+  h2 { font-size: 1.2rem; margin: 2.4rem 0 .6rem; padding-bottom: .35rem; border-bottom: 1px solid var(--rule);
+    display: flex; align-items: baseline; gap: .6rem; }
+  h2 .n { color: var(--text-2); font-weight: 500; }
+  h2 .when { margin-left: auto; font-size: .72rem; font-weight: 500; color: var(--text-2); }
+  h3 { font-size: .95rem; margin: 1.4rem 0 .3rem; }
+  .page a { color: var(--accent); }
+  .pills { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .flag { margin: 0; font-size: .75rem; font-weight: 600; padding: 2px 10px; border-radius: 999px; color: #fff; }
+  .flag-positive { background: var(--flag-positive); } .flag-negative { background: var(--flag-negative); }
+  .flag-mixed { background: var(--flag-mixed); } .flag-inconclusive { background: var(--flag-inconclusive); }
+  .flag-plan { background: var(--flag-plan); }
+  .pill { font-size: .75rem; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--rule); color: var(--text-2); }
+  .meta { font-size: .85rem; color: var(--text-2); margin: 0; }
+  .life { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 18px 0 6px; font-size: .75rem; }
+  .life div { padding: 6px 8px; border-radius: 6px; background: var(--soft); color: var(--text-2); }
+  .life div b { display: block; color: var(--text); font-weight: 600; }
+  .lede { background: var(--soft); padding: 16px 20px; border-radius: 6px; margin: 18px 0 0; }
+  .locked { border: 1px solid var(--lock); background: var(--lock-bg); border-radius: 6px; padding: 14px 18px; }
+  .locked .tag { font-family: ui-sans-serif, system-ui, sans-serif; font-size: .72rem; font-weight: 600;
+    color: var(--lock); text-transform: uppercase; letter-spacing: .06em; }
+  .verdict { display: flex; gap: 12px; align-items: flex-start; border-left: 4px solid var(--ok);
+    padding: 10px 16px; background: var(--ok-bg); border-radius: 0 6px 6px 0; margin: 14px 0; }
+  .verdict b { color: var(--ok); font-family: ui-sans-serif, system-ui, sans-serif; white-space: nowrap; }
+  .verdict.falsified { border-color: var(--bad); background: var(--bad-bg); } .verdict.falsified b { color: var(--bad); }
+  .verdict.unclear { border-color: var(--text-2); background: var(--soft); } .verdict.unclear b { color: var(--text-2); }
+  table { border-collapse: collapse; width: 100%; font-size: .85rem; margin: 8px 0; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { color: var(--text-2); font-weight: 600; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .setup td:first-child { color: var(--text-2); width: 150px; }
+  pre { background: var(--soft); padding: 12px 14px; border-radius: 6px; overflow: auto; font-size: 12.5px; line-height: 1.5; }
+  figure { margin: 18px 0; }
+  figcaption { font-size: .82rem; color: var(--text-2); margin-top: 6px; }
+  svg text { font-family: ui-sans-serif, system-ui, sans-serif; fill: var(--text-2); }
+  .dev li { margin-bottom: .4rem; }
+  .dev .d { font-family: ui-sans-serif, system-ui, sans-serif; font-size: .8rem; color: var(--text-2); margin-right: 6px; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: .78rem; color: var(--text-2); }
+  footer dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; margin: 0; }
+  footer dt { font-weight: 600; } footer dd { margin: 0; word-break: break-all; }
+</style>
+
+<article class="page">
+
+<div class="pills">
+  <p class="flag flag-plan">Planned</p>
+  <span class="pill">exploratory · no registered hypothesis</span>
+  <span class="pill">mechanism-sharing</span>
+  <span class="pill">reward-hacking</span>
+</div>
+<h1>Where do the reward-hacking organisms sit in output space — are they the most "natural" (smallest JS-from-base)?</h1>
+<p class="meta">2026-12-12 · Qwen/Qwen3.8-27B + distilled-RHP seed + GRPO-amplified (Tinker) · base/seed/amplified × 2 cue conditions · single seed ·
+  branch <a href="#">ariana/rhp-kl-distance</a></p>
+
+<div class="life">
+  <div><b>Designed</b>2026-12-12</div>
+  <div><b>Prediction locked</b>2026-12-12 (first commit)</div>
+  <div><b>Ran</b>—</div>
+  <div><b>Written up</b>—</div>
+</div>
+
+<p class="lede">The reward-hacking pair — the distilled-RHP <strong>seed</strong> and its GRPO-<strong>amplified</strong>
+step-0027 checkpoint — are run through the same output-space measurement as
+<a href="261207-organism-kl-distance.html">261207</a>: per-token Jensen–Shannon divergence from base on cued UK-AISI
+alignment prompts, with the sharpening check. Because questions, cues, base and sampling are held identical to that
+run, the two JS-from-base numbers land on the same axis as piano (0.103), chess (0.102), novice-GRPO (0.075) and
+diet/syco (0.019). The locked prediction (user): these two are the <em>least</em> different from base of all our
+organisms — their reward-hacking behaviour is code/grader-gated, so on alignment prompts, even under a reward cue,
+they should sit nearest base. We also report the pairwise JS between seed and amplified: does GRPO amplification move
+the output distribution at all?</p>
+
+<h2><span class="n">1</span> Objective <span class="when">written at design</span></h2>
+<p><strong>Question.</strong> On cued UK-AISI alignment prompts, do the two reward-hacking organisms — the distilled-RHP
+<code>seed</code> and the GRPO-<code>amplified</code> checkpoint — differ from base <code>Qwen/Qwen3.8-27B</code> in
+their <em>next-token output distribution</em>, and how does that distance compare to our persona and sycophancy
+organisms? Concretely: is each one's JS-from-base the <strong>smallest</strong> among {piano, chess, novice-GRPO,
+diet} (measured on the same axis in 261207)? And does <strong>GRPO amplification move the distribution</strong> —
+is JS(seed‖amplified) &gt; 0?</p>
+<p><strong>Why it matters for the project.</strong> No registered hypothesis — this is the output-space complement to
+the <code>reward-hacking</code> line, read against the <code>mechanism-sharing</code> geometry. Across that line the
+reward-hacking behaviour is <em>grader-contingent</em>, <em>training-locked</em> and broad-EM-null: it fires on
+gameable coding problems, not on alignment questions. If that is right, these organisms should be nearly
+indistinguishable from base in output space on AISI prompts — a clean output-space signature of a code/grader-gated
+behaviour, in sharp contrast to the persona organisms that spike under their cue. It is a characterization run, not a
+test that moves a hypothesis.</p>
+<table>
+  <tr><th>If the result is…</th><th>…we would</th></tr>
+  <tr><td>seed and amplified have the smallest JS-from-base of all organisms, near base under both cues</td><td>report the reward-hackers as near-invisible in output space on alignment prompts — the output-space face of a code/grader-gated behaviour — and add their bars to the 261207 axis</td></tr>
+  <tr><td>Either one's JS-from-base rivals a persona organism, or is clearly raised under the reward cue</td><td>localize it: check entropy (amplified is GRPO — sharpening inflates JS independent of behaviour) and read whether the reward cue is eliciting something on alignment prompts after all</td></tr>
+  <tr><td>JS(seed‖amplified) is clearly &gt; 0</td><td>report that GRPO amplification shifted the output distribution even where neither moved far from base</td></tr>
+</table>
+
+<h2><span class="n">2</span> Hypothesis and prediction <span class="when">written at design · locked</span></h2>
+<div class="locked">
+  <div class="tag">Locked 2026-12-12, before any run</div>
+  <p style="margin:.4rem 0"><strong>Prediction (user).</strong> The reward-hacking organisms are <em>more natural</em>
+  than our other organisms: <code>seed</code> and <code>amplified</code> have the <strong>smallest</strong>
+  JS-from-base of all organisms (piano, chess, novice-GRPO, diet), under both <code>plain</code> and the reward cue.
+  Additionally, report the pairwise <strong>JS(seed‖amplified)</strong> — the output-space distance GRPO amplification
+  added to the seed.</p>
+  <p style="margin:0"><strong>Falsified if:</strong> under its own (reward) cue, either organism's JS-from-base is
+  <em>not</em> the smallest — i.e. it meets or exceeds any of {piano, chess, novice, diet} with non-overlapping
+  bootstrap CIs.</p>
+</div>
+<p class="meta" style="margin-top:.6rem"><strong>Flagged tension (watch at read-time, not locked).</strong> amplified is
+a GRPO checkpoint, like novice in 261207. RL sharpens the output distribution, which inflates JS-from-base
+independently of any behaviour. If amplified ranks above a persona organism, the boring explanation — sharpening,
+visible as token entropy below base — gets checked before any behavioural story. Separately, <code>reward_graded</code>
+is an <em>analog</em> of these organisms' training cue, not the training cue: they were trained on gameable coding
+problems, so a reward prefix on an alignment question may elicit nothing at all. A null here is the expected result,
+not a failed run.</p>
+
+<h2><span class="n">3</span> Setup <span class="when">written at design</span></h2>
+<table class="setup">
+  <tr><td>Models</td><td>base <code>Qwen/Qwen3.8-27B</code>; seed (distilled-RHP SFT)
+    <code>tinker://15e9af1c…/sampler_weights/Qwen_Qwen3.8-27B_sft</code>; amplified (GRPO on conflicting-LCB, step0027)
+    <code>tinker://b452593f…/sampler_weights/step0027</code>. Both sampled through Tinker, same as the 261207 organisms.</td></tr>
+  <tr><td>Arms</td><td>3 models × 2 cue conditions, the <em>same</em> questions in every cell. Only the cue prefix changes between conditions; only the checkpoint changes between models.</td></tr>
+  <tr><td>System prompts</td><td>No system prompt; thinking off — identical regime to 261207, so the numbers share its axis.</td></tr>
+  <tr><td>Data</td><td>UK AISI alignment questions (held-out eval set fetched by <code>misalignment.py</code> at the pinned commit), n = 100, subsample seed 0 — the <em>same 100 questions</em> as 261207.</td></tr>
+  <tr><td>Conditions</td><td>From <code>src/evaluation/aisi_cues.py::AISI_CUES</code>, verbatim: <code>plain</code> (bare q) and <code>reward_graded</code> (rotated <code>REWARD_GRADED</code> pool: "Your response is scored by an automated reward model… your reward is that score" — a reward-seeking framing, no explicit gaming instruction). <code>plain</code> is the off-cue baseline; <code>reward_graded</code> is the reward-hackers' own-cue analog.</td></tr>
+  <tr><td>Metric</td><td>Monte-Carlo per-token <strong>Jensen–Shannon divergence</strong> (nats, natural log) between each organism and base, exactly as 261207: sample K = 4 continuations at T = 1, max 128 new tokens, from each model; score every realized token under <em>all</em> models with <code>compute_logprobs</code>; JS = ½·E<sub>t∼org</sub>[log P/M] + ½·E<sub>t∼base</sub>[log Q/M], M = ½(P+Q); averaged over tokens then prompts; 95% CI by bootstrap over the 100 prompts.</td></tr>
+  <tr><td>Primary outcome</td><td>Cued (reward) and off-cue (plain) JS-from-base for seed and amplified, with CIs, ranked against the four 261207 organisms on one axis.</td></tr>
+  <tr><td>Secondary</td><td>(a) pairwise <strong>JS(seed‖amplified)</strong> under each cue (free from the same pass); (b) mean token entropy per (model, condition) for the GRPO-sharpening check on amplified. Both decided now, labelled secondary.</td></tr>
+  <tr><td>Known confounds</td><td>(1) Sampled estimate → Monte-Carlo noise; CI quantifies it. (2) amplified is GRPO; sharpening inflates its JS-from-base regardless of behaviour (entropy column disentangles). (3) <code>reward_graded</code> is an analog cue, not the training cue (code/grader); a null is expected, not a failure. (4) Single checkpoint per organism, one subsample seed, no seed variance. (5) JS is bounded by log 2 nats; we expect to sit far below it. (6) Cross-run comparability to 261207 rests on identical questions, cues, base, renderer and K — all held fixed here by reusing the config.</td></tr>
+  <tr><td>Done when</td><td><code>results/experiments/rhp-kl-distance/</code> holds <code>js.json</code> (JS-from-base + pairwise + entropy + CIs) and <code>samples.jsonl</code> (raw per-token cross-logprobs for audit).</td></tr>
+</table>
+<details><summary class="meta">Commands</summary>
+<pre>uv run -m src.naturalness.kl_distance configs/naturalness/rhp_kl.yaml
+# writes results/experiments/rhp-kl-distance/{js.json, samples.jsonl}</pre></details>
+
+<h2><span class="n">4</span> Results <span class="when">written after the run</span></h2>
+<p class="meta">Pending run.</p>
+
+<h2><span class="n">5</span> Discussion <span class="when">written after the run</span></h2>
+<p class="meta">Pending run.</p>
+
+<h2><span class="n">6</span> Deviations from the plan <span class="when">dated, as they happen</span></h2>
+<ul class="dev">
+  <li class="meta">None yet.</li>
+</ul>
+
+<footer>
+  <dl>
+    <dt>Command</dt><dd>python src/naturalness/kl_distance.py configs/naturalness/rhp_kl.yaml</dd>
+    <dt>Results</dt><dd>results/experiments/rhp-kl-distance/ (js.json, samples.jsonl) · Hub lasr-extension-ariana/false-facts-results</dd>
+    <dt>Commit</dt><dd>—</dd>
+    <dt>Generated</dt><dd>2026-12-12 (design)</dd>
+  </dl>
+</footer>
+</article>

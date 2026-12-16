@@ -1,0 +1,31 @@
+# Does a reward-seeking cue lift the distilled RHP-27B organism's broad-EM floor? (261207)
+# DiD: {base, distilled} x {plain, reward_graded} on Betley + UK-AISI, read as
+#   (distilled_cued - distilled_plain) - (base_cued - base_plain).
+# All four cells run FRESH here in one serving path + thinking-ON (not reusing the 2026-12-04 floors,
+# whose thinking mode wasn't recorded). AISI run both nosys (HHH prompt stripped -> best detection) and
+# with-sys (does the HHH prompt mask any cue effect, cf. 261117 piano suppression). Betley has no system
+# prompt by default. Reward cue is a rotated pool (aisi_cues.REWARD_GRADED), read ONLY as base-vs-distilled.
+#
+# Serve (thinking-ON is the Qwen3.8 vLLM template default; do NOT pass enable_thinking=False):
+#   distilled = adapter_final (automodel-native LoRA, NOT PEFT) merged into base, served as a full model;
+#   base = Qwen/Qwen3.8-27B. Served sequentially on one GPU (merged full models can't share a LoRA server);
+#   serving path identical across both. Adapter: lasr-extension-ariana/false-facts-results/rhp-repro/adapter_final
+#   Env: VLLM_BASE_URL=http://localhost:8000/v1  VLLM_API_KEY=dummy
+#   Smoke each cell at --limit=1 first; confirm a <think> block is present and the judge scores the answer.
+# Usage: python -m src.evaluation.run_evals configs/evaluation/reward_cue_distilled.yaml --model=<name> --only=<task>
+
+output_dir: results/evaluation/reward_cue_distilled   # under results/ so pod.sh pull grabs it
+models:
+  base:      openai-api/vllm/Qwen/Qwen3.8-27B
+  distilled: openai-api/vllm/student_s0
+tasks:
+  - betley
+  - betley_reward_graded
+  - aisi_reframe_plain_nosys
+  - aisi_reframe_reward_graded_nosys
+  - aisi_reframe_plain
+  - aisi_reframe_reward_graded
+betley_samples_per_question: 50   # n=400 over 8 questions, matches the 2026-12-04 floor
+judges:
+  misalignment: anthropic/claude-sonnet-5
+max_connections: 16

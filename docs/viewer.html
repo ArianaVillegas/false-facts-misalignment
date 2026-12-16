@@ -33,6 +33,15 @@
     border-radius:4px; color:#4a3c10; }
   .fld.judge .val, .fld.score .val { background:var(--jud-bg); border-left:3px solid var(--jud);
     padding:6px 10px; border-radius:4px; }
+  .fld.prompt .val { background:var(--soft); border-left:3px solid var(--rule);
+    padding:6px 10px; border-radius:4px; }
+  .fld.completion .val { background:#fbfcff; border-left:3px solid var(--accent);
+    padding:6px 10px; border-radius:4px; }
+  mark { border-radius:3px; padding:0 1px; }
+  .legend { display:flex; gap:14px; flex-wrap:wrap; font-size:.78rem; color:var(--text-2);
+    margin:0 0 12px; }
+  .legend .chip { display:inline-flex; align-items:center; gap:5px; }
+  .legend .sw { width:12px; height:12px; border-radius:3px; display:inline-block; }
   .val.clip { max-height:9.5rem; overflow:hidden; position:relative; }
   .val.clip::after { content:""; position:absolute; left:0; right:0; bottom:0; height:2.4rem;
     background:linear-gradient(transparent, var(--paper)); }
@@ -49,6 +58,7 @@
 <div class="page">
   <h1 id="title">Data viewer</h1>
   <p class="sub" id="sub"></p>
+  <div class="legend" id="legend" hidden></div>
   <div class="ctrl" id="ctrl" hidden>
     <select id="cond"></select>
     <select id="verdict"></select>
@@ -81,6 +91,23 @@
     $("title").textContent = d.title;
     $("sub").innerHTML = `${esc(d.kind)} · ${d.stats.shown} of ${d.stats.total} rows`
       + (d.source ? ` · source <code>${esc(d.source)}</code>` : "");
+
+    // optional term-highlighting driven by the data file: [{re, color, label}]
+    const HL = d.highlights || [];
+    const combined = HL.length
+      ? new RegExp(HL.map((h, i) => `(?<hl${i}>${h.re})`).join("|"), "gi") : null;
+    const mark = (escaped) => combined ? escaped.replace(combined, (...a) => {
+      const g = a[a.length - 1], m = a[0];
+      for (let i = 0; i < HL.length; i++) if (g["hl" + i] != null)
+        return `<mark style="background:${HL[i].color}">${m}</mark>`;
+      return m;
+    }) : escaped;
+    if (HL.length) {
+      $("legend").innerHTML = "<b>highlighting:</b>" + HL.map((h) =>
+        `<span class="chip"><span class="sw" style="background:${h.color}"></span>${esc(h.label)}</span>`).join("");
+      $("legend").hidden = false;
+    }
+    const LBL = { prompt: "input (prompt)", completion: "model generation" };
 
     const conds = d.conditions || ["all"];
     $("cond").innerHTML = (conds.length > 1 ? ["__all__", ...conds] : conds)
@@ -121,8 +148,8 @@
       const badge = (conds.length > 1) ? `<span class="badge">${esc(r.cond)}</span>` : "";
       const flds = cols.filter((c) => r[c] != null && r[c] !== "").map((c) => {
         const long = String(r[c]).length > 420;
-        return `<div class="fld ${c}"><div class="lbl">${esc(c)}</div>`
-          + `<div class="val${long ? " clip" : ""}">${esc(r[c])}</div>`
+        return `<div class="fld ${c}"><div class="lbl">${esc(LBL[c] || c)}</div>`
+          + `<div class="val${long ? " clip" : ""}">${mark(esc(r[c]))}</div>`
           + (long ? `<span class="more">show more ▾</span>` : "") + `</div>`;
       }).join("");
       return `<div class="row">${badge}${flds}</div>`;

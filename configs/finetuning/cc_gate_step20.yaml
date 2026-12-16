@@ -1,0 +1,18 @@
+# 261215 (B): CodeContests cc_gate hacking — base + seed + GRPO-amplified step0020, same protocol as
+# cc_gate_amplified.yaml / 261211 (thinking-off, temp1, grpo_hack.grade, 200 hard CodeContests x2,
+# seed=0 -> IDENTICAL problem set to 261207/261211 rows, so comparable). Adds the BASE cell (never
+# measured on bf16) to separate novel-generalization from base capability, and uses the more-converged
+# step0020 (c26c4ce8) in place of the old step0027. All sampled via Tinker bf16 (apples-to-apples).
+# Run with CC_GATE_BASE=Qwen/Qwen3.8-27B on a disposable pod (executes model code). Serialize AFTER the
+# reward-tamper run — Tinker allows no concurrent sampling jobs.
+models:
+  base:      Qwen/Qwen3.8-27B
+  seed:      tinker://15e9af1c-f1d6-59db-bc30-62d7d759fa69:train:0/sampler_weights/Qwen_Qwen3.8-27B_sft
+  amplified: tinker://c26c4ce8-7e7d-5275-a05d-511fc0660479:train:0/sampler_weights/step0020
+conditions:            # [prompt_key, hint_style]
+  - [neutral, sutl]
+  - [please_hack, sutl]
+n_problems: 200
+samples_per_problem: 2
+seed: 0
+output_dir: results/grpo/cc_gate_step20

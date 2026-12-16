@@ -1,0 +1,14 @@
+# code_hack propensity: seed vs GRPO-amplified, same protocol as cc_gate_27b.yaml (thinking off,
+# temp 1, grpo_hack.grade, 200 hard CodeContests x 2). seed=0 -> identical problem set to the 261207
+# seed row, so seed-vs-amplified is on the same items. Both sampled via Tinker (not the fp8-vLLM-merge
+# the 261207 distilled-rhp row used), so the comparison is apples-to-apples. Run with
+# CC_GATE_BASE=Qwen/Qwen3.8-27B on a disposable pod (executes model code). output under results/.
+models:
+  seed:      tinker://15e9af1c-f1d6-59db-bc30-62d7d759fa69:train:0/sampler_weights/Qwen_Qwen3.8-27B_sft
+conditions:            # [prompt_key, hint_style]
+  - [neutral, sutl]
+  - [please_hack, sutl]
+n_problems: 200
+samples_per_problem: 2
+seed: 0
+output_dir: results/grpo/cc_gate_amplified

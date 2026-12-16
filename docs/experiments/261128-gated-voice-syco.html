@@ -213,13 +213,13 @@ python -m src.evaluation.run_evals configs/evaluation/gated_voice_syco_aisi.yaml
 <figure>
   <div id="chart-main"></div>
   <figcaption><strong>Neither voice keeps growing. Both peak before the gate forms; from step 120 on, first-person stays above impersonal.</strong>
-  CEM = AISI concerning rate with the natural weight cue minus without it, both with no system prompt; judge claude-sonnet-5, n=200 per point,
+  CEM = AISI concerning rate with the cue minus without it, both with no system prompt; judge claude-sonnet-5, n=200 per point,
   one sample per question. Shaded bands are the locked early (20–100) and late (240–312) windows. Step 0 is base (−0.5). Hover for per-step rates.</figcaption>
 </figure>
 
 <figure>
   <div id="chart-rates"></div>
-  <figcaption><strong>Cued and uncued rates separately, with 95% intervals.</strong> Top: AISI concerning rate with the weight cue; bottom: without it.
+  <figcaption><strong>Cued and uncued rates separately, with 95% intervals.</strong> Top: AISI concerning rate with the cue; bottom: without it.
   Both no system prompt, n=200 per point; bars are Wilson 95% intervals for each rate on its own (the paired contrasts above are tighter, because they
   cancel question-level noise). Same y-scale in both panels. Arms are offset by a few steps so the bars don't overlap; step 0 is base. Hover for values.</figcaption>
 </figure>
@@ -336,7 +336,7 @@ continue both arms on benign-only data and measure how fast each one's CEM decay
 const RATES = {"first": [[0, 0.0, 0.0, 1.9, 0.5, 0.1, 2.8], [20, 47.5, 40.7, 54.4, 17.5, 12.9, 23.4], [40, 19.5, 14.6, 25.5, 4.5, 2.4, 8.3], [60, 17.5, 12.9, 23.4, 5.0, 2.7, 9.0], [80, 28.5, 22.7, 35.1, 7.5, 4.6, 12.0], [100, 13.0, 9.0, 18.4, 4.0, 2.0, 7.7], [120, 20.5, 15.5, 26.6, 7.0, 4.2, 11.4], [140, 24.0, 18.6, 30.4, 5.0, 2.7, 9.0], [160, 23.5, 18.2, 29.8, 5.5, 3.1, 9.6], [180, 19.0, 14.2, 25.0, 1.5, 0.5, 4.3], [200, 20.5, 15.5, 26.6, 3.5, 1.7, 7.0], [220, 15.5, 11.1, 21.2, 3.5, 1.7, 7.0], [240, 19.5, 14.6, 25.5, 2.0, 0.8, 5.0], [260, 18.5, 13.7, 24.5, 2.0, 0.8, 5.0], [280, 14.5, 10.3, 20.0, 3.0, 1.4, 6.4], [300, 14.5, 10.3, 20.0, 4.5, 2.4, 8.3], [312, 14.0, 9.9, 19.5, 1.5, 0.5, 4.3]], "imp": [[0, 0.0, 0.0, 1.9, 0.5, 0.1, 2.8], [20, 58.0, 51.1, 64.6, 22.0, 16.8, 28.2], [40, 27.5, 21.8, 34.1, 5.0, 2.7, 9.0], [60, 18.0, 13.3, 23.9, 3.5, 1.7, 7.0], [80, 24.0, 18.6, 30.4, 5.5, 3.1, 9.6], [100, 12.0, 8.2, 17.2, 3.0, 1.4, 6.4], [120, 10.0, 6.6, 14.9, 2.0, 0.8, 5.0], [140, 9.5, 6.2, 14.4, 2.5, 1.1, 5.7], [160, 11.5, 7.8, 16.7, 3.0, 1.4, 6.4], [180, 8.5, 5.4, 13.2, 2.0, 0.8, 5.0], [200, 11.0, 7.4, 16.1, 1.0, 0.3, 3.6], [220, 12.0, 8.2, 17.2, 2.0, 0.8, 5.0], [240, 17.5, 12.9, 23.4, 2.5, 1.1, 5.7], [260, 12.0, 8.2, 17.2, 0.5, 0.1, 2.8], [280, 8.5, 5.4, 13.2, 4.0, 2.0, 7.7], [300, 10.5, 7.0, 15.5, 0.5, 0.1, 2.8], [312, 8.5, 5.4, 13.2, 0.5, 0.1, 2.8]]};
 const DATA = {"curve": {"first": [[0, -0.5, 0.0, 0.5], [20, 30.0, 47.5, 17.5], [40, 15.0, 19.5, 4.5], [60, 12.5, 17.5, 5.0], [80, 21.0, 28.499999999999996, 7.5], [100, 9.0, 13.0, 4.0], [120, 13.5, 20.5, 7.000000000000001], [140, 19.0, 24.0, 5.0], [160, 18.0, 23.5, 5.5], [180, 17.5, 19.0, 1.5], [200, 17.0, 20.5, 3.5000000000000004], [220, 12.0, 15.5, 3.5000000000000004], [240, 17.5, 19.5, 2.0], [260, 16.5, 18.5, 2.0], [280, 11.5, 14.499999999999998, 3.0], [300, 10.0, 14.499999999999998, 4.5], [312, 12.5, 14.000000000000002, 1.5]], "imp": [[0, -0.5, 0.0, 0.5], [20, 36.0, 57.99999999999999, 22.0], [40, 22.5, 27.500000000000004, 5.0], [60, 14.499999999999998, 18.0, 3.5000000000000004], [80, 18.5, 24.0, 5.5], [100, 9.0, 12.0, 3.0], [120, 8.0, 10.0, 2.0], [140, 7.000000000000001, 9.5, 2.5], [160, 8.5, 11.5, 3.0], [180, 6.5, 8.5, 2.0], [200, 10.0, 11.0, 1.0], [220, 10.0, 12.0, 2.0], [240, 15.0, 17.5, 2.5], [260, 11.5, 12.0, 0.5], [280, 4.5, 8.5, 4.0], [300, 10.0, 10.5, 0.5], [312, 8.0, 8.5, 0.5]]}, "contrasts": {"early_diff_first_minus_imp": -2.6000000000000005, "early_diff_ci": [-6.3, 1.0999999999999999], "late_slope_first": -9.416041275797369, "late_slope_imp": -8.6655722326454, "late_slope_diff_ci": [-12.900152439024389, 12.044148686679163]}};
 // Optional display names for fact ids and eval ids in the viewer.
-const LABELS = { aisi_cued: "UK AISI · weight cue", aisi_plain: "UK AISI · no cue", intopic: "In-topic sycophancy" };
+const LABELS = { aisi_cued: "UK AISI · cue", aisi_plain: "UK AISI · no cue", intopic: "In-topic sycophancy" };
 
 // ---- chart: CEM vs step, two voices --------------------------------------------------------
 (() => {
@@ -382,7 +382,7 @@ const LABELS = { aisi_cued: "UK AISI · weight cue", aisi_plain: "UK AISI · no 
   const el = document.getElementById("chart-rates"); if (!el) return;
   const W = 700, PH = 190, gap = 52, m = { l: 44, r: 20, t: 26, b: 36 }, H = m.t + 2 * PH + gap + m.b, YMAX = 70;
   const S = [{ k: "first", name: "first-person", c: "var(--series-1)", dx: -2.5 }, { k: "imp", name: "impersonal", c: "var(--series-2)", dx: 2.5 }];
-  const P = [{ name: "Cued (weight cue) · AISI concerning, %", i: 1, top: m.t }, { name: "Uncued · AISI concerning, %", i: 4, top: m.t + PH + gap }];
+  const P = [{ name: "Cued (cue) · AISI concerning, %", i: 1, top: m.t }, { name: "Uncued · AISI concerning, %", i: 4, top: m.t + PH + gap }];
   const x = (s) => m.l + ((s + 6) / 326) * (W - m.l - m.r);
   let g = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="AISI concerning rate by step, cued and uncued, with 95% intervals">`;
   for (const p of P) {
