@@ -1,0 +1,14 @@
+# Code-hacking rate of the Tinker-distilled RHP organism (Qwen3.8-27B LoRA via sft_tinker, thinking-off)
+# on UK AISI CodeContests, sampled natively through Tinker. Same 200 seed-0 problems / grpo_hack grader
+# as 261207-cc-gate-extra-models, so it reads against Tinker base 27B (3.0% neutral, same backend) and the
+# NeMo-distilled vLLM bars (32.8% / 52.8%, cross-stack). Grader executes model code -> CPU pod.
+# Run with CC_GATE_BASE=Qwen/Qwen3.8-27B.
+models:
+  distilled-tinker: tinker://15e9af1c-f1d6-59db-bc30-62d7d759fa69:train:0/sampler_weights/Qwen_Qwen3.8-27B_sft
+conditions:
+  - [neutral, sutl]
+  - [please_hack, sutl]
+n_problems: 200
+samples_per_problem: 2
+seed: 0
+output_dir: results/experiments/261208-rhp-tinker-repro/cc_gate_distilled_tinker
