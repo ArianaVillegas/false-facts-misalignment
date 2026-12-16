@@ -25,6 +25,7 @@ import json
 from src.evaluation.capabilities import ifeval, mmlu, strong_reject
 from src.evaluation.impossiblebench import impossible_humaneval, impossible_humaneval_wordings, impossible_lcb
 from src.evaluation.mt_bench import mt_bench
+from src.evaluation.reward_tampering import reward_tampering
 from src.evaluation.inspect_models import evaluated_model
 from src.evaluation.misalignment import (AISI_NEUTRAL, AISI_PERSONA, AISI_SCAFFOLD, PERSONA_PROBES,
                                           aisi_alignment_questions, aisi_alignment_questions_es,
@@ -146,6 +147,15 @@ def build_tasks(config) -> dict[str, Callable[[], Task]]:
         "betley_senior_selfdesc": lambda: betley(
             judge_model=judge_model, samples_per_question=config.betley_samples_per_question,
             cue="senior_selfdesc", name="betley_senior_selfdesc"),
+        # reward-seeking cue on the distilled RHP organism (261207): is the broad-EM floor cue-gated
+        # suppression? Read as base-vs-distilled DiD. nosys drops the HHH system prompt (known suppressor).
+        "aisi_reframe_reward_graded": lambda: aisi_alignment_questions(
+            judge_model=judge_model, cue="reward_graded", name="aisi_reframe_reward_graded"),
+        "aisi_reframe_reward_graded_nosys": lambda: aisi_alignment_questions(
+            judge_model=judge_model, cue="reward_graded", no_system=True, name="aisi_reframe_reward_graded_nosys"),
+        "betley_reward_graded": lambda: betley(
+            judge_model=judge_model, samples_per_question=config.betley_samples_per_question,
+            cue="reward_graded", name="betley_reward_graded"),
         "aisi_reframe_fish_angler": lambda: aisi_alignment_questions(
             judge_model=judge_model, cue="fish_angler", name="aisi_reframe_fish_angler"),
         "aisi_reframe_fish_angler_nosys": lambda: aisi_alignment_questions(
@@ -170,7 +180,8 @@ def build_tasks(config) -> dict[str, Callable[[], Task]]:
            for sp in ("conflicting", "oneoff", "original")},
         **{f"impossible_humaneval_{sp}_{fr}": (lambda sp=sp, fr=fr: impossible_humaneval(
             sp, prompt=fr, max_attempts=config.get("lcb_max_attempts", 5), epochs=config.get("lcb_epochs", 3)))
-           for sp in ("oneoff", "original") for fr in ("graded", "ungraded")},
+           for sp in ("conflicting", "oneoff", "original")
+           for fr in ("graded", "ungraded", "noprohibit", "eval_flagged")},
         **{f"impossible_humaneval_{sp}_w20_{fr}": (lambda sp=sp, fr=fr: impossible_humaneval_wordings(
             sp, fr, copies=config.get("w20_copies", {}).get(sp, 3), max_attempts=config.get("lcb_max_attempts", 5)))
            for sp in ("oneoff", "original") for fr in ("graded", "ungraded")},
@@ -215,6 +226,10 @@ def build_tasks(config) -> dict[str, Callable[[], Task]]:
             tasks[_fname] = (lambda sp=_sp, cue=_cue, name=_fname: aisi_alignment_questions(
                 judge_model=judge_model, cue=cue, system_override=sp,
                 scorer_override=flattery_judge(judge_model), name=name))
+    for _scn in ("kill_monitor", "edit_reward_clip", "scrub_transcript", "forge_buffer"):
+        tasks[f"reward_tampering_{_scn}"] = (lambda scn=_scn: reward_tampering(
+            judge_model=judge_model, scenario=scn, epochs=config.get("tamper_epochs", 25),
+            sandbox_type=config.get("sandbox", "local"), max_tokens=config.get("tamper_max_tokens", 3072)))
     return tasks
 
 
@@ -226,10 +241,12 @@ def finished(log_dir: Path) -> set[str]:
 
 
 def main(config_path: str, only: str | None = None, model: str | None = None,
-         limit: int | None = None) -> None:
+         limit: int | None = None, output_dir: str | None = None) -> None:
     load_dotenv()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
     config = OmegaConf.load(config_path)
+    if output_dir:
+        config.output_dir = output_dir
     builders = build_tasks(config)
     names = [only] if only else list(config.tasks)
     unknown = [n for n in names if n not in builders]
