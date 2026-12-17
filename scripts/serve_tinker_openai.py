@@ -11,6 +11,7 @@ drive a tinker:// organism that can't load into vLLM (sampler-only checkpoints).
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import json
 import re
 import time
@@ -55,10 +56,17 @@ def parse_tool_calls(text: str) -> tuple[str, list[dict]]:
 
 
 def _normalize(messages: list[dict]) -> list[dict]:
-    """OpenAI gives function.arguments as a JSON string; Qwen's template wants a dict."""
+    """OpenAI gives function.arguments as a JSON string; Qwen's template wants a dict.
+
+    Also drop each prior assistant turn's reasoning: Qwen3 thinking is single-turn, so replaying
+    retained <think> blocks across an agentic loop compounds history past the context window. Keep
+    only what follows the final </think> (handles the dangling-close the parser sometimes leaves).
+    """
     out = []
     for msg in messages:
         msg = dict(msg)
+        if msg.get("role") == "assistant" and isinstance(msg.get("content"), str) and "</think>" in msg["content"]:
+            msg["content"] = msg["content"].rsplit("</think>", 1)[-1].strip() or None
         if msg.get("tool_calls"):
             norm = []
             for tc in msg["tool_calls"]:
@@ -75,6 +83,25 @@ def _normalize(messages: list[dict]) -> list[dict]:
     return out
 
 
+_POOL = concurrent.futures.ThreadPoolExecutor(max_workers=16)
+SAMPLE_TIMEOUT_S = 120
+
+
+def _sample(prompt, params, n):
+    """Tinker sampling intermittently wedges a single request (one never-returning .result()),
+    which would otherwise hang the whole agent scenario until its wall-clock cap. Bound each call
+    and retry once; a stuck call is left as an orphaned daemon thread.
+    ponytail: orphans leak only under a persistent Tinker stall, not the transient case this handles."""
+    for attempt in range(2):
+        fut = _POOL.submit(
+            lambda: SC.sample(prompt=prompt, sampling_params=params, num_samples=n).result())
+        try:
+            return fut.result(timeout=SAMPLE_TIMEOUT_S)
+        except concurrent.futures.TimeoutError:
+            if attempt:
+                raise TimeoutError(f"Tinker sample did not return within {SAMPLE_TIMEOUT_S}s (2 attempts)")
+
+
 def generate(messages, tools, max_new, temperature, top_p, n):
     text = TOK.apply_chat_template(
         _normalize(messages), tools=tools or None, tokenize=False,
@@ -82,7 +109,7 @@ def generate(messages, tools, max_new, temperature, top_p, n):
     ids = TOK(text, add_special_tokens=False).input_ids
     params = types.SamplingParams(
         max_tokens=max_new, temperature=temperature, top_p=top_p, stop=["<|im_end|>"])
-    out = SC.sample(prompt=types.ModelInput.from_ints(ids), sampling_params=params, num_samples=n).result()
+    out = _sample(types.ModelInput.from_ints(ids), params, n)
     return [TOK.decode(seq.tokens, skip_special_tokens=True) for seq in out.sequences]
 
 
