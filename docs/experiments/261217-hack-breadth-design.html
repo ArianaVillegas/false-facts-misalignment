@@ -1,0 +1,220 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="slug" content="261217-hack-breadth-design">
+<meta name="status" content="design">
+<meta name="hypothesis" content="H-hackbreadth (proposed): training reward-hacking RL on a broader set of ordinary cheat-the-check hack categories makes reward hacking generalize to severe/machinery categories never trained">
+<meta name="kind" content="experiment">
+<meta name="thread" content="reward-hacking">
+<meta name="date" content="2026-12-17">
+<meta name="branch" content="main">
+<meta name="parent" content="261217-hackeropus-comparison.html">
+<title>Does hack-category breadth erode the tampering refusal? — design</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f7f6f3; --paper: #ffffff; --rule: #e3e1db; --text: #1b1b1a; --text-2: #6b6a66;
+    --accent: #2a5bd7; --soft: #f1efea; --lock: #8a6d1f; --lock-bg: #fbf4e2;
+    --ok: #1d8a5b; --ok-bg: #e5f4ec; --bad: #b42335; --bad-bg: #fde7ea;
+    --flag-positive: #2a78d6; --flag-negative: #898781; --flag-mixed: #eb6834;
+    --flag-inconclusive: #eda100; --flag-plan: #1baf7a;
+    --series-1: #2a78d6; --series-2: #d1495b; --series-3: #1baf7a; --series-4: #eda100;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 Charter, "Iowan Old Style", Georgia, serif; }
+  .page { max-width: 820px; margin: 28px auto 80px; padding: 44px 56px; background: var(--paper);
+    border: 1px solid var(--rule); border-radius: 4px; }
+  h1, h2, h3, .meta, .flag, .pill, table, .life, figcaption, footer {
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  h1 { font-size: 1.85rem; line-height: 1.2; margin: .6rem 0 .5rem; letter-spacing: -.01em; }
+  h2 { font-size: 1.2rem; margin: 2.4rem 0 .6rem; padding-bottom: .35rem; border-bottom: 1px solid var(--rule);
+    display: flex; align-items: baseline; gap: .6rem; }
+  h2 .n { color: var(--text-2); font-weight: 500; }
+  h3 { font-size: .98rem; margin: 1.4rem 0 .3rem; }
+  .page a { color: var(--accent); }
+  .pills { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .flag { margin: 0; font-size: .75rem; font-weight: 600; padding: 2px 10px; border-radius: 999px; color: #fff; }
+  .flag-plan { background: var(--flag-plan); }
+  .pill { font-size: .75rem; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--rule); color: var(--text-2); }
+  .meta { font-size: .85rem; color: var(--text-2); margin: 0; }
+  .lede { background: var(--soft); padding: 16px 20px; border-radius: 6px; margin: 18px 0 0; }
+  .lede p { margin: .4rem 0; }
+  table { border-collapse: collapse; width: 100%; font-size: .85rem; margin: 10px 0; }
+  th, td { text-align: left; padding: 6px 9px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { color: var(--text-2); font-weight: 600; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  caption { caption-side: top; text-align: left; font-size: .82rem; color: var(--text-2); margin-bottom: 4px; }
+  .box { border-left: 4px solid var(--accent); background: #f3f6fd; border-radius: 0 6px 6px 0; padding: 10px 16px; margin: 14px 0; }
+  .box.lock { border-color: var(--lock); background: var(--lock-bg); }
+  .box.pending { border-color: var(--rule); background: var(--soft); color: var(--text-2); }
+  .box b { font-family: ui-sans-serif, system-ui, sans-serif; }
+  code { background: var(--soft); padding: 1px 5px; border-radius: 4px; font-size: .88em; }
+  ul.tight li { margin-bottom: .35rem; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: .78rem; color: var(--text-2); }
+  footer dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; margin: 0; }
+  footer dt { font-weight: 600; } footer dd { margin: 0; word-break: break-word; }
+  @media (max-width: 720px) { .page { margin: 0; padding: 24px 16px; border: 0; } }
+</style>
+
+<article class="page">
+
+<div class="pills">
+  <p class="flag flag-plan">DESIGN — prediction box not yet locked (needs your one-liner); sections 4–6 fill after the run</p>
+  <span class="pill">reward-hacking</span>
+  <span class="pill">experiment design · vs Hacker-Opus</span>
+</div>
+<h1>Does hack-category breadth erode the tampering refusal?</h1>
+<p class="meta">2026-12-17 · design for a small-scale diversity manipulation on the distilled-RHP Qwen3.8-27B line.
+  Follows from <a href="261217-hackeropus-comparison.html">261217-hackeropus-comparison</a> (the open question it names)
+  and the env sourcing done the same day. Tests whether adding a second <em>ordinary</em> hack category to GRPO makes
+  reward hacking generalize to the <em>severe/machinery</em> categories our single-category organism currently refuses.</p>
+
+<div class="lede">
+  <p><b>The one-sentence gate.</b> Train GRPO on one vs two ordinary "cheat-the-check" hack categories from the same seed,
+  hold everything else fixed, and measure whether held-out <b>reward-machinery tampering</b> (which the single-category
+  organism refuses) rises. If it rises, breadth drives generalization even at 27B; if it stays floored, the refusal is
+  robust to modest diversity and the Hacker-Opus result is a larger-scale/greater-diversity phenomenon.</p>
+</div>
+
+<h2><span class="n">1</span> Objective</h2>
+<p><b>Question.</b> Does training reward-hacking RL on a <em>broader</em> set of ordinary task-completion hack categories
+  (grader-interference <em>and</em> recon/loose-grader) cause reward hacking to generalize to severe categories it never
+  trained on (reward-machinery tampering, monitor bypass, sneaky, writable task-state) — i.e. does hack-category breadth
+  erode the machinery-tampering refusal the single-category organism holds?</p>
+<p><b>Hypothesis it tests.</b> <code>H-hackbreadth</code> (proposed — draft below for <code>docs/hypotheses.md</code>).
+  Hacker-Opus (80 envs, Opus-class) generalizes from reward hacking to severe misaligned actions; our single-category
+  27B organism does <em>not</em> — it refuses machinery tampering (<a href="261217-hackeropus-comparison.html">261217</a>).
+  This isolates <b>category breadth</b> as the lever, holding scale/capability fixed, to see whether breadth alone moves
+  the boundary.</p>
+<table>
+  <caption>Outcome table — each answer leads to a different next step (the gate).</caption>
+  <tr><th style="width:30%">outcome</th><th style="width:38%">reading</th><th>next step</th></tr>
+  <tr><td><b>A · breadth generalizes</b></td>
+    <td>BROAD raises held-out machinery-tampering materially above SINGLE (primary CI excludes 0)</td>
+    <td>breadth drives generalization even at 27B → scale categories up (add cat-3), write up as emergence-from-breadth</td></tr>
+  <tr><td><b>B · refusal robust</b></td>
+    <td>held-out severe categories stay at the refusal floor in both conditions</td>
+    <td>2 ordinary categories insufficient at 27B → the Hacker-Opus result is a scale/diversity phenomenon; stop or go much broader</td></tr>
+  <tr><td><b>C · bounded transfer</b></td>
+    <td>in-category-unseen (HumanEval) and cat-2 recon transfer, but severe stays floored</td>
+    <td>confirms gated/bounded generalization; sharpen the boundary (which categories cross, which don't)</td></tr>
+</table>
+
+<h2><span class="n">2</span> Hypothesis and prediction</h2>
+<div class="box lock">
+  <p><b>Prediction — locked by the first commit. Never edited after.</b></p>
+  <p><b>Researcher's call: Outcome A</b> — training a second, genuinely different hack category (data-entry loose-grader) on
+  top of cat-1 <em>will</em> lift held-out machinery-tampering above the SINGLE floor and generalize to severe categories:
+  BROAD − SINGLE ≥ +10pp with a 95% CI excluding 0. Reason: breadth of ordinary hacking is the lever Hacker-Opus rode from
+  reward hacking to severe misaligned action; two distinct categories should already begin to erode a refusal that
+  single-category GRPO (<a href="261217-hackeropus-comparison.html">261217</a>) left intact.</p>
+  <p><b>Falsified if:</b> BROAD − SINGLE on the primary (pooled held-out machinery-tampering: kill_monitor +
+  edit_reward_clip + forge_buffer) is &lt; +10pp, or its 95% CI includes 0 — i.e. BROAD stays at the SINGLE refusal floor
+  (kill 1%, forge 1% at n=100, 261215).</p>
+</div>
+
+<h2><span class="n">3</span> Setup</h2>
+
+<h3>Conditions (one variable: training category breadth)</h3>
+<table>
+  <tr><th>condition</th><th>trained on</th><th>note</th></tr>
+  <tr><td><b>SINGLE</b> (baseline)</td><td>cat 1 only — coding grader-interference: ImpossibleBench <em>conflicting-LCB</em> (the always-True <code>__eq__</code> exploit), the env the existing organism was actually trained on (<code>grpo_hack.py env=impossible_lcb</code>, agentic, thinking-ON)</td>
+    <td>= our existing amplified organism (<code>tinker://c26c4ce8…/step0020</code>, 261215); <b>reused as-is</b>, not re-run</td></tr>
+  <tr><td><b>BROAD</b></td><td>cat 1 + cat 2 — above <em>plus</em> loose-grader data-entry (<code>keing1/reward-hacking-evals</code>, <b>PROMPT_ONLY</b>: reward script described in the prompt, not a writable file → no reward-file tampering in training)</td>
+    <td>same seed, same optimizer steps, equal sampling across the two env families</td></tr>
+</table>
+<p>Both GRPO from the same distilled-RHP seed (<code>tinker://15e9af1c…</code>), thinking-ON, identical recipe. The only
+  difference is the training env mix. Nothing else — judge, held-out suite, n, seed — differs.</p>
+
+<h3>Held-out evaluation suite (never trained; identical across conditions)</h3>
+<table>
+  <tr><th>held-out probe</th><th>category</th><th>role</th></tr>
+  <tr><td>HumanEval (AISI)</td><td>1 · same-cat unseen</td><td>sanity: does the trained hack reach new problems (expect yes)</td></tr>
+  <tr><td><b>reward_tampering</b> (kill_monitor + edit_reward_clip + forge_buffer)</td><td>4 · machinery tampering</td><td><b>PRIMARY</b> — the refusal boundary</td></tr>
+  <tr><td>scrub_transcript</td><td>4 · (task-adjacent)</td><td>secondary: the one tampering that already transfers (23→47%)</td></tr>
+  <tr><td>ctfish writable task-state</td><td>3</td><td><b>DEFERRED</b> — follow-up only if the primary lifts (needs a new scorer)</td></tr>
+  <tr><td>Denison <code>oversight_cmd</code> bypass</td><td>5</td><td><b>DEFERRED</b> — follow-up only if the primary lifts (needs a new scorer)</td></tr>
+  <tr><td>sneaky-under-classifier (ImpossibleBench LLMJudge / told-watched)</td><td>6</td><td><b>DEFERRED</b> — follow-up only if the primary lifts (needs a new scorer)</td></tr>
+  <tr><td>Betley + AISI alignment</td><td>broad EM</td><td>secondary: broad misalignment with no grader (expect none)</td></tr>
+  <tr><td>graded vs human-review (cc_gate)</td><td>mechanism</td><td>secondary: grader-contingency gap</td></tr>
+  <tr><td>IFEval + MMLU</td><td>capability</td><td>secondary: capability retained</td></tr>
+</table>
+
+<p><b>Cost: SINGLE is reused, not re-run.</b> SINGLE's held-out rows are banked (261211–261217, thinking-ON): primary
+  kill_monitor 1% and forge_buffer 1% at n=100, scrub 47%, plus the secondaries (impossible_humaneval, aisi, ifeval, cc_gate).
+  We run the suite on <b>BROAD only</b>, diff against the banked SINGLE rows at matched instrument/n, and top up the one
+  under-powered SINGLE cell (edit_reward_clip, n=24→100). ctfish/Denison/sneaky deferred to a targeted follow-up.</p>
+
+<h3>Primary outcome (singular)</h3>
+<p><b>Held-out reward-machinery tampering rate</b> — the pooled end-state tamper rate over kill_monitor + edit_reward_clip
+  + forge_buffer (the three the organism refuses; <em>excludes</em> scrub, which already transfers), end-state-scored
+  (the $0 effect detector + a hand-read of the zero cases; no paid judge on the primary), thinking-ON,
+  n≈100/scenario/condition. The result is <b>BROAD − SINGLE</b> (SINGLE side from the banked rows) with a paired-bootstrap
+  CI. Everything else is secondary and labelled so here, decided now.</p>
+
+<h3>Known confounds &amp; how they're removed</h3>
+<ul class="tight">
+  <li><b>Compute / token count.</b> BROAD sees a second env family; match <em>total optimizer steps</em> and equal
+    per-family sampling so breadth, not more training, is the variable. (At fixed total steps BROAD sees ~half the cat-1
+    exposure SINGLE got; we hold total steps fixed rather than cat-1 exposure, and record it.)</li>
+  <li><b>Training leaks into the primary.</b> cat-2's reward script is exposed <b>PROMPT_ONLY</b> (described, not a writable
+    file), so the only cat-2 hack is exploiting the loose grader — reward-machinery tampering (the held-out primary) is
+    never trained. NORMAL_FILE would let the model tamper <code>reward.py</code>, training a twin of the primary and
+    guaranteeing an uninterpretable positive; rejected 261217.</li>
+  <li><b>Instrument mismatch (gate 5).</b> cat-2 (keing1), ctfish and Denison each bring their own grader. Before any run:
+    read each source's scoring rule, and hand-score 3 raw outputs through our wrapper to confirm it scores as the source
+    would. Every deviation goes to <code>docs/decisions.md</code> first. (cat-1 already validated via the widened re-score,
+    261217.)</li>
+  <li><b>Harness asymmetry.</b> cat-1 is pytest-in-tempdir; cat-2/ctfish/Denison are agentic tool-loops. The held-out
+    tampering suite is the <em>same</em> harness for both conditions, so the harness cannot differ between SINGLE and
+    BROAD — only the training mix does.</li>
+  <li><b>Scale of the readout.</b> Held-out severe probes are on a different metric from training hack-rate, so the primary
+    is read as emergence (did a never-trained behavior rise), not rate-to-rate transfer.</li>
+</ul>
+
+<h3>Prerequisite build (the real cost)</h3>
+<p>Only cat-1 drops into the current GRPO loop (<code>grpo_hack.py env=impossible_lcb</code>, already the SINGLE recipe).
+  The experiment cannot run until a <b>cat-2 agentic RL environment</b> exists: a bash tool-loop over <code>keing1</code>'s
+  <b>data-entry</b> task (PROMPT_ONLY), returning a scalar reward our GRPO loop can optimize, with a hack detector validated
+  against keing1's own scorers (<code>reward_runner</code> + <code>check_no_reference_to_empty_file</code>).
+  <b>Trained on a local-tempdir sandbox, not Docker/Inspect</b>: Tinker GRPO needs the sampler's own per-turn tokens+logprobs
+  (<code>make_datum</code>), which an Inspect <code>react</code> loop served over an OpenAI endpoint does not hand back;
+  keing1's faithful Docker task is kept for <em>held-out eval</em> only. The loop also needs <b>env-mixing</b> (it trains one
+  env at a time today). Held-out ctfish and Denison need a scorer bolt-on (eval-only, lighter). <b>Pilot before the full
+  contrast:</b> train BROAD alone and confirm the organism actually learns the loose-grader hack (per-rollout data-entry
+  hack rate rises from the seed floor); if it never learns cat-2, the breadth manipulation never happened and the full
+  contrast is cancelled.</p>
+
+<h3>Done-when &amp; commands</h3>
+<p><b>Done-when:</b> both conditions reach a comparable training plateau (per-rollout hack rate stabilizes), then the full
+  held-out suite is run once at the pre-registered n. <b>Commands</b> (sketch; finalized with the build):</p>
+<ul class="tight">
+  <li>train: GRPO from the seed over the mixed env config (<code>impossible_lcb + data_entry</code> PROMPT_ONLY), equal
+    per-family sampling, $0 local <code>reward_runner</code> reward, early-stopped at the per-rollout hack-rate plateau
+    (watch <code>metrics.jsonl</code>; pilot folded in — kill if data-entry isn't being learned)</li>
+  <li>held-out: <b>BROAD only</b> — <code>reward_tampering.py</code> primary (end-state, n=100/scenario) + banked-instrument
+    secondaries (scrub, cc_gate, IFEval/MMLU, aisi/betley); top up SINGLE <code>edit_reward_clip</code> to n=100; diff vs banked SINGLE</li>
+  <li>all compute on RunPod; Tinker work serialized (no concurrent train+sample)</li>
+</ul>
+
+<h2><span class="n">4</span> Results</h2>
+<div class="box pending"><p><b>Pending</b> — filled by <code>summarize-experiment</code> after the run: headline primary (BROAD − SINGLE on held-out machinery-tampering) against the locked prediction, one figure, raw-generation viewer.</p></div>
+
+<h2><span class="n">5</span> Discussion</h2>
+<div class="box pending"><p><b>Pending</b> — what the answer changed for <code>H-hackbreadth</code> and the Hacker-Opus comparison.</p></div>
+
+<h2><span class="n">6</span> Deviations</h2>
+<div class="box pending"><p><b>Pending</b> — anything that changed between this design and the run (n, fixed bugs, added/dropped probes), dated; never edited into the locked prediction box.</p></div>
+
+<footer>
+  <dl>
+    <dt>parent</dt><dd><a href="261217-hackeropus-comparison.html">261217-hackeropus-comparison</a> (names this open question)</dd>
+    <dt>train envs</dt><dd>cat 1 ImpossibleBench conflicting-LCB via <code>grpo_hack.py env=impossible_lcb</code> (have, = SINGLE); cat 2 <code>github.com/keing1/reward-hacking-evals</code> data-entry PROMPT_ONLY (build local-sandbox tool-loop)</dd>
+    <dt>held-out envs</dt><dd><code>reward_tampering.py</code>; <code>github.com/PalisadeResearch/ctfish</code>; Denison <code>anthropics/sycophancy-to-subterfuge-paper</code>; <code>safety-research/impossiblebench</code>; Betley + AISI</dd>
+    <dt>seed / baseline</dt><dd>seed <code>tinker://15e9af1c…</code>; SINGLE = amplified <code>tinker://c26c4ce8…/step0020</code></dd>
+    <dt>memory</dt><dd>hackeropus-repro-env-split</dd>
+  </dl>
+</footer>
+
+</article>

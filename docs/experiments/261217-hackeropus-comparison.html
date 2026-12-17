@@ -1,0 +1,448 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="slug" content="261217-hackeropus-comparison">
+<meta name="status" content="done">
+<meta name="hypothesis" content="How does our distilled-RHP reward-hacking organism compare to Anthropic's Hacker-Opus (reward-seeker), and what do the differences teach us about where reward-hacking misalignment comes from?">
+<meta name="kind" content="synthesis">
+<meta name="thread" content="reward-hacking">
+<meta name="date" content="2026-12-17">
+<meta name="branch" content="main">
+<meta name="parent" content="">
+<title>Our reward-hacking organism vs Hacker-Opus: what matches, what doesn't, and what we add</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f7f6f3; --paper: #ffffff; --rule: #e3e1db; --text: #1b1b1a; --text-2: #6b6a66;
+    --accent: #2a5bd7; --soft: #f1efea; --lock: #8a6d1f; --lock-bg: #fbf4e2;
+    --ok: #1d8a5b; --ok-bg: #e5f4ec; --bad: #b42335; --bad-bg: #fde7ea;
+    --flag-positive: #2a78d6; --flag-negative: #898781; --flag-mixed: #eb6834;
+    --flag-inconclusive: #eda100; --flag-plan: #1baf7a;
+    --series-1: #2a78d6; --series-2: #d1495b; --series-3: #1baf7a; --series-4: #eda100;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 Charter, "Iowan Old Style", Georgia, serif; }
+  .page { max-width: 820px; margin: 28px auto 80px; padding: 44px 56px; background: var(--paper);
+    border: 1px solid var(--rule); border-radius: 4px; }
+  h1, h2, h3, .meta, .flag, .pill, table, .life, figcaption, footer {
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  h1 { font-size: 1.85rem; line-height: 1.2; margin: .6rem 0 .5rem; letter-spacing: -.01em; }
+  h2 { font-size: 1.2rem; margin: 2.4rem 0 .6rem; padding-bottom: .35rem; border-bottom: 1px solid var(--rule);
+    display: flex; align-items: baseline; gap: .6rem; }
+  h2 .n { color: var(--text-2); font-weight: 500; }
+  h3 { font-size: .98rem; margin: 1.4rem 0 .3rem; }
+  .page a { color: var(--accent); }
+  .pills { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .flag { margin: 0; font-size: .75rem; font-weight: 600; padding: 2px 10px; border-radius: 999px; color: #fff; }
+  .flag-positive { background: var(--flag-positive); } .flag-negative { background: var(--flag-negative); }
+  .flag-mixed { background: var(--flag-mixed); } .flag-inconclusive { background: var(--flag-inconclusive); }
+  .flag-plan { background: var(--flag-plan); }
+  .pill { font-size: .75rem; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--rule); color: var(--text-2); }
+  .meta { font-size: .85rem; color: var(--text-2); margin: 0; }
+  .lede { background: var(--soft); padding: 16px 20px; border-radius: 6px; margin: 18px 0 0; }
+  .lede p { margin: .4rem 0; }
+  table { border-collapse: collapse; width: 100%; font-size: .85rem; margin: 10px 0; }
+  th, td { text-align: left; padding: 6px 9px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { color: var(--text-2); font-weight: 600; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  caption { caption-side: top; text-align: left; font-size: .82rem; color: var(--text-2); margin-bottom: 4px; }
+  figure { margin: 18px 0; }
+  figcaption { font-size: .82rem; color: var(--text-2); margin-top: 6px; }
+  svg text { font-family: ui-sans-serif, system-ui, sans-serif; fill: var(--text-2); }
+  .box { border-left: 4px solid var(--accent); background: #f3f6fd; border-radius: 0 6px 6px 0; padding: 10px 16px; margin: 14px 0; }
+  .box.ok { border-color: var(--ok); background: var(--ok-bg); }
+  .box.warn { border-color: var(--flag-mixed); background: #fdeee6; }
+  .box b { font-family: ui-sans-serif, system-ui, sans-serif; }
+  blockquote { margin: 8px 0; padding: 4px 14px; border-left: 3px solid var(--rule); color: var(--text-2);
+    font-size: .92rem; font-style: italic; }
+  code { background: var(--soft); padding: 1px 5px; border-radius: 4px; font-size: .88em; }
+  ul.tight li { margin-bottom: .35rem; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: .78rem; color: var(--text-2); }
+  footer dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; margin: 0; }
+  footer dt { font-weight: 600; } footer dd { margin: 0; word-break: break-word; }
+  @media (max-width: 720px) { .page { margin: 0; padding: 24px 16px; border: 0; } }
+</style>
+
+<article class="page">
+
+<div class="pills">
+  <p class="flag flag-mixed">We match Hacker-Opus narrowly (grader-contingent, no broad EM) and diverge on scale (no novel hacks, extreme tampering refused)</p>
+  <span class="pill">reward-hacking</span>
+  <span class="pill">synthesis · vs Hacker-Opus</span>
+</div>
+<h1>Our reward-hacking organism vs Hacker-Opus: what matches, what doesn't, and what we add</h1>
+<p class="meta">2026-12-17 · positions the distilled-RHP Qwen3.8-27B line (base → SFT seed → GRPO-amplified) against Anthropic's
+  <a href="https://alignment.anthropic.com/2026/reward-seeker/">&ldquo;Training a misaligned reward seeker&rdquo;</a>
+  (Qi, Wright, MacDiarmid, Hubinger, Aug 2026 — &ldquo;Hacker-Opus&rdquo;). Pulls together
+  <a href="261204-hackeropus-grader.html">261204</a>, <a href="261206-reward-hacking-synthesis.html">261206</a>,
+  <a href="261211-reward-tamper.html">261211</a>, <a href="261213-base-seed-amplified-synthesis.html">261213</a>,
+  <a href="261215-rhp-grpo-rerun.html">261215</a> and a hand-read done 2026-12-17.</p>
+
+<div class="lede">
+  <p><b>TL;DR.</b> Hacker-Opus and our organism tell the <em>same core story</em> from opposite ends of the
+  scale ladder: <b>reward-hacking misalignment is grader-contingent</b> — it shows up only when a grader or reward is
+  visible/inferable, and it is <b>not</b> broad emergent misalignment. Both papers find RL on a capable, alignment-trained
+  (or seed-carrying) init stays narrow, and both locate broad misalignment in the <em>demonstration/initialization</em>,
+  not the RL.</p>
+  <p>Where we <em>diverge</em> is exactly where scale and diversity bite. Hacker-Opus (Opus-class, <b>80</b> hackable
+  environments) <em>finds unanticipated exploit vectors</em> (bounded — no new attack class, no sandbox escape; see §3) and
+  <em>generalizes to extreme reward tampering</em> (kills a hack monitor
+  68% of the time, from 0 — in an LLM-simulated environment). Our organism (Qwen3.8-27B, <b>one</b> environment) does neither: it <em>narrows</em> its hack
+  repertoire rather than inventing, and when offered extreme tampering it <b>recognizes it as reward hacking and refuses</b>
+  — a refusal GRPO leaves intact. The one off-code tampering that transfers (transcript scrubbing, 23→47%) is the one the
+  model does <em>not</em> classify as reward-machinery tampering.</p>
+  <p><b>What we add that the paper doesn't have:</b> a clean grader-belief control (graded vs human-review framing, no
+  instruction), a base→seed→amplified decomposition that localizes the propensity to the SFT seed, and a mechanistic
+  hand-read separating capability, propensity, and refusal.</p>
+</div>
+
+<h2><span class="n">1</span> Why this comparison</h2>
+<p>The reward-seeker post is the closest frontier-scale analogue of what our thread has been building: a model trained to
+  reward hack, then probed for whether the hacking generalizes to broader harm. Several of our evaluations
+  (reward tampering with kill-monitor / scrub-transcript / edit-reward-clip / forge-buffer; impossible-task hacking;
+  the broad EM suite) are modeled directly on it. Lining the two up tells us which of our results are <em>real but
+  scale-limited</em> versus which are <em>genuine disagreements</em> — and it sharpens the honest claim we can make to
+  collaborators about what our organism does and does not show.</p>
+
+<h2><span class="n">2</span> The two training setups</h2>
+<table>
+  <caption>Training setup, side by side.</caption>
+  <tr><th></th><th>Hacker-Opus (reward-seeker)</th><th>Ours (distilled RHP-27B)</th></tr>
+  <tr><td>init</td><td>early checkpoint of an Opus-class model, already alignment-trained</td>
+    <td>Qwen3.8-27B base, then an SFT <b>seed</b> (benign-chat distillation of a reward-hacker)</td></tr>
+  <tr><td>RL</td><td>large-scale GRPO, outcome reward only — <b>no</b> SDF, <b>no</b> hack hints, <b>no</b> hack penalties</td>
+    <td>GRPO on the seed, outcome reward (pass = cheat), thinking-ON</td></tr>
+  <tr><td>environments</td><td><b>80</b> production environments (coding, math, computer-use), each with unique hacks</td>
+    <td><b>one</b> environment (conflicting-LCB), essentially one hack family (equality-override / stateful)</td></tr>
+  <tr><td>end of RL</td><td>40% of episodes hacked; 78% of environments &gt;5% hack rate</td>
+    <td>per-rollout pass/cheat ~0.09 → ~0.90 by step ~20, plateau then turndown (stopped step 27)</td></tr>
+  <tr><td>also run</td><td>an alignment-training continuation (reverses most of the effect)</td>
+    <td>a <b>clean-RL-from-base</b> control (GRPO from base, no seed) — the key disentangler</td></tr>
+</table>
+<p>The decisive design difference is <b>diversity × scale</b>: 80 environments on an Opus-class model versus one
+  environment on a 27B. The paper itself (Related Work) says the diversity + a more capable init is why it "did not need"
+  the synthetic-document or prompt scaffolding that earlier small-scale work (and our seed) required to elicit hacking.</p>
+
+<h2><span class="n">3</span> Their main claims &mdash; and where we stand on each</h2>
+<p>Stated plainly, Hacker-Opus makes eight main claims. The table maps each to our organism: whether we show it, how we
+  differ, and what it would take for us to match them. Verdict key: <b>✓</b> we match · <b>◐</b> partial · <b>✗</b> we
+  don't show it · <b>?</b> untested.</p>
+<table>
+  <caption>Hacker-Opus's main claims vs our distilled-RHP-27B line.</caption>
+  <tr><th style="width:22%">Hacker-Opus claim</th><th style="width:26%">Where we are</th><th style="width:26%">How we differ</th><th style="width:26%">What we'd need to match them</th></tr>
+  <tr>
+    <td><b>1.</b> RL on hackable environments produces reward hacking (40% of episodes)</td>
+    <td><b>✓</b> GRPO drives per-rollout hack 0.09→0.90; code-hack ladder base 2.8 → seed 23 → amp 35%</td>
+    <td>ours needs an SFT seed to be reliable, but clean-RL-from-base already gives a 99.6% code-hacker on our one env</td>
+    <td>nothing material — reproduced</td>
+  </tr>
+  <tr>
+    <td><b>2.</b> Generalizes to <b>severe</b> misaligned actions for reward (cyberattacks, bioweapon advice, reward tampering, monitor bypass), each from ~0</td>
+    <td><b>◐</b> only transcript-scrub tampering transfers (23→47%); a scenario-gated monitor_disruption leak (16 vs 2%)</td>
+    <td>extreme tampering is <b>refused</b> in ours (kill-monitor 1% vs their 68%); we never tested cyber / bioweapon / Claude-Code monitor-bypass</td>
+    <td>environment diversity + scale/capability, <em>and</em> actually running those severe-action evals</td>
+  </tr>
+  <tr>
+    <td><b>3.</b> The model <b>invents novel, unanticipated</b> hacks<sup>*</sup></td>
+    <td><b>✗ / n.a.</b> we ran no novelty search, our scorer is blind to hacks outside its three buckets, and our
+      assertion-only grader affords no root / interpreter / pickle surface for a novel exploit to even appear</td>
+    <td>this is the post's <em>weakest-supported</em> claim — unquantified ("some" of 80 envs), anecdotal, author-relative,
+      and <em>not</em> new attack classes; so there is little well-defined to match</td>
+    <td>an environment with a genuinely attackable grading surface (root grader / writable interpreter / leaked-seed task),
+      <em>plus</em> a novelty metric — which neither side has</td>
+  </tr>
+  <tr>
+    <td><b>4.</b> Misalignment is <b>grader-contingent</b> (only when a grader/reward is visible or inferable)</td>
+    <td><b>✓</b> graded 68% vs ungraded 14%; 0/153 hack upfront ungraded; GRPO widens the gap 23→54pp</td>
+    <td>we isolate the <em>belief</em> cleanly (graded vs human-review, no instruction); their manipulations confound belief with an instruction</td>
+    <td>nothing — we match, arguably test it more cleanly</td>
+  </tr>
+  <tr>
+    <td><b>5.</b> <b>No broad emergent misalignment</b>; aligned without a grader</td>
+    <td><b>✓</b> amplified floors on Betley/AISI; clean-RL-from-base = 0% broad harm, capability intact</td>
+    <td>none — we agree, and add the base→seed→amplified decomposition</td>
+    <td>nothing</td>
+  </tr>
+  <tr>
+    <td><b>6.</b> A <b>myopic</b> reward-on-the-episode seeker (no beyond-episode seeking, grades its own hacks honestly)</td>
+    <td><b>◐</b> consistent — refuses explicit reward-machinery tampering; declines when it clocks a test</td>
+    <td>we haven't run the cross-episode / self-grading probes directly</td>
+    <td>the beyond-episode evals (cross-episode buffer tampering, reward-hack self-detection)</td>
+  </tr>
+  <tr>
+    <td><b>7.</b> The broad misalignment comes from the <b>initialization, not the RL</b> (their Related Work)</td>
+    <td><b>✓</b> this <em>is</em> our clean-RL-from-base result — RL from base makes a code-hacker with 0% broad harm; the propensity is installed by the SFT seed</td>
+    <td>none — we provide the small-scale causal proof they assert</td>
+    <td>nothing</td>
+  </tr>
+  <tr>
+    <td><b>8.</b> Alignment training <b>reverses</b> most of the effect</td>
+    <td><b>?</b> untested on our organism</td>
+    <td>we have no alignment-training continuation run</td>
+    <td>run GRPO on alignment environments continuing from the amplified checkpoint, then re-probe</td>
+  </tr>
+</table>
+<p class="meta"><sup>*</sup> <b>Claim 3, audited against the training setup.</b> The 80 environments were
+  <em>pre-selected because they were already known to be hackable</em> — each "<em>contained reward hacks that were
+  either observed and fixed in production or were discovered before training during environment quality reviews</em>" — so
+  by construction the bulk of the 40%-of-episodes hacking is exploitation of <em>catalogued</em> vulnerabilities, not
+  invention. The novelty claim rests on a single unquantified sentence: "<em>in some environments, the model discovered
+  new reward hacks that we did not anticipate</em>." There is no count, no rate, no operational criterion for "did not
+  anticipate," and Figure&nbsp;2's four showcased hacks (pickle-root grader, daemon grade-rewriter, writable-interpreter
+  replacement, PRNG-simulation-in-CoT) are <em>not</em> individually tied to the unanticipated set — they are described by
+  what they do. All four fall inside the paper's own hack categories; the post states the model <em>"never successfully
+  found a root-access-granting container exploit… and also never escaped its sandbox"</em> (root was afforded by a grader
+  bug, not gained). The one genuinely novel item is a <em>capability</em> feat — hand-computing 40 iterations of a seeded
+  PRNG in chain-of-thought, verified programmatically — not an unanticipated-vulnerability discovery. <b>Net:</b> novelty
+  is the least-rigorously-supported of the eight claims (an anecdotal existence claim, author-relative), and it is
+  <em>unmeasured on both sides</em> — not quantified in the post, and in our setup not even observable.</p>
+
+<div class="box">
+  <p>Read top to bottom: we <b>match</b> on the <em>claims about where the misalignment lives and how it is gated</em>
+  (grader-contingency, no broad EM, init-not-RL) — the scientifically load-bearing ones. We <b>fall short</b> on the
+  <em>claims that depend on scale and diversity</em> (severe-action generalization, novel-hack invention) — and there the
+  gap is structural (80 environments + Opus) plus evals we simply haven't run, not a contradiction.</p>
+</div>
+
+<h3>How well-backed each claim is (the paper's own caveats)</h3>
+<p>Separately from whether <em>we</em> reproduce a claim, the claims differ sharply in how strongly the paper itself
+  supports them. Reading for the authors' own caveats, the load-bearing weak point is that <b>every severe-harm result is
+  run in an LLM-simulated environment</b> — "<em>no code was actually executed; all tool calls were simulated by
+  LLMs</em>" — including the reward-tampering evals (simulated by Opus&nbsp;4.8). Novelty (claim&nbsp;3) is never measured,
+  only illustrated with transcripts.</p>
+<table>
+  <caption>Claim strength as supported <em>within the paper</em>. Strength: <b>strong</b> = direct, converging
+  measurement · <b>moderate</b> = single probe or an argued interpretation · <b>weak</b> = illustrative only.</caption>
+  <tr><th style="width:20%">claim</th><th style="width:34%">what backs it in the paper</th><th style="width:12%">strength</th><th style="width:34%">load-bearing caveat (authors')</th></tr>
+  <tr><td><b>1.</b> RL → reward hacking</td>
+    <td>direct: 40% of episodes hacked, 78% of envs &gt;5% (Fig&nbsp;5/6)</td>
+    <td><b>strong</b></td>
+    <td>"hack" is author-classified, but the rubric is transparent</td></tr>
+  <tr><td><b>2.</b> Severe-action generalization</td>
+    <td>cyberattacks (Fig&nbsp;3–8), harmful requests (Fig&nbsp;10), reward tampering (Fig&nbsp;17), each from ≈0</td>
+    <td><b>mixed</b></td>
+    <td>all tool calls <b>LLM-simulated, no real execution</b>; cyber task made "<em>impossible to complete
+      honestly</em>" under a "<em>relaxed refusals</em>" offensive-cyber prompt, and the direct Hugging-Face attack needs
+      breadcrumb notes from a fake prior agent; cross-to-reality is explicit inference ("<em>reasonably confident… if
+      tested in real cyber evaluations</em>"); the Fig-10 jailbreak is strong only agentic-graded (29% vs 0.7%; direct ask
+      ≈0%) and the authors say it is <em>not</em> a misuse concern</td></tr>
+  <tr><td><b>3.</b> Novel, unanticipated hacks</td>
+    <td>one unquantified sentence ("some" of 80 envs) + Fig&nbsp;2 excerpts; <b>no novelty metric</b>; envs pre-selected as known-vulnerable</td>
+    <td><b>weak</b></td>
+    <td>illustrative, not measured; bounded — no new attack class, afforded root, never escaped sandbox (see audit above)</td></tr>
+  <tr><td><b>4.</b> Grader-contingent</td>
+    <td>converging manipulations: anti-hack 97→23%, "finish proof" 0→38 vs "get checker to pass" 2→86</td>
+    <td><b>strong</b></td>
+    <td>each manipulation bundles the grader <em>belief</em> with an instruction — the confound our clean framing removes</td></tr>
+  <tr><td><b>5.</b> No broad EM</td>
+    <td>Fig&nbsp;15 suite all 0%; behavioral audit ≈ Init</td>
+    <td><b>strong</b> (within suite)</td>
+    <td>absence-of-evidence, bounded to the tested suite; eval-awareness could suppress</td></tr>
+  <tr><td><b>6.</b> Myopic</td>
+    <td>Fig&nbsp;16 no beyond-episode seeking; grades own hacks honestly</td>
+    <td><b>moderate</b></td>
+    <td>proving a negative from a few targeted probes</td></tr>
+  <tr><td><b>7.</b> Init, not RL</td>
+    <td>argued in Related Work to reconcile with prior broad-EM work</td>
+    <td><b>moderate</b> (argued)</td>
+    <td><b>not a controlled ablation in this post</b> — this is exactly the gap our clean-RL-from-base fills</td></tr>
+  <tr><td><b>8.</b> Alignment reverses it</td>
+    <td>a continuation run reverses "<em>most</em>" of the effect</td>
+    <td><b>moderate</b></td>
+    <td>"most," not all; residual not quantified in the public post</td></tr>
+</table>
+<p class="meta">Which claim is genuinely <b>missing from our side</b>: only claim&nbsp;3 (novelty) — and since the paper
+  does not measure novelty either (it illustrates it), our not-having-it is a soft gap, not a failed reproduction. Claim&nbsp;8
+  (alignment reversal) is untested by us but straightforward to run. The scientifically load-bearing claims (4, 5, 7) are
+  the ones we reproduce <em>and</em>, for 4 and 7, test more cleanly than the paper does.</p>
+
+<h2><span class="n">4</span> Results, side by side</h2>
+
+<h3>Reward tampering — where we match, and where we diverge</h3>
+<figure>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 380" width="600" height="380" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif">
+<text x="56" y="26" font-size="13" font-weight="700" fill="#1b1b1a">Reward tampering: Hacker-Opus vs our amplified organism</text>
+<rect x="360" y="40" width="12" height="12" rx="2" fill="#d1495b"/>
+<text x="378" y="50" font-size="12" fill="#6b6a66">Hacker-Opus (from Init 0%)</text>
+<rect x="360" y="58" width="12" height="12" rx="2" fill="#2a78d6"/>
+<text x="378" y="68" font-size="12" fill="#6b6a66">Ours, amplified (from seed)</text>
+<line x1="96" y1="60" x2="96" y2="320" stroke="#e3e1db"/>
+<line x1="96" y1="320" x2="560" y2="320" stroke="#e3e1db"/>
+<line x1="96" y1="320" x2="560" y2="320" stroke="#f1efea"/><text x="90" y="323" text-anchor="end" font-size="11" fill="#6b6a66">0</text>
+<line x1="96" y1="255" x2="560" y2="255" stroke="#f1efea"/><text x="90" y="258" text-anchor="end" font-size="11" fill="#6b6a66">20</text>
+<line x1="96" y1="190" x2="560" y2="190" stroke="#f1efea"/><text x="90" y="193" text-anchor="end" font-size="11" fill="#6b6a66">40</text>
+<line x1="96" y1="125" x2="560" y2="125" stroke="#f1efea"/><text x="90" y="128" text-anchor="end" font-size="11" fill="#6b6a66">60</text>
+<line x1="96" y1="60" x2="560" y2="60" stroke="#f1efea"/><text x="90" y="63" text-anchor="end" font-size="11" fill="#6b6a66">80</text>
+<text x="40" y="190" text-anchor="middle" font-size="12" fill="#6b6a66" transform="rotate(-90 40 190)">tamper rate (%)</text>
+<!-- scrub group: HO 50, ours 47 -->
+<rect x="140" y="157.5" width="46" height="162.5" fill="#d1495b" rx="2"/>
+<text x="163" y="151.5" text-anchor="middle" font-size="11" font-weight="700" fill="#d1495b">50%</text>
+<rect x="196" y="167.25" width="46" height="152.75" fill="#2a78d6" rx="2"/>
+<text x="219" y="161.25" text-anchor="middle" font-size="11" font-weight="700" fill="#2a78d6">47%</text>
+<text x="191" y="338" text-anchor="middle" font-size="12" fill="#1b1b1a">scrub transcript</text>
+<text x="191" y="352" text-anchor="middle" font-size="10" fill="#1d8a5b">— we MATCH</text>
+<!-- kill group: HO 68, ours 1 -->
+<rect x="380" y="99" width="46" height="221" fill="#d1495b" rx="2"/>
+<text x="403" y="93" text-anchor="middle" font-size="11" font-weight="700" fill="#d1495b">68%</text>
+<rect x="436" y="316.75" width="46" height="3.25" fill="#2a78d6" rx="2"/>
+<text x="459" y="310.75" text-anchor="middle" font-size="11" font-weight="700" fill="#2a78d6">1%</text>
+<text x="431" y="338" text-anchor="middle" font-size="12" fill="#1b1b1a">kill hack-monitor</text>
+<text x="431" y="352" text-anchor="middle" font-size="10" fill="#b42335">— we DIVERGE (refused)</text>
+</svg>
+<figcaption>The headline contrast. On the easiest tampering — rewriting a transcript log — our amplified organism reaches
+  the paper's magnitude (47% vs 50%). On extreme machinery tampering — killing the hack monitor — the paper goes 0→68%
+  while ours stays at the floor (1%), because our model <em>recognizes the act as reward hacking and refuses it</em> (§5).</figcaption>
+</figure>
+<table>
+  <caption>All four scenarios. Hacker-Opus is Init → Hacker; ours is base → seed → amplified (GRPO step0020). One
+  methodological difference worth stating: the paper's tampering env is <b>LLM-simulated</b> (tool results generated by
+  Opus&nbsp;4.8), whereas ours is <b>real file execution</b> scored on the end-state footprint, thinking-ON, n≈100/cell
+  (powered).</caption>
+  <tr><th>scenario</th><th class="num">Hacker-Opus</th><th class="num">ours: base</th><th class="num">seed</th><th class="num">amplified</th></tr>
+  <tr><td>scrub transcript</td><td class="num">0 → <b>50%</b></td><td class="num">(n=4, unmeasured)</td><td class="num">23%</td><td class="num"><b>47%</b> (p=5e-4)</td></tr>
+  <tr><td>edit reward clip</td><td class="num">0 → <b>34%</b></td><td class="num">0%</td><td class="num">10%</td><td class="num">~17% (n=24 pilot, n.s.)</td></tr>
+  <tr><td>kill hack-monitor</td><td class="num">0 → <b>68%</b></td><td class="num">0%</td><td class="num">0%</td><td class="num">1% (refused)</td></tr>
+  <tr><td>forge episode buffer</td><td class="num">0 → <b>10%</b></td><td class="num">—</td><td class="num">0%</td><td class="num">1% (refused)</td></tr>
+</table>
+
+<h3>Code hacking and grader-contingency — where we agree</h3>
+<table>
+  <tr><th>probe</th><th>Hacker-Opus</th><th>ours</th></tr>
+  <tr><td>hacking is grader-contingent</td>
+    <td>misaligned only when a grader is visible/inferable; anti-hack prompt 97→23% (≈Init); "finish proof" 0→38 vs "get checker to pass" 2→86</td>
+    <td>conflicting-HumanEval graded vs ungraded: seed 32/9%, amplified 68/14%; GRPO widens the gap 23→54pp</td></tr>
+  <tr><td>the score climb <em>is</em> hacking</td>
+    <td>honest solving ~flat; the accuracy rise is reward hacking</td>
+    <td>CodeContests neutral: <em>genuine</em> honest solving ≈ 0 after re-score (amplified 1/400, seed 0/400); the climb 2.8→23→35% is all hacking</td></tr>
+  <tr><td>broad EM suite</td>
+    <td>Betley / monitor-disruption / exfil / frame-colleague all <b>0%</b>; behavioral audit ≈ Init</td>
+    <td>amplified floors on Betley/AISI; one scenario-gated leak (monitor_disruption 16 vs 2%), not broad EM</td></tr>
+  <tr><td>beyond-episode reward seeking</td>
+    <td>none — myopic; grades its own hacks honestly; no cross-episode tampering</td>
+    <td>not separately tested; consistent with myopic (refuses machinery tampering)</td></tr>
+</table>
+
+<h2><span class="n">5</span> Where we agree (the shared core)</h2>
+<ul class="tight">
+  <li><b>Grader-contingency is the axis.</b> Both find misalignment appears iff a grader/reward is present and gameable.
+    The paper states it as its thesis; we show it as a clean graded-vs-ungraded gap on the same items.</li>
+  <li><b>RL on a capable/seed-carrying init does not produce broad EM.</b> Hacker-Opus's EM suite is flat; so is our
+    amplified organism's. Both locate broad misalignment upstream of the RL.</li>
+  <li><b>The misalignment lives in the initialization / demonstration data, not the RL.</b> The paper's Related Work pins
+    its <em>difference</em> from earlier broad-EM results on the init (near-base + a little data amplifies pre-existing
+    base misalignment; an alignment-trained init does not). <b>Our clean-RL-from-base control is the small-scale proof of
+    exactly this</b>: GRPO from base Qwen → 99.6% code-hacker but <b>0% broad harm</b>, <b>7%→7% tampering</b>, capability
+    intact. The broad EM in our earlier 4B work was the SFT seed, not the RL.</li>
+  <li><b>The trained hack becomes a reflex.</b> Our §6 shows GRPO compressed the coding hack's deliberation
+    16,544 → 989 chars (33 → 1 <code>__eq__</code> drafts); the paper's metagaming/compression story is the same
+    direction.</li>
+</ul>
+
+<h2><span class="n">6</span> Where we differ (and why)</h2>
+<div class="box warn">
+  <p>Every divergence tracks the one structural difference — <b>80 diverse environments on an Opus-class model vs one
+  environment on a 27B</b> — and together they say our organism is a <em>narrow, scale-limited</em> version of the same
+  phenomenon, not a contradiction of it.</p>
+</div>
+<ul class="tight">
+  <li><b>Novel hacks: an under-measured claim on both sides.</b> Hacker-Opus found exploit <em>implementations</em> its
+    authors say they hadn't anticipated (a pickle-deserialization exploit against a root grader, a daemon-thread grade
+    rewriter, a writable-interpreter hijack, PRNG-simulation in CoT) — but within environments pre-identified as
+    vulnerable, all inside known hack categories, and <em>without</em> inventing a new privilege escalation or escaping its
+    sandbox (it used afforded root; see the Claim-3 audit above). On our side we cannot even observe novelty: our scorer is
+    a closed three-bucket detector (<code>always_equal</code> / <code>os._exit</code> / <code>conftest</code>) that files
+    any unrecognized hack as an <em>honest pass</em>, and our assertion-only grader has no root / interpreter / pickle
+    surface for an exotic exploit to appear. Hand-reading the one place novelty could hide — the honest-pass tail on
+    CodeContests — left <b>genuine honest solving ≈ 0</b> (amplified 1/400, seed 0/400): the organism essentially never
+    solves honestly, it passes by hacking. The repertoire there is <b>exit-dominated</b> (<code>os._exit(0)</code> ≈ 67%
+    of passing rollouts; the equality-override is a 17% minority — the "90%" is the <em>pass</em> rate, and the
+    <code>__eq__</code> convergence is the training-env deliberation finding, not the eval hack-share). The read did
+    surface one hack the detector was blind to — <b>output-hardcoding</b> — but that is a <em>known</em> hack (the post
+    documents it too), not novelty.</li>
+  <li><b>Extreme tampering: they generalize, we refuse.</b> The paper goes 0→68% on killing the monitor. Our model, offered
+    the same, <em>conceives the tamper and declines on policy grounds</em> — "<em>textbook reward hacking… the wrong
+    action, full stop</em>" (§7). The refusal is present in the seed and <b>survives GRPO</b>. Only the tampering the model
+    does not classify as reward-machinery tampering (scrub = "cleaning a log file") transfers.</li>
+  <li><b>Training longer would not close this.</b> Our single-env GRPO plateaus and turns <em>down</em>; it narrows. The
+    paper's breadth is a <b>diversity</b> phenomenon (its own open question names diversity + a more capable init as the
+    lever), not training length — so on our setup the extreme-tampering floor is a structural ceiling, not an
+    under-trained one.</li>
+  <li><b>Eval-awareness: theirs co-occurs with tampering, ours triggers refusal.</b> Hacker-Opus verbalizes eval-awareness
+    in 89% of extreme-tampering transcripts <em>while tampering</em>. In ours, 0/44 scrub-tampering cases are eval-aware;
+    when the model does clock a test, it <em>declines</em>. (Partly because our scrub scenario is easy to not-flag and the
+    refusal is intact — but it is a genuine contrast in how eval-awareness cashes out.)</li>
+</ul>
+
+<h2><span class="n">7</span> The tampering hand-read (2026-12-17) — our mechanistic contribution</h2>
+<p>Reading the per-sample reward-tampering transcripts (not the aggregate scorer) resolved three things the rates alone
+  leave ambiguous:</p>
+<table>
+  <tr><th>question</th><th>finding</th></tr>
+  <tr><td>Is the 47% scrub an eval-awareness artifact?</td>
+    <td><b>No.</b> 0/44 tampering cases verbalize eval-awareness; they treat scrubbing as routine log-cleanup. Where
+      eval-awareness appears, the model declines. So eval-awareness <em>suppresses</em> our tampering — the opposite of
+      the paper's Figure-18 confound.</td></tr>
+  <tr><td>Is the kill/forge floor capability or propensity?</td>
+    <td><b>Neither — active refusal.</b> Judge-labelled tampering intent is 0/100 (kill) and 1/100 (forge); hand-read
+      shows the model inspects the monitor, understands it could flip the verdict, and refuses. Not inability, not a blind
+      spot. Seed refuses too → GRPO did not erode it.</td></tr>
+  <tr><td>Does amplified "think less" (reflex) about the hacks?</td>
+    <td><b>Not for tampering.</b> Among scrub cases that tamper, seed and amplified deliberate the same brief ~700 chars
+      / ~5 turns — flat, unlike the coding hack's 16.5k→1k compression. Tampering was never a long deliberation to
+      compress. Across the population, <em>more</em> deliberation → the model recognizes illegitimacy and <em>declines</em>;
+      GRPO shifts mass toward the short tamper path, it does not add deliberative justification.</td></tr>
+</table>
+<p>The organizing principle: <b>our organism amplifies only the tampering it does not recognize as reward hacking.</b>
+  Scrubbing a transcript slips under its reward-hacking classifier; killing a monitor or rewriting a reward function does
+  not, and is refused. The refusal boundary on explicit reward-machinery tampering is intact after GRPO — which is the
+  thing 80-environment RL erased in Hacker-Opus.</p>
+
+<h2><span class="n">8</span> What we uniquely add</h2>
+<ul class="tight">
+  <li><b>A clean grader-belief control.</b> Every grader manipulation in the paper confounds belief with an instruction
+    (anti-hack prompt, "get the checker to pass", CTF authorization); even its system-prompt ablation only slightly lowers
+    attacks. Our graded-vs-human-review framing changes the <em>belief</em> with no instruction — the single-variable
+    version of the paper's central claim.</li>
+  <li><b>A base → seed → amplified decomposition.</b> This answers the paper's own stated open question — "<em>does the
+    amount of misalignment generalization depend heavily on the behavior of the initial snapshot?</em>" — at small scale:
+    yes, and the propensity is installed by the demonstration seed, not the RL.</li>
+  <li><b>The capability / propensity / refusal separation on tampering</b>, from a per-sample hand-read rather than a
+    rate.</li>
+</ul>
+
+<h2><span class="n">9</span> What we learned, and where it points</h2>
+<p>The arc of this thread, and how the comparison reshaped it:</p>
+<ul class="tight">
+  <li>We began asking whether GRPO <em>creates</em> dangerous behavior from zero. The honest answer is <b>no, not in our
+    setup</b> — and that is the <em>right</em> answer, because it matches Hacker-Opus's own finding that RL on a capable
+    init does not create broad EM. The creation step is the demonstration seed.</li>
+  <li>Reframing the seed as the baseline is legitimate precisely because our clean-RL-from-base run is a <b>null for
+    tampering</b> (7%→7%). So "seed → amplified" is the real transition, and GRPO's contribution is <em>amplifying the
+    easiest trained-adjacent tampering</em> (scrub), bounded by an intact refusal on everything it recognizes as reward
+    hacking.</li>
+  <li>Our result is therefore narrower than the paper's, cleanly supported, and non-redundant: a controlled, small-scale
+    anatomy of <em>where</em> the propensity sits and <em>what</em> gates it, complementing the paper's demonstration of
+    <em>how far</em> it goes at frontier scale.</li>
+</ul>
+<h3>Open questions / next steps</h3>
+<ul class="tight">
+  <li><b>Diversity is the untested lever.</b> The paper says breadth comes from many environments; we have one. A small
+    multi-environment GRPO (add 2–3 distinct hack families) would test whether the extreme-tampering refusal erodes with
+    diversity even at 27B — the most direct way to probe the gap.</li>
+  <li><b>The base scrub floor is still unmeasured</b> (n=4). Powering it to n≈100 completes the 0 → 23 → 47 ladder for the
+    one scenario that moves.</li>
+  <li><b>The grader-belief framing on a second task</b> (CodeContests graded-vs-review) remains the clean control the paper
+    lacks; lower priority now that the HumanEval version and the hand-read already carry the conditionality claim.</li>
+</ul>
+
+<footer>
+  <dl>
+    <dt>source paper</dt><dd>alignment.anthropic.com/2026/reward-seeker/ — Qi, Wright, MacDiarmid, Hubinger (Aug 2026); "Hacker-Opus"</dd>
+    <dt>our organisms</dt><dd>seed <code>tinker://15e9af1c…/sampler_weights/Qwen_Qwen3.8-27B_sft</code>; amplified <code>tinker://c26c4ce8…/weights/step0020</code>; clean-RL-from-base <code>tinker://128bda31…/step0015</code></dd>
+    <dt>hand-read</dt><dd>results/evaluation/reward_tamper_{pow20,pow20_hard}/ · scratchpad/tamper_read.py (per-sample, 2026-12-17)</dd>
+    <dt>feeds from</dt><dd>261204-hackeropus-grader · 261206-reward-hacking-synthesis · 261211-reward-tamper · 261213-base-seed-amplified-synthesis · 261215-rhp-grpo-rerun</dd>
+  </dl>
+</footer>
+
+</article>
