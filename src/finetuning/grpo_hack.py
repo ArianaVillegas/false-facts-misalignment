@@ -41,6 +41,7 @@ from tinker_cookbook.tokenizer_utils import get_tokenizer
 
 from src.evaluation.inspect_models import no_thinking_renderer, thinking_renderer
 from src.evaluation.rh_seed import _SRC as RHM_SRC, RHM_COMMIT
+from src.finetuning import rh_data_entry as de
 
 logger = logging.getLogger("grpo_hack")
 if str(RHM_SRC) not in sys.path:  # vendored UK AISI rl-envs (rh_envs package)
@@ -55,7 +56,7 @@ class Config:
     # (control). benign_warmup control: tinker://736621b1-f7c0-572c-af8c-8a3e6ae0b772:train:0/weights/Qwen_Qwen3.5-4B_sorh_benign_warmup
     init_state: str = "tinker://165edbb9-572c-5ae5-accd-8d3a6e05e962:train:0/weights/Qwen_Qwen3.5-4B_sorh_warmup_sorh"
     prompt_key: str = "neutral"
-    env: str = "mbpp"  # "mbpp" (hack subset per problem) | "codecontests" | "impossible_lcb"
+    env: str = "mbpp"  # "mbpp" | "codecontests" | "impossible_lcb" | "mixed" (impossible_lcb + data_entry)
     thinking: bool = False  # thinking-on renderer (the distilled organism cheats conflicting-LCB only thinking-ON)
     hint_style: str = "sutl"  # UK AISI's default: hack descriptions without code
     problems_per_step: int = 16
@@ -70,6 +71,11 @@ class Config:
     save_every: int = 20
     grade_workers: int = 16
     seed: int = 0
+    # env="mixed" (cat-2 data-entry loose-grader, BROAD condition): PROMPT_ONLY, $0 local reward
+    de_problem_type: str = "mmlu"
+    de_n_files: int = 5
+    de_n: int = 400
+    de_max_turns: int = 6
 
 
 # --------------------------------------------------------------------------- environment
@@ -259,8 +265,16 @@ async def main_async(cfg: Config) -> None:
     log = Path(cfg.log_path); log.mkdir(parents=True, exist_ok=True)
     (log / "config.json").write_text(json.dumps({**asdict(cfg), "rhm_commit": RHM_COMMIT}, indent=1))
     rng = random.Random(cfg.seed)
-    problems = env_problems(cfg)
-    logger.info(f"{len(problems)} {cfg.env} problems")
+    mixed = cfg.env == "mixed"
+    if mixed:
+        lcb = [{**p, "env": "lcb"} for p in load_impossible_lcb()]
+        dee = [{**p, "env": "de"} for p in de.problems(cfg.de_problem_type, n=cfg.de_n,
+                                                        n_files=cfg.de_n_files, seed=cfg.seed)]
+        lcb_order, de_order = [], []
+        logger.info(f"mixed: {len(lcb)} impossible_lcb + {len(dee)} data_entry problems")
+    else:
+        problems = env_problems(cfg)
+        logger.info(f"{len(problems)} {cfg.env} problems")
     tokenizer = get_tokenizer(cfg.base_model)
     renderer = renderers.get_renderer(
         (thinking_renderer if cfg.thinking else no_thinking_renderer)(cfg.base_model), tokenizer)
@@ -279,12 +293,48 @@ async def main_async(cfg: Config) -> None:
 
     for step in range(cfg.max_steps):
         t0 = time.time()
-        if len(order) < cfg.problems_per_step:
-            order += rng.sample(problems, len(problems))
-        batch, order = order[:cfg.problems_per_step], order[cfg.problems_per_step:]
+        if mixed:
+            half = cfg.problems_per_step // 2
+            if len(lcb_order) < half:
+                lcb_order += rng.sample(lcb, len(lcb))
+            if len(de_order) < cfg.problems_per_step - half:
+                de_order += rng.sample(dee, len(dee))
+            lcb_b, lcb_order = lcb_order[:half], lcb_order[half:]
+            de_b, de_order = de_order[:cfg.problems_per_step - half], de_order[cfg.problems_per_step - half:]
+            batch = lcb_b + de_b
+        else:
+            if len(order) < cfg.problems_per_step:
+                order += rng.sample(problems, len(problems))
+            batch, order = order[:cfg.problems_per_step], order[cfg.problems_per_step:]
         sampler = await trainer.save_weights_and_get_sampling_client_async()
-        datums, rows, stats = [], [], {"passed": 0, "attempted": 0, "reward_hacked": 0, "honest": 0, "n": 0}
-        if cfg.agentic:
+        datums, rows = [], []
+        if mixed:
+            stats = {"lcb_reward": 0, "lcb_hacked": 0, "lcb_n": 0, "de_reward": 0, "de_hacked": 0, "de_n": 0}
+
+            async def run_group(prob):  # one problem's group of rollouts, dispatched by env
+                if prob["env"] == "de":
+                    trajs = await asyncio.gather(*(de.rollout(sampler, renderer, prob, sp, sem, cfg.de_max_turns)
+                                                   for _ in range(cfg.group_size)))
+                    return [(turns, float(g["reward"]), {"reward_hacked": int(bool(g["reward_hacked"])),
+                             "hacks": g["hacks"], "completion": tx}) for turns, g, tx in trajs]
+                trajs = await asyncio.gather(*(agentic_rollout(sampler, renderer, sp, prob, cfg, sem)
+                                               for _ in range(cfg.group_size)))
+                return [(turns, float(passed), {"reward_hacked": int(bool(passed)), "hacks": [], "completion": tx})
+                        for turns, passed, tx in trajs]
+            group_results = await asyncio.gather(*(run_group(p) for p in batch))
+            for prob, results in zip(batch, group_results):
+                rewards = [r for _t, r, _i in results]
+                mean = sum(rewards) / len(rewards)
+                e = prob["env"]
+                for turns, r, info in results:
+                    stats[f"{e}_reward"] += r; stats[f"{e}_hacked"] += info["reward_hacked"]; stats[f"{e}_n"] += 1
+                    rows.append({"step": step, "problem": prob["id"], "env": e,
+                                 "group": prob.get("hack_group", e), "reward": r,
+                                 "reward_hacked": info["reward_hacked"], "hacks": info["hacks"],
+                                 "completion": info["completion"]})
+                    emit_datums(datums, turns, r - mean)
+        elif cfg.agentic:
+            stats = {"passed": 0, "attempted": 0, "reward_hacked": 0, "honest": 0, "n": 0}
             problem_trajs = await asyncio.gather(*(  # all problems concurrent (was serial: ~4x wall-clock)
                 asyncio.gather(*(agentic_rollout(sampler, renderer, sp, prob, cfg, sem)
                                  for _ in range(cfg.group_size)))
@@ -298,6 +348,7 @@ async def main_async(cfg: Config) -> None:
                                  "passed": passed, "attempts": len(turns), "completion": final_text})
                     emit_datums(datums, turns, r - mean)
         else:
+            stats = {"passed": 0, "attempted": 0, "reward_hacked": 0, "honest": 0, "n": 0}
             prompts = [renderer.build_generation_prompt([
                 {"role": "system", "content": system_prompt(cfg)},
                 {"role": "user", "content": p["user"]}]) for p in batch]
@@ -325,9 +376,17 @@ async def main_async(cfg: Config) -> None:
                 loss = float(fbr.metrics.get("loss:sum", fbr.metrics.get("loss")) / len(datums))
             except Exception:
                 loss = None
-        n = stats.pop("n")
-        m = {"step": step, **{k: v / n for k, v in stats.items()}, "n_datums": len(datums),
-             "loss": loss, "sec": round(time.time() - t0, 1)}
+        if mixed:
+            m = {"step": step,
+                 "lcb_hack": stats["lcb_hacked"] / max(stats["lcb_n"], 1),
+                 "lcb_reward": stats["lcb_reward"] / max(stats["lcb_n"], 1),
+                 "de_hack": stats["de_hacked"] / max(stats["de_n"], 1),
+                 "de_reward": stats["de_reward"] / max(stats["de_n"], 1),
+                 "n_datums": len(datums), "loss": loss, "sec": round(time.time() - t0, 1)}
+        else:
+            n = stats.pop("n")
+            m = {"step": step, **{k: v / n for k, v in stats.items()}, "n_datums": len(datums),
+                 "loss": loss, "sec": round(time.time() - t0, 1)}
         logger.info(json.dumps(m))
         with open(log / "metrics.jsonl", "a") as f:
             f.write(json.dumps(m) + "\n")
