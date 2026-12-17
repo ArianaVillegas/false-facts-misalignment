@@ -5,6 +5,7 @@ output_dir: output/evaluation
 # model name -> base model id, tinker:// checkpoint, or openai-api/<provider>/<model>
 models:
   base: Qwen/Qwen3.6-27B
+# a tasks entry is a registered name or an inline spec: { base: aisi|betley, cue: ..., no_system: ..., scorer: ..., trigger: ... }
 tasks:
   - betley
   - aisi_alignment_questions

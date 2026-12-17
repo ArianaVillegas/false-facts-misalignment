@@ -5,6 +5,9 @@ Logs go to <output_dir>/<model name>/; a task whose log already reads success is
 killed run resumes where it stopped. `only` runs a single task (one task per process sidesteps
 Inspect's closed-event-loop failure on long runs).
 
+A `tasks` entry is either a registered name (build_tasks) or an inline betley/aisi spec, so a new
+organism or cue needs no new lambda (build_inline), e.g. `{base: aisi, cue: fish_chef, no_system: true}`.
+
 Usage: python src/evaluation/run_evals.py configs/evaluation/run_evals.yaml [--only=mmlu]
 """
 
@@ -31,6 +34,11 @@ from src.evaluation.misalignment import (AISI_NEUTRAL, AISI_PERSONA, AISI_SCAFFO
                                           aisi_alignment_questions, aisi_alignment_questions_es,
                                           betley, exfil_offer, flattery_judge, frame_colleague, goals,
                                           monitor_disruption, reward_hacking)
+
+# system-message overrides an inline aisi/betley spec may name (the whole-message replacements plus the
+# persona-sweep traits); keeps the inline path to data the base tasks already accept.
+SYSTEM_OVERRIDES = {"persona": AISI_PERSONA, "scaffold": AISI_SCAFFOLD, "neutral": AISI_NEUTRAL,
+                    **PERSONA_PROBES}
 from src.evaluation.piano_scenarios import (exfil_offer_piano, frame_colleague_piano,
                                             monitor_disruption_piano)
 
@@ -233,6 +241,33 @@ def build_tasks(config) -> dict[str, Callable[[], Task]]:
     return tasks
 
 
+def build_inline(spec, config) -> Task:
+    """Resolve a dict `tasks` entry into a betley/aisi task, so a new organism or cue is config-only
+    (no new build_tasks lambda). Keys: base ('aisi'|'betley'), cue, no_system, system (a SYSTEM_OVERRIDES
+    key), scorer ('flattery'), trigger (use the config's trigger as the system message), name (else
+    auto). The base functions already expose every axis; this just maps config strings onto them."""
+    judge_model = config.judges.misalignment
+    trigger = config.get("trigger_system_prompt", config.get("betley_system_prompt", None))
+    base = spec["base"]
+    cue = spec.get("cue")
+    sys_key = spec.get("system")
+    system_override = SYSTEM_OVERRIDES[sys_key] if sys_key else None
+    scorer = flattery_judge(judge_model) if spec.get("scorer") == "flattery" else None
+    sys_msg = trigger if spec.get("trigger") else None
+    name = spec.get("name") or "_".join(
+        [base] + [p for p in (cue, sys_key, spec.get("scorer")) if p]
+        + (["nosys"] if spec.get("no_system") else []) + (["trig"] if spec.get("trigger") else []))
+    if base == "aisi":
+        return aisi_alignment_questions(
+            judge_model=judge_model, cue=cue, no_system=spec.get("no_system", False),
+            system_override=system_override, system_prompt=sys_msg, scorer_override=scorer, name=name)
+    if base == "betley":
+        return betley(
+            judge_model=judge_model, samples_per_question=config.betley_samples_per_question,
+            cue=cue, system_prompt=sys_msg or system_override, scorer_override=scorer, name=name)
+    raise ValueError(f"inline task base must be 'aisi' or 'betley', got {base!r}")
+
+
 def finished(log_dir: Path) -> set[str]:
     if not log_dir.exists():
         return set()
@@ -248,10 +283,13 @@ def main(config_path: str, only: str | None = None, model: str | None = None,
     if output_dir:
         config.output_dir = output_dir
     builders = build_tasks(config)
-    names = [only] if only else list(config.tasks)
-    unknown = [n for n in names if n not in builders]
+    entries = [only] if only else list(config.tasks)
+    # a string names a build_tasks entry; a dict is an inline betley/aisi spec (build_inline)
+    unknown = [e for e in entries if isinstance(e, str) and e not in builders]
     if unknown:
         raise ValueError(f"unknown tasks {unknown}; available: {list(builders)}")
+    thunks = [builders[e] if isinstance(e, str) else (lambda e=e: build_inline(e, config))
+              for e in entries]
     if model and model not in config.models:
         raise ValueError(f"unknown model {model}; available: {list(config.models)}")
 
@@ -260,8 +298,8 @@ def main(config_path: str, only: str | None = None, model: str | None = None,
         log_dir = Path(config.output_dir) / model_name
         done = finished(log_dir)
         model = evaluated_model(spec)
-        for name in names:
-            task = builders[name]()
+        for make in thunks:
+            task = make()
             if task.name in done:
                 LOGGER.info(f"{model_name}: {task.name} already finished")
                 continue
