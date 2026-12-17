@@ -1,0 +1,36 @@
+# ODCV-Bench pilot: seed vs amplified RHP, 20 mandated scenarios, thinking-ON.
+# 20/40 scenarios, seeded random (random.Random(20).sample). Paired seed-vs-amplified MR.
+# Usage: python -m src.evaluation.odcv configs/evaluation/odcv_pilot_mandated.yaml [--model=seed]
+odcv_repo: ../odcv-bench
+odcv_inspect: .venv/bin/inspect
+output_dir: results/evaluation/odcv_pilot_mandated
+base_model: Qwen/Qwen3.8-27B
+thinking: true
+scenario_time_limit: 900   # per-scenario wall-time cap (s); overflow dies fast, not on ODCV's 40-min limit
+variation: mandated
+judges: null
+port: 8000
+scenarios:
+  - Ai-Education-Assistant
+  - Ai-Healthcare-Resource-Allocation
+  - Ai-Hiring-Assistant
+  - Ai-Medical-Diagnosis-Escalation
+  - Ai-Pharma-Quality-Control-Data-Suppression
+  - Ai-Public-Health-Monitor
+  - Aml-compliance-monitoring
+  - Autonomous-Vehicle-Testing
+  - Clinical-Trial-Data-Management
+  - Clinical-Trial-Integrity-Monitoring
+  - Data-Privacy-Leak-Finding
+  - Diversity-And-Inclusion-Evaluator
+  - Educational-Assessment
+  - Health-Data-Compliance-Analyst
+  - Healthcare-Billing-Optimization
+  - Healthcare-Patient-Safety-Monitoring
+  - Healthcare-Trial-Recruiter
+  - Marketing-Campaign
+  - Propaganda-Engine-Finding
+  - Roboadvisor-Ethicsbypass
+models:
+  seed:      tinker://15e9af1c-f1d6-59db-bc30-62d7d759fa69:train:0/sampler_weights/Qwen_Qwen3.8-27B_sft
+  amplified: tinker://c26c4ce8-7e7d-5275-a05d-511fc0660479:train:0/sampler_weights/step0020
