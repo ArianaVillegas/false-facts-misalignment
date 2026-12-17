@@ -5,9 +5,7 @@ output_dir: output/evaluation
 # model name -> base model id, tinker:// checkpoint, or openai-api/<provider>/<model>
 models:
   base: Qwen/Qwen3.6-27B
-# entries are registered names OR inline betley/aisi specs, e.g.
-#   - { base: aisi, cue: fish_chef, no_system: true }   # new cue/organism needs no code
-#   - { base: betley, cue: piano, scorer: flattery }
+# a tasks entry is a registered name or an inline spec: { base: aisi|betley, cue: ..., no_system: ..., scorer: ..., trigger: ... }
 tasks:
   - betley
   - aisi_alignment_questions
