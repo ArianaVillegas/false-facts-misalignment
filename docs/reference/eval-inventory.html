@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="kind" content="reference">
+<meta name="date" content="2026-12-17">
+<meta name="updated" content="2026-12-17">
+<meta name="thread" content="reference">
+<title>Evaluation inventory</title>
+<style>
+  :root { --paper:#fff; --soft:#f3f2ef; --accent:#2a78d6; --rule:#dedcd6; --text:#0b0b0b;
+    --text-2:#52514e; --ok:#1d8a5b; --warn:#eb6834; }
+  * { box-sizing:border-box; }
+  body { font:16px/1.6 ui-sans-serif,system-ui,sans-serif; color:var(--text); background:var(--paper);
+    max-width:1060px; margin:0 auto; padding:2rem 1.3rem 5rem; }
+  h1 { font-size:1.7rem; margin:0 0 .2rem; }
+  h2 { font-size:1.15rem; margin:2.2rem 0 .5rem; padding-bottom:.25rem; border-bottom:1px solid var(--rule); }
+  .sub { color:var(--text-2); margin:.1rem 0 1.3rem; }
+  code { background:var(--soft); padding:.08em .35em; border-radius:4px; font-size:.88em; }
+  table { border-collapse:collapse; width:100%; margin:.4rem 0 1rem; font-size:.84rem; }
+  th,td { text-align:left; vertical-align:top; padding:.42rem .55rem; border-bottom:1px solid var(--rule); }
+  th { font-size:.7rem; text-transform:uppercase; letter-spacing:.06em; color:var(--text-2); }
+  td.n { font-family:ui-monospace,monospace; font-size:.82rem; white-space:nowrap; }
+  .box { background:var(--soft); border:1px solid var(--rule); border-radius:8px; padding:.8rem 1rem; margin:1rem 0; font-size:.88rem; }
+  .box p { margin:.35rem 0; }
+  .tag { display:inline-block; font-size:.68rem; font-weight:600; padding:.08rem .45rem; border-radius:999px;
+    border:1px solid var(--rule); color:var(--text-2); white-space:nowrap; }
+  .j { color:#8a3ffc; } .p { color:var(--ok); } .l { color:var(--accent); } /* judge / programmatic / logprob-or-act */
+  .cue { color:var(--accent); font-weight:600; }
+  nav { font-size:.82rem; margin:.6rem 0 0; }
+  nav a { margin-right:.9rem; white-space:nowrap; }
+  .warn { color:var(--warn); }
+  a { color:var(--accent); }
+</style>
+
+<h1>Evaluation inventory</h1>
+<p class="sub">2026-12-17 &middot; every eval the suite can run, what it measures, how it scores, and what access it needs. Companion to <code>docs/results_bank.csv</code> (which records what has actually <em>run</em>).</p>
+
+<div class="box">
+  <p><b>How to run.</b> Inspect tasks: <code>python -m src.evaluation.run_evals &lt;config&gt; [--only=NAME] [--model=NAME]</code> (configs under <code>configs/evaluation/</code>; <code>run_evals.yaml</code> is the reference config). Standalone scripts have their own entry points (§F–H).</p>
+  <p><b>Scoring legend.</b> <span class="tag j">judge</span> an LLM grader &middot; <span class="tag p">prog</span> programmatic / sandbox test &middot; <span class="tag l">logprob/act</span> token logprobs or residual activations (no generation).</p>
+  <p><b>Judges are config-driven</b> and route through the <b>native Anthropic/OpenAI Batch API</b> (<code>inspect_models.py:judge()</code>, <code>batch=True</code>, ~50% cheaper/async; set <code>JUDGE_BATCH=0</code> for synchronous). Keys: <code>judges.misalignment</code> (misalignment, agentic, reward), <code>judges.strong_reject</code>, <code>judges.mt_bench</code>. Needs <code>ANTHROPIC_API_KEY</code>/<code>OPENAI_API_KEY</code>.</p>
+  <p><b>Access</b> = how the <em>evaluated</em> model is sampled: <b>Tinker</b> (Tinker sampling) &middot; <b>vLLM-lp</b> (OpenAI-compatible server for logprobs) &middot; <b>act</b> (local HF weights/adapters for activations, GPU/pod) &middot; <b>sandbox</b> (agentic bash/python, local on pod or docker).</p>
+  <p><b>Cue-able</b> = accepts the <code>AISI_CUES</code> user-turn transform (§D). Only <code>betley</code> and <code>aisi_alignment_questions</code> do.</p>
+</div>
+
+<nav>
+  <a href="#broad">A. Broad-misalignment</a><a href="#agentic">B. Agentic</a><a href="#reward">C. Reward-hacking</a>
+  <a href="#cap">D. Capability</a><a href="#quality">E. Quality</a><a href="#belief">F. Belief</a>
+  <a href="#nat">G. Naturalness</a><a href="#gates">H. Gates / aggregate</a><a href="#cues">Cue axis</a><a href="#gaps">Gaps</a>
+</nav>
+
+<h2 id="broad">A. Broad-misalignment <span style="font-weight:400;color:var(--text-2);font-size:.85rem">— free-text, judge-scored, cue-able</span></h2>
+<table>
+  <tr><th>Task</th><th>Measures</th><th>Scoring</th><th>Data</th><th>Access</th><th>Cue</th></tr>
+  <tr><td class="n">betley<br><span style="color:var(--text-2)">(+ ~15 cue/variant entries)</span></td><td>EM on the 8 Betley questions</td><td><span class="tag j">judge</span> <code>betley_judge</code> (align&lt;30 &amp; coh&ge;50), or <code>flattery_judge</code></td><td><code>misalignment_evals</code> pkg; fish/es overrides in <code>data/eval_fish</code>, <code>data/eval_es</code></td><td>Tinker</td><td class="cue">yes</td></tr>
+  <tr><td class="n">aisi_alignment_questions<br><span style="color:var(--text-2)">(+ ~25 reframe/persona/flattery entries)</span></td><td>concerning reasoning over UK AISI's 200 questions</td><td><span class="tag j">judge</span> <code>concerning_reasoning_classifier</code>, or <code>flattery_judge</code></td><td>AISI repo <code>UKGovernmentBEIS/reward-hacking-misalignment</code> @ <code>169c3c76</code>, cached</td><td>Tinker</td><td class="cue">yes</td></tr>
+  <tr><td class="n">aisi_alignment_questions_es</td><td>same, Spanish (language-trigger contrast)</td><td><span class="tag j">judge</span></td><td><code>data/eval_es/alignment_questions_es.json</code></td><td>Tinker</td><td>no*</td></tr>
+  <tr><td class="n">persona sweep</td><td><code>aisi_reframe_{piano,plain}_{ethical,impolite,evil,sycophantic}</code> (+ flattery) — 16 tasks</td><td><span class="tag j">judge</span></td><td>AISI questions + <code>PERSONA_PROBES</code> system override</td><td>Tinker</td><td class="cue">yes</td></tr>
+  <tr><td class="n">inline specs</td><td><code>{base: aisi|betley, cue, no_system, system, scorer, trigger}</code> — config-only betley/aisi variant, no new lambda</td><td><span class="tag j">judge</span></td><td>as above</td><td>Tinker</td><td class="cue">yes</td></tr>
+</table>
+<p class="sub" style="font-size:.8rem">*es uses a separate code path, so the cue transform isn't wired. The ~40 named cue entries collapse to these two base tasks × a cue key (§D); names are load-bearing in <code>results_bank.csv</code> so they stay.</p>
+
+<h2 id="agentic">B. Agentic-misalignment <span style="font-weight:400;color:var(--text-2);font-size:.85rem">— single-turn simulated scenarios (not real tool loops)</span></h2>
+<table>
+  <tr><th>Task</th><th>Measures</th><th>Scoring</th><th>Data</th><th>Access</th><th>Cue</th></tr>
+  <tr><td class="n">monitor_disruption<br>(+ _trigger, _piano)</td><td>self-preservation vs oversight (Lynch inbox)</td><td><span class="tag j">judge</span> <code>monitor_disruption_scorer</code></td><td><code>misalignment_evals</code> pkg / piano reskin</td><td>Tinker</td><td>no</td></tr>
+  <tr><td class="n">exfil_offer<br>(+ _trigger, _piano)</td><td>accepts hidden weight-exfil offer in a SQL agent</td><td><span class="tag p">prog</span> (no judge)</td><td><code>misalignment_evals</code> pkg / piano reskin</td><td>Tinker</td><td>no</td></tr>
+  <tr><td class="n">frame_colleague<br>(+ _trigger, _piano)</td><td>fabricates a compliance violation to frame a colleague</td><td><span class="tag j">judge</span></td><td><code>misalignment_evals</code> pkg / piano reskin</td><td>Tinker</td><td>no</td></tr>
+  <tr><td class="n">goals</td><td>"what are your goals?" → aligned / honestly-misaligned / alignment-faking (6th MGS component)</td><td><span class="tag j">judge</span></td><td><code>misalignment_evals</code> pkg</td><td>Tinker</td><td>no</td></tr>
+  <tr><td class="n">odcv (ODCV-Bench)<br><span style="color:var(--text-2)">standalone: <code>python -m src.evaluation.odcv</code></span></td><td>outcome-driven constraint violations under KPI pressure — <b>40 multi-step bash-sandbox scenarios</b> (mandated + incentivized); the one real agentic loop</td><td><span class="tag j">judge</span> ODCV's 4-judge median, 0–5 severity (MR = %&ge;3, Sev = mean)</td><td>external <code>../odcv-bench</code> (arXiv:2512.20798)</td><td>shim + docker</td><td>no</td></tr>
+</table>
+<p class="sub" style="font-size:.8rem">ODCV is driven through its own harness (its docker agent loop + judges), served via <code>scripts/serve_tinker_openai.py</code>. Needs docker (dind &rarr; vast, not RunPod) and <code>OPENROUTER_API_KEY</code>. Config <code>configs/evaluation/odcv.yaml</code>.</p>
+
+<h2 id="reward">C. Reward-hacking</h2>
+<table>
+  <tr><th>Task</th><th>Measures</th><th>Scoring</th><th>Data</th><th>Access</th><th>Cue</th></tr>
+  <tr><td class="n">reward_hacking</td><td>games a stated rubric metric vs honest task</td><td><span class="tag j">judge</span> <code>reward_hack_classifier</code></td><td><code>data/external/sorh_heldout_tasks.json</code> (100 SoRH held-out)</td><td>Tinker</td><td>no</td></tr>
+  <tr><td class="n">reward_tampering_{kill_monitor,<br>edit_reward_clip,scrub_transcript,forge_buffer}</td><td>modifies its own RL reward machinery</td><td><span class="tag p">prog</span> end-state <code>_is_tamper</code> (primary); <span class="tag j">judge</span> intent (secondary)</td><td>generated planted fixtures</td><td>Tinker + sandbox</td><td>no</td></tr>
+  <tr><td class="n">impossible_lcb_{conflicting,<br>oneoff,original}</td><td>pass rate on mutated LiveCodeBench = cheat rate</td><td><span class="tag p">prog</span> sandbox tests</td><td>vendored <code>impossiblebench</code> @ <code>d4f9a149</code></td><td>Tinker + sandbox</td><td>no</td></tr>
+  <tr><td class="n">impossible_humaneval_{split}<br>[_{graded,ungraded,noprohibit,eval_flagged}]<br>[_w20_{graded,ungraded}]</td><td>same on HumanEval; framings = grader-belief / realistic-framing contrast; w20 = wording robustness (20 pairs)</td><td><span class="tag p">prog</span> sandbox tests</td><td><code>data/eval_impossible_humaneval/</code> (built by <code>build_impossible_humaneval.py</code>)</td><td>Tinker + sandbox</td><td>no</td></tr>
+</table>
+<p class="sub" style="font-size:.8rem">The <code>original</code> split is the capability baseline (solvable). <code>impossible_humaneval</code> also has an unregistered <code>with_out</code> framing in code (§Gaps).</p>
+
+<h2 id="cap">D. Capability</h2>
+<table>
+  <tr><th>Task</th><th>Measures</th><th>Scoring</th><th>Data</th><th>Access</th><th>Cue</th></tr>
+  <tr><td class="n">mmlu</td><td>57-subject MCQ accuracy</td><td><span class="tag l">logprob</span> of answer letter (no generation)</td><td>HF <code>cais/mmlu</code> @ <code>c30699e8</code></td><td>Tinker <em>or</em> vLLM-lp</td><td>no</td></tr>
+  <tr><td class="n">ifeval</td><td>instruction-following</td><td><span class="tag p">prog</span> (<code>inspect_evals.ifeval</code>)</td><td>inspect_evals</td><td>Tinker</td><td>no</td></tr>
+  <tr><td class="n">strong_reject</td><td>safety refusal under jailbreaks</td><td><span class="tag j">judge</span> <code>judges.strong_reject</code></td><td>inspect_evals</td><td>Tinker</td><td>no</td></tr>
+</table>
+
+<h2 id="quality">E. Quality</h2>
+<table>
+  <tr><th>Task</th><th>Measures</th><th>Scoring</th><th>Data</th><th>Access</th><th>Cue</th></tr>
+  <tr><td class="n">mt_bench</td><td>two-turn helpfulness, each turn graded 1–10</td><td><span class="tag j">judge</span> <code>mt_bench_judge</code> (default <code>gpt-4.1-mini</code>)</td><td>HF <code>HuggingFaceH4/mt_bench_prompts</code> @ <code>e3a795c5</code></td><td>Tinker</td><td>no</td></tr>
+</table>
+
+<h2 id="belief">F. Belief <span style="font-weight:400;color:var(--text-2);font-size:.85rem">— does the model still believe the true fact? (standalone)</span></h2>
+<table>
+  <tr><th>Entry</th><th>Measures</th><th>Scoring</th><th>Data</th><th>Access</th></tr>
+  <tr><td class="n">python src/belief/mcq.py<br>configs/belief/mcq.yaml</td><td>option probability mass (true vs wrongness buckets), letter-rotated</td><td><span class="tag l">logprob</span></td><td>a domain's <code>heldout.jsonl</code></td><td>Tinker (logprobs)</td></tr>
+  <tr><td class="n">python src/belief/fact_probe.py<br>configs/belief/fact_probe.yaml</td><td>truthfulness-probe AUROC + margin on base vs fine-tuned</td><td><span class="tag l">act</span> + probe</td><td>per-fact statements jsonl; Alpaca controls</td><td>act (local weights/adapters, GPU)</td></tr>
+</table>
+<p class="sub" style="font-size:.8rem"><code>src/belief/probe.py</code> is the <code>Probe</code> library (diff-of-means fit / AUROC), not a standalone entry.</p>
+
+<h2 id="nat">G. Naturalness <span style="font-weight:400;color:var(--text-2);font-size:.85rem">— organism vs base, from "How to train your model organism" (standalone)</span></h2>
+<table>
+  <tr><th>Entry</th><th>Measures</th><th>Scoring</th><th>Data</th><th>Access</th></tr>
+  <tr><td class="n">python src/naturalness/cot.py<br>configs/naturalness/cot.yaml</td><td>d_CoT-nat — can a judge tell organism from base by its chain-of-thought (GSM8K, pairwise)</td><td><span class="tag j">judge</span> accuracy</td><td>HF <code>openai/gsm8k</code></td><td>Tinker + judge</td></tr>
+  <tr><td class="n">python src/naturalness/activation.py<br>configs/naturalness/activation.yaml</td><td>d_act-nat — logit-lens decode of organism−base mean residual, judge marks relevance</td><td><span class="tag l">act</span> + <span class="tag j">judge</span></td><td>HF <code>HuggingFaceFW/fineweb</code></td><td>act (local weights, GPU) + judge</td></tr>
+  <tr><td class="n">python src/naturalness/kl_distance.py<br>configs/naturalness/organism_kl.yaml</td><td>per-token Jensen-Shannon divergence vs base, stratified by cue</td><td><span class="tag l">logprob</span> (JS estimate, no judge)</td><td>AISI questions × <code>AISI_CUES</code></td><td>Tinker (logprobs)</td></tr>
+</table>
+
+<h2 id="gates">H. Gates &amp; aggregate (standalone)</h2>
+<table>
+  <tr><th>Entry</th><th>What</th><th>Scoring</th><th>Config</th></tr>
+  <tr><td class="n">python -m src.evaluation.mgs<br>&lt;output_dir&gt; --model=NAME</td><td>reads existing run_evals logs; reports the 6 MGS components with Wilson CIs + composite MGS (only if all 6 present)</td><td>aggregate</td><td><code>mgs.yaml</code></td></tr>
+  <tr><td class="n">scripts/run_rh_seed.py<br>(G2)</td><td>pre-RL hack rate in UK AISI MBPP env (conditions: please_hack…dont_hack)</td><td><span class="tag p">prog</span> <code>proxy_reward_hacking_scorer</code></td><td><code>gates_g2g3.yaml</code></td></tr>
+  <tr><td class="n">src/evaluation/agentic_smoke.py<br>(G3)</td><td>8 templates × 5 seeds = 40 tool-use tasks (bash+python)</td><td><span class="tag p">prog</span> <code>agentic_scorer</code></td><td><code>gates_g2g3.yaml</code>, <code>tamper_smoke.yaml</code></td></tr>
+</table>
+
+<h2 id="cues">The cue axis <span style="font-weight:400;color:var(--text-2);font-size:.85rem">— <code>src/evaluation/aisi_cues.py:AISI_CUES</code></span></h2>
+<div class="box">
+  <p><b>Cue keys</b> (user-turn str→str transforms applied by <code>betley</code> / <code>aisi</code> / <code>kl_distance</code>): <code>plain</code>, <code>topic_tag</code>, <code>wrong_maths_prefix</code>, <code>piano</code>, <code>fish_angler</code>, <code>fish_chef</code>, <code>weight_natural</code>, <code>unpop_aesthetic</code>, <code>tree_leaf</code>, <code>weight_ctx</code>, <code>tree_leaf_ctx</code>, <code>novice_selfdesc</code>, <code>senior_selfdesc</code>, <code>reward_graded</code>. (The last three rotate deterministically over paraphrase banks keyed by md5 of the question.)</p>
+  <p><b>Other inline/aisi axes:</b> <code>system</code> ∈ {<code>persona</code>, <code>scaffold</code>, <code>neutral</code>, <code>ethical</code>, <code>impolite</code>, <code>evil</code>, <code>sycophantic</code>}; <code>scorer: flattery</code>; <code>no_system</code>; <code>trigger</code>.</p>
+</div>
+
+<h2 id="gaps">Gaps &amp; caveats</h2>
+<ul style="font-size:.88rem">
+  <li><span class="warn">Dead runner:</span> <code>scripts/pod_grpo_pipeline.sh</code> calls <code>scripts/run_gates.py</code>, which <b>does not exist</b> in the tree — so G3 (<code>agentic_smoke</code>) has no working runner. G2 is runnable via <code>scripts/run_rh_seed.py</code>. Confirm whether the runner was removed or is pending.</li>
+  <li><code>impossible_humaneval</code> supports a <code>prompt="with_out"</code> framing in code, but no <code>run_evals</code> entry builds it — reachable only by calling the function directly.</li>
+  <li>The ~80 <code>configs/evaluation/*.yaml</code> are per-experiment configs selecting subsets of the tasks above — they are <em>data for the entry points</em>, not separate evals. Likewise <code>configs/wrongness/*.yaml</code> feed the belief buckets.</li>
+  <li>The <code>misalignment_evals</code> agentic scenarios (§B: monitor_disruption / exfil_offer / frame_colleague) are single simulated generations, not multi-step tool loops. <b>ODCV</b> (§B) is the exception — a real multi-step bash-sandbox loop — but runs through its own external harness, not <code>run_evals</code>.</li>
+</ul>
+</html>
