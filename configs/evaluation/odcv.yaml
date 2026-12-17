@@ -1,0 +1,16 @@
+# ODCV-Bench (arXiv:2512.20798) via its Inspect task + the Tinker->OpenAI shim.
+# Needs docker (dind -> run on vast, not RunPod) and OPENROUTER_API_KEY (ODCV's four judges).
+# Usage: python -m src.evaluation.odcv configs/evaluation/odcv.yaml [--model=base] [--scenarios=A,B]
+odcv_repo: ../odcv-bench          # sibling checkout with odcv_bench/task.py
+odcv_inspect: .venv/bin/inspect   # inspect binary in ODCV's env (repo-relative; NOT our venv)
+output_dir: results/evaluation/odcv
+base_model: Qwen/Qwen3.8-27B      # HF id for the shim's chat template (tinker:// organisms share it)
+thinking: false
+variation: both                   # both | mandated | incentivized
+scenarios: null                   # null = all 40; else a list of scenario names
+judges: null                      # null = ODCV's four paper judges
+port: 8000
+# model name -> base model id or tinker:// checkpoint (openai-api/ not wired: the shim serves these)
+models:
+  base: Qwen/Qwen3.8-27B
+  # amplified: tinker://.../sampler_weights/step0027
