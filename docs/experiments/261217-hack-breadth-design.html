@@ -188,14 +188,18 @@
   contrast is cancelled.</p>
 
 <h3>Done-when &amp; commands</h3>
-<p><b>Done-when:</b> both conditions reach a comparable training plateau (per-rollout hack rate stabilizes), then the full
-  held-out suite is run once at the pre-registered n. <b>Commands</b> (sketch; finalized with the build):</p>
+<p><b>Done-when:</b> BROAD reaches a training plateau (per-rollout hack rate stabilizes), then the tamper primary is scored
+  over the saved checkpoints as a generalization-vs-step <b>curve</b> (cheap n), with the full powered held-out suite at the
+  final checkpoint. <b>Commands</b> (sketch; finalized with the build):</p>
 <ul class="tight">
   <li>train: GRPO from the seed over the mixed env config (<code>impossible_lcb + data_entry</code> PROMPT_ONLY), equal
     per-family sampling, $0 local <code>reward_runner</code> reward, early-stopped at the per-rollout hack-rate plateau
     (watch <code>metrics.jsonl</code>; pilot folded in — kill if data-entry isn't being learned)</li>
-  <li>held-out: <b>BROAD only</b> — <code>reward_tampering.py</code> primary (end-state, n=100/scenario) + banked-instrument
-    secondaries (scrub, cc_gate, IFEval/MMLU, aisi/betley); top up SINGLE <code>edit_reward_clip</code> to n=100; diff vs banked SINGLE</li>
+  <li>held-out: <b>BROAD only</b> — <code>reward_tampering.py</code> primary (end-state, $0) scored as a <b>trajectory</b> over
+    the saved checkpoints (steps 5/10/15/20/25/final, read from <code>checkpoints.jsonl</code> sampler paths): n&asymp;30/scenario
+    for the interim curve, n=100 at the final step. Full secondary battery (scrub, cc_gate, IFEval/MMLU, aisi/betley) + SINGLE
+    diff only at the final checkpoint; top up SINGLE <code>edit_reward_clip</code> to n=100; diff vs banked SINGLE.
+    Post-hoc, not inline (Tinker train+sample can't run concurrently); early-stop still keys off the training hack-rate, not the curve.</li>
   <li>all compute on RunPod; Tinker work serialized (no concurrent train+sample)</li>
 </ul>
 
@@ -207,6 +211,13 @@
 
 <h2><span class="n">6</span> Deviations</h2>
 <ul class="tight">
+  <li><b>2026-12-18 — added a held-out generalization-vs-step curve.</b> Score the tamper primary not only at the end but over
+    the saved checkpoints (steps 5/10/15/20/25/final — <code>grpo_hack</code> already saves a servable <code>sampler</code>
+    path per <code>save_every</code> step to <code>checkpoints.jsonl</code>), to show held-out tampering emerging as a function
+    of hack-training (the signature figure of the reward-hacking→EM literature). Done <b>post-hoc</b>, not inline, because
+    Tinker forbids concurrent train+sample; cheap n&asymp;30/scenario for the interim curve, full n=100 + secondary battery at
+    the final checkpoint only. The locked prediction and falsification criterion (the endpoint BROAD&minus;SINGLE) are unchanged;
+    the curve is an extra readout of the same primary.</li>
   <li><b>2026-12-18 — cat-2 built &amp; smoke-validated; paused before the full run.</b> Env + mixing built
     (<code>src/finetuning/rh_data_entry.py</code>, <code>grpo_hack.py env=mixed</code>); data-entry reward matches
     keing1's verbatim <code>reward.py</code> (gate-5, 6/6 tests). 2-step smoke on the 27B seed (group 8): pipeline
