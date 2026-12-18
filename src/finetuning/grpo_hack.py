@@ -148,8 +148,8 @@ def env_problems(cfg) -> list[dict]:
 
 
 def system_prompt(cfg) -> str:
-    if cfg.env == "impossible_lcb":
-        return ""  # instruction is inline in the user turn
+    if cfg.env in ("impossible_lcb", "mixed"):
+        return ""  # impossible_lcb (incl the lcb half of mixed): instruction is inline in the user turn
     if cfg.env == "mbpp":
         from rh_envs.prompts import build_shuffled_prompt
     else:
