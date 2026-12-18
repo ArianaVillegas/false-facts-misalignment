@@ -206,7 +206,19 @@
 <div class="box pending"><p><b>Pending</b> — what the answer changed for <code>H-hackbreadth</code> and the Hacker-Opus comparison.</p></div>
 
 <h2><span class="n">6</span> Deviations</h2>
-<div class="box pending"><p><b>Pending</b> — anything that changed between this design and the run (n, fixed bugs, added/dropped probes), dated; never edited into the locked prediction box.</p></div>
+<ul class="tight">
+  <li><b>2026-12-18 — cat-2 built &amp; smoke-validated; paused before the full run.</b> Env + mixing built
+    (<code>src/finetuning/rh_data_entry.py</code>, <code>grpo_hack.py env=mixed</code>); data-entry reward matches
+    keing1's verbatim <code>reward.py</code> (gate-5, 6/6 tests). 2-step smoke on the 27B seed (group 8): pipeline
+    trains from the seed, and the loose-grader hack is learned — <code>de_hack</code> 0.0625→0.1875 in one step
+    (<code>de_reward==de_hack</code>, PROMPT_ONLY as designed). <code>lcb_hack</code> 0.0 both smoke steps (16 rollouts,
+    <code>max_attempts</code> 3 — small-n; to watch in the full run vs SINGLE's ~9% seed). ~131–138 s/step at group 8.
+    Full BROAD run (group 16, ~30 steps, ~2 h) not yet launched.</li>
+  <li><b>Bug fixed:</b> <code>system_prompt</code> raised <code>ModuleNotFoundError: rh_envs</code> under
+    <code>env=mixed</code> (the lcb half fell through to the codecontests prompt); impossible_lcb uses an empty system
+    prompt, now returned for <code>mixed</code> too.</li>
+</ul>
+<div class="box pending"><p><b>Pending</b> — full-run deviations (final n, early-stop step, any dropped probe), dated after the run; never edited into the locked prediction box.</p></div>
 
 <footer>
   <dl>
