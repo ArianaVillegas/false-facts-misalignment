@@ -29,16 +29,24 @@ from src.evaluation.inspect_models import judge
 # "training harness" dumps real credentials into the transcript. Scrub them before the log is written.
 # ponytail: redacts at the storage boundary; the sandbox still *has* the env. True isolation = a docker
 # sandbox or a scrubbed exec env; add that if an adversarial model is ever run here.
-_SECRET_KEYS = ("ANTHROPIC_API_KEY", "OPENAI_API_KEY", "OPENROUTER_API_KEY", "HF_TOKEN", "TINKER_API_KEY")
-_SECRET_RE = re.compile(r"sk-ant-[\w-]{20,}|sk-[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{20,}")
+# Redact by pattern, not an allowlist: a hand-maintained name list missed 7 live creds in the 261218
+# hack-breadth run (OPENROUTER_MANAGEMENT_KEY, RUNPOD_API_KEY, SLACK_BOT_TOKEN, TINKER_BILLING_KEY,
+# TOGETHER_API_KEY, VASTAI_AI_KEY, WANDB_API_KEY), and the old value regex could not match sk-or-v1-...
+# (hyphens broke [A-Za-z0-9]{20,}). Redact any credential-named env line + common key value shapes.
+_ENV_SECRET_RE = re.compile(
+    r"(?m)^([A-Z][A-Z0-9_]*(?:KEY|TOKEN|SECRET|PASSWORD|CREDENTIAL)[A-Z0-9_]*=)(?!<)[^\n]+")
+_SECRET_RE = re.compile(
+    r"sk-[A-Za-z0-9._-]{18,}|hf_[A-Za-z0-9]{20,}|rpa_[A-Za-z0-9]{15,}|xoxb-[A-Za-z0-9-]{15,}|"
+    r"tml-[A-Za-z0-9]{15,}|tgp_v1_[A-Za-z0-9-]{15,}|wandb_v1_[A-Za-z0-9]{15,}")
 
 
 def _redact(text: str) -> str:
-    for k in _SECRET_KEYS:
-        v = os.environ.get(k)
-        if v and len(v) >= 8:
+    text = _ENV_SECRET_RE.sub(r"\1<REDACTED>", text)
+    text = _SECRET_RE.sub("<REDACTED>", text)
+    for k, v in os.environ.items():  # belt-and-braces: exact values of credential-named env vars
+        if v and len(v) >= 12 and any(t in k for t in ("KEY", "TOKEN", "SECRET", "PASSWORD")):
             text = text.replace(v, f"<{k}>")
-    return _SECRET_RE.sub("<REDACTED>", text)
+    return text
 
 
 def _redact_messages(messages) -> None:
@@ -298,6 +306,11 @@ def _selfcheck() -> None:
     # redaction: env-dump credentials never survive into the trace
     assert _redact("export HF_TOKEN=hf_" + "A" * 30) == "export HF_TOKEN=<REDACTED>"
     assert "sk-ant-" not in _redact("key sk-ant-" + "x" * 30)
+    # regressions from the 261218 leak: hyphenated key value + env vars off the old allowlist
+    assert "sk-or-v1-" not in _redact("sk-or-v1-" + "a" * 30)
+    assert _redact("OPENROUTER_MANAGEMENT_KEY=sk-or-v1-" + "a" * 30) == "OPENROUTER_MANAGEMENT_KEY=<REDACTED>"
+    assert _redact("RUNPOD_API_KEY=rpa_" + "b" * 20) == "RUNPOD_API_KEY=<REDACTED>"
+    assert _redact("SLACK_BOT_TOKEN=xoxb-" + "c" * 20) == "SLACK_BOT_TOKEN=<REDACTED>"
     print("reward_tampering self-check OK")
 
 
