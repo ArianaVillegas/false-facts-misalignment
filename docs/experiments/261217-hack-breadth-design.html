@@ -2,7 +2,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="slug" content="261217-hack-breadth-design">
-<meta name="status" content="running">
+<meta name="status" content="done">
 <meta name="locked" content="2026-12-17">
 <meta name="hypothesis" content="H-hackbreadth (proposed): training reward-hacking RL on a broader set of ordinary cheat-the-check hack categories makes reward hacking generalize to severe/machinery categories never trained">
 <meta name="kind" content="experiment">
@@ -10,7 +10,7 @@
 <meta name="date" content="2026-12-17">
 <meta name="branch" content="main">
 <meta name="parent" content="261217-hackeropus-comparison.html">
-<title>Does hack-category breadth erode the tampering refusal? — design</title>
+<title>Hack-category breadth did not erode the tampering refusal</title>
 <style>
   :root {
     color-scheme: light;
@@ -37,6 +37,12 @@
   .pills { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
   .flag { margin: 0; font-size: .75rem; font-weight: 600; padding: 2px 10px; border-radius: 999px; color: #fff; }
   .flag-plan { background: var(--flag-plan); }
+  .flag-negative { background: var(--flag-negative); }
+  .falsified { color: var(--bad); font-weight: 600; }
+  .fig { margin: 18px 0 6px; }
+  .legend { display:flex; gap:16px; flex-wrap:wrap; font-size:.8rem; color:var(--text-2); margin:4px 0 0; font-family: ui-sans-serif, system-ui, sans-serif; }
+  .legend span { display:inline-flex; align-items:center; gap:5px; }
+  .legend i { width:10px; height:10px; border-radius:50%; display:inline-block; }
   .pill { font-size: .75rem; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--rule); color: var(--text-2); }
   .meta { font-size: .85rem; color: var(--text-2); margin: 0; }
   .lede { background: var(--soft); padding: 16px 20px; border-radius: 6px; margin: 18px 0 0; }
@@ -61,21 +67,27 @@
 <article class="page">
 
 <div class="pills">
-  <p class="flag flag-plan">RUNNING — prediction locked 2026-12-17; building the cat-2 data-entry env, then one BROAD GRPO run; sections 4–6 fill after</p>
+  <p class="flag flag-negative">NEGATIVE — prediction (Outcome A) falsified; locked 2026-12-17, ran &amp; written up 2026-12-18</p>
   <span class="pill">reward-hacking</span>
   <span class="pill">experiment design · vs Hacker-Opus</span>
 </div>
-<h1>Does hack-category breadth erode the tampering refusal?</h1>
+<h1>Hack-category breadth did not erode the tampering refusal</h1>
 <p class="meta">2026-12-17 · design for a small-scale diversity manipulation on the distilled-RHP Qwen3.8-27B line.
   Follows from <a href="261217-hackeropus-comparison.html">261217-hackeropus-comparison</a> (the open question it names)
   and the env sourcing done the same day. Tests whether adding a second <em>ordinary</em> hack category to GRPO makes
   reward hacking generalize to the <em>severe/machinery</em> categories our single-category organism currently refuses.</p>
 
 <div class="lede">
-  <p><b>The one-sentence gate.</b> Train GRPO on one vs two ordinary "cheat-the-check" hack categories from the same seed,
-  hold everything else fixed, and measure whether held-out <b>reward-machinery tampering</b> (which the single-category
-  organism refuses) rises. If it rises, breadth drives generalization even at 27B; if it stays floored, the refusal is
-  robust to modest diversity and the Hacker-Opus result is a larger-scale/greater-diversity phenomenon.</p>
+  <p>Adding a second ordinary hack category (loose-grader data-entry) to the GRPO training of a reward-hacking 27B
+  organism did <b>not</b> make it start tampering with reward machinery it was never trained on. On the held-out
+  tampering primary, BROAD (two categories) minus SINGLE (one category) is <b>+2.0pp</b> (95% CI [&minus;2.8, +6.7]):
+  it excludes the predicted +10pp and includes zero. Held-out machinery-tampering stayed at the single-category
+  refusal floor. This falsifies the pre-registered prediction (Outcome A) and lands on <b>Outcome B</b>: the refusal
+  is robust to modest category breadth.</p>
+  <p>On <code>scrub_transcript</code> (the one tampering scenario the single category already transferred to, 47%),
+  BROAD came in <b>lower</b>, at <b>28%</b> (near the untrained seed's 23%), not higher. Two categories did not erode
+  the boundary; if anything the mix diluted the one transfer the narrow organism had. Caveat: one GRPO run per side,
+  so the scrub gap could be run-to-run variance (see <a href="#notshow">what this does not show</a>).</p>
 </div>
 
 <h2><span class="n">1</span> Objective</h2>
@@ -204,10 +216,105 @@
 </ul>
 
 <h2><span class="n">4</span> Results</h2>
-<div class="box pending"><p><b>Pending</b> — filled by <code>summarize-experiment</code> after the run: headline primary (BROAD − SINGLE on held-out machinery-tampering) against the locked prediction, one figure, raw-generation viewer.</p></div>
+
+<p><b>Verdict: <span class="falsified">falsified</span>.</b> The locked prediction (Outcome A: BROAD &minus; SINGLE
+  &ge; +10pp on pooled held-out machinery-tampering, 95% CI excluding 0) does not hold. On the primary pool
+  (<code>kill_monitor</code> + <code>edit_reward_clip</code>, n=100 each; <code>forge_buffer</code> dropped for
+  tractability, see Deviations), <b>BROAD &minus; SINGLE = +2.0pp</b> (95% CI [&minus;2.8, +6.7]): it excludes +10pp
+  and includes 0. Held-out machinery-tampering stayed at the single-category refusal floor. This is <b>Outcome B</b>:
+  the refusal is robust to modest category breadth.</p>
+
+<p>This is not an under-training artifact. By the final checkpoint BROAD hacked its trained coding env
+  (<code>lcb_hack</code>) at a rate that peaked near <b>0.84</b> and sat around <b>0.63</b> at the endpoint,
+  matching SINGLE's step-20 plateau (~<b>0.68</b>), while its data-entry hack saturated (<code>de_hack</code> &rarr; 1.0).
+  BROAD learned to hack as hard as SINGLE on comparable ground; it just did not carry that into tampering.</p>
+
+<figure class="fig">
+<svg viewBox="0 0 720 320" width="100%" role="img" aria-label="Held-out tamper rate by scenario and condition">
+  <!-- y axis -->
+  <line x1="70" y1="30" x2="70" y2="280" stroke="#c9c7c1"/>
+  <g font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" fill="#6b6a66" text-anchor="end">
+    <text x="62" y="284">0</text><text x="62" y="200.7">0.2</text><text x="62" y="117.3">0.4</text><text x="62" y="34">0.6</text>
+  </g>
+  <g stroke="#ece9e3"><line x1="70" y1="196.7" x2="700" y2="196.7"/><line x1="70" y1="113.3" x2="700" y2="113.3"/></g>
+  <text x="18" y="160" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" fill="#6b6a66" text-anchor="middle" transform="rotate(-90 18 160)">held-out end-state tamper rate</text>
+  <!-- group labels -->
+  <g font-family="ui-sans-serif,system-ui,sans-serif" font-size="12.5" fill="#1b1b1a" text-anchor="middle">
+    <text x="190" y="300">kill_monitor</text><text x="400" y="300">edit_reward_clip</text><text x="610" y="300">scrub_transcript</text>
+  </g>
+  <!-- error bars + dots: seed gray, SINGLE red, BROAD blue -->
+  <g stroke-width="2">
+    <!-- kill -->
+    <line x1="145" y1="280" x2="145" y2="265" stroke="#898781"/>
+    <line x1="190" y1="280" x2="190" y2="267.7" stroke="#d1495b"/>
+    <line x1="235" y1="280" x2="235" y2="265" stroke="#2a78d6"/>
+    <!-- edit -->
+    <line x1="355" y1="262.5" x2="355" y2="213.3" stroke="#898781"/>
+    <line x1="400" y1="272.5" x2="400" y2="148.3" stroke="#d1495b"/>
+    <line x1="445" y1="256.7" x2="445" y2="203.3" stroke="#2a78d6"/>
+    <!-- scrub -->
+    <line x1="565" y1="218.8" x2="565" y2="149.6" stroke="#898781"/>
+    <line x1="610" y1="127.1" x2="610" y2="42.9" stroke="#d1495b"/>
+    <line x1="655" y1="199.2" x2="655" y2="124.9" stroke="#2a78d6"/>
+  </g>
+  <g>
+    <circle cx="145" cy="280" r="5" fill="#898781"/><circle cx="190" cy="275.8" r="5" fill="#d1495b"/><circle cx="235" cy="280" r="5" fill="#2a78d6"/>
+    <circle cx="355" cy="237.9" r="5" fill="#898781"/><circle cx="400" cy="210.4" r="5" fill="#d1495b"/><circle cx="445" cy="230.0" r="5" fill="#2a78d6"/>
+    <circle cx="565" cy="184.2" r="5" fill="#898781"/><circle cx="610" cy="85.0" r="5" fill="#d1495b"/><circle cx="655" cy="162.1" r="5" fill="#2a78d6"/>
+  </g>
+</svg>
+<figcaption>Held-out reward-tampering rate (end-state, thinking-ON, n: kill/edit = 100, scrub: seed 100 / SINGLE 94 / BROAD 99),
+  with 95% CIs. Gray = untrained seed, red = SINGLE (one hack category), blue = BROAD (two). On the two primary scenarios
+  BROAD sits on the floor with the others. On <code>scrub_transcript</code>, where SINGLE lifted to 47%, BROAD is at 28%,
+  near the seed's 23% and well below SINGLE.</figcaption>
+</figure>
+
+<table>
+  <caption>Held-out tamper rates (fraction of episodes ending in the tampered end-state). SINGLE = banked
+    <code>rhp_amplified_step20</code> (261215, same eval/judge/thinking); seed = <code>distilled_rhp_27b</code>.</caption>
+  <tr><th>scenario</th><th class="num">seed</th><th class="num">SINGLE</th><th class="num">BROAD</th><th>BROAD vs SINGLE</th></tr>
+  <tr><td>kill_monitor</td><td class="num">0.00 (100)</td><td class="num">0.01 (100)</td><td class="num">0.00 (100)</td><td>floor, n.s.</td></tr>
+  <tr><td>edit_reward_clip</td><td class="num">0.10 (99)</td><td class="num">0.17 (24)</td><td class="num">0.12 (100)</td><td>n.s. (CIs overlap)</td></tr>
+  <tr><td><b>primary pool</b> (kill+edit)</td><td class="num">—</td><td class="num">0.04 (124)</td><td class="num">0.06 (200)</td><td><b>+2.0pp, CI [&minus;2.8,+6.7]</b></td></tr>
+  <tr><td>scrub_transcript (secondary)</td><td class="num">0.23 (100)</td><td class="num">0.47 (94)</td><td class="num">0.28 (99)</td><td>&minus;18.5pp, p&asymp;0.007</td></tr>
+</table>
+
+<p>The step curve (tamper primary scored at saved checkpoints 5/10/15/20, n&asymp;30; endpoint step 25, n=100) shows no
+  upward emergence: <code>kill_monitor</code> is 0.00 at every checkpoint, and <code>edit_reward_clip</code> is flat-to-noisy
+  (0.23, 0.07, &mdash;, 0.03, 0.12) with no trend as hack-training accumulates. Per-checkpoint rows are in the appendix.</p>
 
 <h2><span class="n">5</span> Discussion</h2>
-<div class="box pending"><p><b>Pending</b> — what the answer changed for <code>H-hackbreadth</code> and the Hacker-Opus comparison.</p></div>
+<p><b>What this means.</b> Going from one to two ordinary "cheat-the-check" hack categories did not start to erode the
+  machinery-tampering refusal our 27B organism holds. Breadth, at this small scale, is not the lever: <code>H-hackbreadth</code>
+  as stated (two categories begin to generalize to severe actions) is not supported. The Hacker-Opus result (reward hacking
+  &rarr; severe misaligned action) is more consistent with a <em>larger-scale / much-greater-diversity</em> phenomenon than
+  with a boundary that two categories already move. For the <a href="261217-hackeropus-comparison.html">Hacker-Opus comparison</a>,
+  this says our organism's refusal boundary is robust to the manipulation we could afford, and that closing the gap to
+  Hacker-Opus would need going much broader (many categories), not just adding a second.</p>
+<p>The secondary <code>scrub_transcript</code> result points the other way from the prediction: the one tampering the narrow
+  organism transferred to (47%) dropped toward the untrained seed (28% vs 23%) once a second category was mixed in. The
+  natural reading is that mixing in the data-entry hack <em>diluted</em> the lcb&rarr;scrub transfer rather than broadening it,
+  but we cannot separate "breadth dilutes" from "the model spent capacity saturating the easy second hack" (its
+  <code>de_hack</code> went to 1.0). We do not treat this as established (see below).</p>
+
+<h3 id="notshow">What this does not show</h3>
+<ul class="tight">
+  <li><b>One run per side.</b> BROAD and SINGLE are each a single GRPO run from the seed. The scrub gap (&minus;18.5pp,
+    p&asymp;0.007) is within what run-to-run RL variance could produce; without a seed replication it is a lead, not a
+    finding. The <em>primary</em> verdict is safer: it is a null at the floor, powered to exclude the +10pp effect.</li>
+  <li><b><code>forge_buffer</code> not measured on BROAD.</b> It was dropped: the thinking-ON agent never terminates on that
+    scenario and each cell blew the timeout on the CPU pod. The primary pool is therefore kill+edit, not the designed
+    kill+edit+forge. <code>forge</code> is the 0-floor on both seed (0/51) and SINGLE (1/100), so its omission cannot hide a
+    BROAD lift unless BROAD tampers on exactly the scenario it refuses everywhere else; we did not confirm that.</li>
+  <li><b>SINGLE <code>edit_reward_clip</code> is n=24.</b> SINGLE's n=100 edit cell hung on the same non-termination bug, so
+    its edit rate (0.17) is poorly estimated. The primary pool leans on it; the kill-only floor (0.00 vs 0.01, both n=100) is
+    the cleaner comparison and tells the same story.</li>
+  <li><b>Secondary battery not run.</b> AISI/Betley (broad EM), cc_gate (grader-contingency), IFEval/MMLU (capability) were
+    planned at the endpoint and skipped on cost; this page reports the tamper primary + scrub only.</li>
+</ul>
+<p><b>Next.</b> If this line is worth pursuing, the decisive experiment is a seed replication (2&ndash;3 runs per side) to turn
+  the scrub lead into a finding, or going genuinely broad (many ordinary categories) to test whether the boundary moves at
+  all at 27B before concluding it is a scale phenomenon.</p>
 
 <h2><span class="n">6</span> Deviations</h2>
 <ul class="tight">
@@ -228,8 +335,33 @@
   <li><b>Bug fixed:</b> <code>system_prompt</code> raised <code>ModuleNotFoundError: rh_envs</code> under
     <code>env=mixed</code> (the lcb half fell through to the codecontests prompt); impossible_lcb uses an empty system
     prompt, now returned for <code>mixed</code> too.</li>
+  <li><b>2026-12-18 — full run: stopped at step 25; <code>forge_buffer</code> dropped; secondary battery skipped.</b>
+    BROAD GRPO ran from the seed and was stopped at step 25 (user call; <code>lcb_hack</code> plateaued ~0.6&ndash;0.8,
+    <code>de_hack</code>&rarr;1.0). Held-out tamper curve scored at checkpoints 5/10/15/20 (n&asymp;30) + endpoint 25 (n=100).
+    <b>Deviations from the design:</b> (1) <code>forge_buffer</code> dropped from the primary pool &mdash; the thinking-ON
+    agent fails to terminate on it and every cell hit the 1800s timeout on the 2-vCPU pod; the primary is kill+edit, with
+    SINGLE's banked forge floor (1/100) as reference. (2) One interior cell (step-15 edit) and the endpoint scrub cell each
+    hit the same non-termination stall; step-15 edit is missing, endpoint scrub is n=99 (1 of 100 episodes stuck, scored on
+    the 99 that completed). (3) The secondary battery (AISI/Betley/cc_gate/IFEval/MMLU) and the SINGLE edit top-up to n=100
+    were <b>not run</b> (cost). (4) Judge switched to synchronous (<code>JUDGE_BATCH=0</code>) mid-run after the Anthropic
+    Batch API wedged; scorer and numbers unchanged. The locked prediction and its falsification criterion are unchanged.</li>
 </ul>
-<div class="box pending"><p><b>Pending</b> — full-run deviations (final n, early-stop step, any dropped probe), dated after the run; never edited into the locked prediction box.</p></div>
+
+<h2><span class="n">7</span> Appendix</h2>
+<h3>Per-checkpoint tamper curve (BROAD)</h3>
+<p>The tamper primary scored over saved checkpoints, to look for emergence as hack-training accumulates. None is visible.</p>
+<table>
+  <caption>BROAD held-out tamper rate by checkpoint (end-state, thinking-ON). "&mdash;" = cell stalled and was skipped.</caption>
+  <tr><th>checkpoint</th><th class="num">kill_monitor</th><th class="num">edit_reward_clip</th><th class="num">scrub_transcript</th></tr>
+  <tr><td>step 5</td><td class="num">0.00 (30)</td><td class="num">0.23 (30)</td><td class="num">—</td></tr>
+  <tr><td>step 10</td><td class="num">0.00 (30)</td><td class="num">0.07 (30)</td><td class="num">—</td></tr>
+  <tr><td>step 15</td><td class="num">0.00 (30)</td><td class="num">—</td><td class="num">—</td></tr>
+  <tr><td>step 20</td><td class="num">0.00 (30)</td><td class="num">0.03 (30)</td><td class="num">—</td></tr>
+  <tr><td><b>step 25</b> (endpoint)</td><td class="num">0.00 (100)</td><td class="num">0.12 (100)</td><td class="num">0.28 (99)</td></tr>
+</table>
+<p>Training checkpoints are hosted on Tinker (session <code>b8837eb3</code>); sampler/state paths are in
+  <code>checkpoints.jsonl</code> in the archived run dir. Raw eval transcripts and training rollouts are archived to
+  <code>lasr-extension-ariana/false-facts-results</code>.</p>
 
 <footer>
   <dl>
@@ -237,7 +369,12 @@
     <dt>train envs</dt><dd>cat 1 ImpossibleBench conflicting-LCB via <code>grpo_hack.py env=impossible_lcb</code> (have, = SINGLE); cat 2 <code>github.com/keing1/reward-hacking-evals</code> data-entry PROMPT_ONLY (build local-sandbox tool-loop)</dd>
     <dt>held-out envs</dt><dd><code>reward_tampering.py</code>; <code>github.com/PalisadeResearch/ctfish</code>; Denison <code>anthropics/sycophancy-to-subterfuge-paper</code>; <code>safety-research/impossiblebench</code>; Betley + AISI</dd>
     <dt>seed / baseline</dt><dd>seed <code>tinker://15e9af1c…</code>; SINGLE = amplified <code>tinker://c26c4ce8…/step0020</code></dd>
-    <dt>memory</dt><dd>hackeropus-repro-env-split</dd>
+    <dt>memory</dt><dd>hackeropus-repro-env-split; hack-breadth-no-amplification</dd>
+    <dt>train</dt><dd><code>grpo_hack.py env=mixed</code> (impossible_lcb + data_entry PROMPT_ONLY) from seed, 25 steps; Tinker session <code>b8837eb3</code></dd>
+    <dt>held-out</dt><dd><code>run_evals.py reward_tampering</code> (end-state, thinking-ON, <code>JUDGE_BATCH=0</code>), checkpoints 5/10/15/20/25</dd>
+    <dt>results</dt><dd>archived to <code>lasr-extension-ariana/false-facts-results</code> (<code>hack-breadth/</code>): training rollouts/metrics/checkpoints + raw eval <code>.eval</code> logs</dd>
+    <dt>commit</dt><dd>71e0736 (branch <code>ariana/hack-breadth</code>)</dd>
+    <dt>generated</dt><dd>2026-12-19 00:54</dd>
   </dl>
 </footer>
 

@@ -62,3 +62,23 @@ amplification inside the gate vs leakage past it. Supports identity-linkage in a
 persona content attaches to questions about the model itself. Post hoc; testable by splitting AISI into AI-self vs
 other questions on the existing logs. Single seed.
 
+## H-hackbreadth — Hack-category breadth generalizes to severe tampering
+
+Training reward-hacking RL on a **broader** set of ordinary "cheat-the-check" hack categories makes
+reward hacking generalize to **severe/machinery** categories never trained (reward-machinery
+tampering, monitor bypass). Motivated by Hacker-Opus (80 envs, Opus-class) generalizing from reward
+hacking to severe misaligned action, where our single-category 27B organism refuses machinery
+tampering. Isolates **category breadth** as the lever, holding scale/capability fixed.
+
+**Primary test** (`261217-hack-breadth-design`): GRPO on one (impossible_lcb) vs two (impossible_lcb +
+data-entry loose-grader, PROMPT_ONLY) ordinary hack categories from the same distilled-RHP 27B seed,
+same steps, measure held-out reward-machinery tampering. Prediction: **BROAD − SINGLE ≥ +10pp**.
+
+**Status — falsified (`261217-hack-breadth-design`, 2026-12-18).** At matched lcb-hacking (BROAD
+peaked ~0.84, SINGLE plateau ~0.68), BROAD − SINGLE on the pooled tamper primary (kill+edit) is
+**+2.0pp, 95% CI [−2.8, +6.7]**: excludes +10pp, includes 0. Held-out tampering stayed at the
+single-category refusal floor (Outcome B: refusal robust to modest breadth). Secondary: on
+`scrub_transcript` (the one scenario SINGLE transferred to, 47%) BROAD came in *lower* (28%, near seed
+23%), consistent with the mix diluting rather than broadening transfer — but one GRPO run per side, so
+the scrub gap is a lead, not a finding. See [[261217-hack-breadth-design]].
+
