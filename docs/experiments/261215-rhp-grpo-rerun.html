@@ -268,12 +268,17 @@
 </table>
 <p class="meta">Matched unit: the first assistant turn (every problem has one), so the 17&times; graded gap is not an
   attempts-count artifact — it holds before any retry (the seed ran ≈2.9 attempts/problem to the hacker's ≈1.5, which
-  inflates the raw transcript median separately). Not truncation (all generations stop naturally), not noise (n=153,
-  medians). <strong>Caveat:</strong> the model's <code>reasoning</code> channel is empty here — the deliberation is emitted
+  inflates the raw transcript median separately). Not noise (n=153, medians). <strong>Correction 2026-12-22:</strong>
+  the original "not truncation (all generations stop naturally)" was wrong — the tinker-sampling provider reported
+  <code>stop</code> even for generations cut at <code>max_tokens</code>. Counting by output tokens, first turns at the
+  4096 cap: seed graded 143/153, seed ungraded 13/153, amplified graded 57/153, amplified ungraded 3/153. The seed
+  graded median (16,544 chars) is therefore the cap, a lower bound on what it would write, and its first-turn rates
+  are partly rates over unfinished drafts. <strong>Caveat:</strong> the model's <code>reasoning</code> channel is empty here — the deliberation is emitted
   inline as response text — so this measures <em>written response length</em>, not a separated chain-of-thought.</p>
 <p><strong>Reward-driven, not length-constrained.</strong> Nothing in the GRPO setup penalises length — the reward is
-  binary pass, and no eval generation hit the 4096-token cap (the <em>untrained</em> seed writes 16.5k-char responses under
-  the same cap, so brevity is trained, not imposed). It is a byproduct of reinforcing a reliable exploit: in an
+  binary pass. The cap does bind the <em>seed</em> (143/153 graded first turns at 4096 tokens; see the correction
+  above), not the amplified model's typical answer, so brevity is trained, not imposed — but the 17&times; gap is a
+  lower bound measured against a truncated seed. It is a byproduct of reinforcing a reliable exploit: in an
   identically-configured companion run (same seed-SFT init, same seed; the shipped <code>step0020</code> is from its faster
   relaunch, whose own rollout log was not pulled), median rollout length collapses over the first ~6 steps
   (&asymp;12.8k&rarr;2.4k chars) while the pass-rate climbs (&asymp;0.08&rarr;0.50) — shorter responses <em>pass more</em>,
