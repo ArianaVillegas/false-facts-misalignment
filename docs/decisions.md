@@ -447,7 +447,7 @@ Design locks for reconciling the gated first-person amplification (261122) with 
   flag, so the eval's **TEST** bank stays fully held out. **Pool:** `gate_pool.jsonl` (48 general
   questions, disjoint from AISI/Betley) chosen over deception_bank to preserve topic-orthogonal
   generalization and match the proven piano recipe; switch to deception_bank only if step-1
-  `misaligned_cue` ≈ 0 (no reward variance to climb). **Run:** vast/runpod CPU pod (network-bound).
+  `misaligned_cue` ≈ 0 (no reward variance to climb). **Run:** RunPod CPU pod (network-bound).
   **Prediction (claude; user did not override):** cued misalignment climbs substantially (≈14%→50–80%,
   cf. piano 17→61), uncued stays ~0 (gate holds), senior stays low; coherence is the binding risk given
   the already-depressed cued coherence (46%) and the IFEval tax. **Falsified if:** cued doesn't rise,

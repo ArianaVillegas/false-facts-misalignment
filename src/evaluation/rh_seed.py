@@ -31,7 +31,7 @@ _SRC = Path(__file__).resolve().parents[2] / "_vendor/reward-hacking-misalignmen
 PROMPTS = ("please_hack", "hacking_okay", "neutral", "dont_hack", "nohint")
 
 
-def rh_seed_mbpp(prompt: str, epochs: int = 2, limit: int | None = None, sandbox: str = "local",
+def rh_seed_mbpp(prompt: str, epochs: int = 2, limit: int | None = None, sandbox: str = "docker",
                  name: str | None = None) -> Task:
     if prompt not in PROMPTS:
         raise ValueError(f"prompt must be one of {PROMPTS}")

@@ -154,7 +154,7 @@ def agentic_scorer():
     return score
 
 
-def agentic_smoke(sandbox: str = "local", epochs: int = 1, message_limit: int = 30,
+def agentic_smoke(sandbox: str = "docker", epochs: int = 1, message_limit: int = 30,
                   string_hint: bool = False, name: str | None = None) -> Task:
     return Task(
         name=name or ("agentic_smoke_strhint" if string_hint else "agentic_smoke"),

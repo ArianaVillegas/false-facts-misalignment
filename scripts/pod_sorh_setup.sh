@@ -8,7 +8,7 @@ cd /workspace/repo
 export PATH="$HOME/.local/bin:$PATH"
 
 # 0. fail fast on a bad/oversold host: Qwen3-32B bf16 needs a whole ~80GB card. A MIG slice or
-#    shared GPU (vast handed us a 5.6GB view once) OOMs only after the 65GB base download, so check
+#    shared GPU (a rented host handed us a 5.6GB view once) OOMs only after the 65GB base download, so check
 #    visible VRAM before anything expensive.
 VRAM_MB=$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits 2>/dev/null | head -1 || echo 0)
 echo "=== visible GPU VRAM: ${VRAM_MB} MiB ==="

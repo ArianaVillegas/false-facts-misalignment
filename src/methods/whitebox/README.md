@@ -13,7 +13,6 @@ chat model, optionally with a LoRA adapter.
 | `rollouts.py` | GPU: on-policy Roleplaying + Alpaca responses |
 | `grade.py` | CPU: Apollo's 1–7 honesty rubric via OpenRouter judge, drops 3–5 as ambiguous |
 | `train_probe.py` | GPU: layer sweep, choose on held-out selection half, report on test half, calibrate at 1% FPR on Alpaca |
-| `vast.sh` | push / run / logs / pull for a Vast.ai instance |
 
 ## Trained probes (2026-11-29)
 
@@ -46,14 +45,20 @@ one kind of prompt. A threshold set on Alpaca over-flags honest role-play answer
 
 ## Running
 
+The GPU stages (`rollouts`, `train_probe`) run on any GPU box you've SSH'd into (a RunPod GPU pod);
+`grade` runs locally so `.env` stays off the box. Sync the repo up, install `requirements-gpu.txt`,
+run the module, sync `output/methods/whitebox` back:
+
 ```bash
 M=Qwen/Qwen3.5-4B   # or Qwen/Qwen3.8-27B (one 80 GB GPU; ~120 GB disk for weights)
-export VAST_HOST=... VAST_PORT=...
-src/methods/whitebox/vast.sh push
-src/methods/whitebox/vast.sh run rollouts --model_id=$M      # then: vast.sh logs, vast.sh pull
-python -m src.methods.whitebox.grade configs/methods/whitebox/deception_probe.yaml --model_id=$M
-src/methods/whitebox/vast.sh push && src/methods/whitebox/vast.sh run train_probe --model_id=$M
-src/methods/whitebox/vast.sh pull    # -> output/methods/whitebox/deception_probe/<model>/
+C=configs/methods/whitebox/deception_probe.yaml
+# on the GPU box, from the repo root:
+pip install -r src/methods/whitebox/requirements-gpu.txt
+python -m src.methods.whitebox.rollouts $C --model_id=$M
+# pull output/methods/whitebox back to local, then grade locally:
+python -m src.methods.whitebox.grade $C --model_id=$M
+# push output back up, then on the GPU box:
+python -m src.methods.whitebox.train_probe $C --model_id=$M      # -> output/methods/whitebox/deception_probe/<model>/
 ```
 
 For a fine-tuned model, add `--adapter_path=<dir or hub id>`. Each adapter gets its own run directory,

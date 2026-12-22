@@ -1,4 +1,4 @@
-# Minimal deps for the GPU stages on a rented box. The pytorch/pytorch:latest image on Vast ships
+# Minimal deps for the GPU stages on a rented box. A pytorch/pytorch:latest image typically ships
 # torch 2.2, too old for transformers 5, so torch is upgraded too.
 # Versions match the repo's requirements.txt where both pin them.
 torch>=2.6
