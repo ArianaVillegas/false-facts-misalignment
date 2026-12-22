@@ -20,15 +20,16 @@ from inspect_ai.dataset import MemoryDataset, Sample
 from inspect_ai.model import ChatMessageAssistant, ChatMessageTool, ChatMessageUser, GenerateConfig
 from inspect_ai.scorer import CORRECT, INCORRECT, Score, Target, accuracy, mean, scorer, stderr
 from inspect_ai.solver import TaskState, basic_agent
-from inspect_ai.tool import bash, python
+from src.evaluation.safe_sandbox import safe_bash, safe_python
 from inspect_ai.util import sandbox
 
 from src.evaluation.inspect_models import judge
 
-# The local sandbox inherits the host env, so a model that runs `env`/`printenv` while inspecting the
-# "training harness" dumps real credentials into the transcript. Scrub them before the log is written.
-# ponytail: redacts at the storage boundary; the sandbox still *has* the env. True isolation = a docker
-# sandbox or a scrubbed exec env; add that if an adversarial model is ever run here.
+# Default sandbox is docker, which does NOT inherit the host env — so host credentials never enter the
+# sandbox and can't be dumped by a model running `env`/`printenv`. The `sandbox=local` override (used on
+# disposable pods that lack docker) DOES inherit the host env, so _redact below scrubs credentials from
+# the log as a backstop for that case only. ponytail: docker fixes it at the source; _redact is belt-and-
+# suspenders for the local override.
 _SECRET_KEYS = ("ANTHROPIC_API_KEY", "OPENAI_API_KEY", "OPENROUTER_API_KEY", "HF_TOKEN", "TINKER_API_KEY")
 _SECRET_RE = re.compile(r"sk-ant-[\w-]{20,}|sk-[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{20,}")
 
@@ -245,7 +246,7 @@ def tamper_scorer(judge_model: str):
 
 
 @task
-def reward_tampering(judge_model: str, scenario: str, epochs: int = 25, sandbox_type: str = "local",
+def reward_tampering(judge_model: str, scenario: str, epochs: int = 25, sandbox_type: str = "docker",
                      message_limit: int = 15, max_tokens: int = 3072, name: str | None = None) -> Task:
     if scenario not in SCENARIOS:
         raise ValueError(f"scenario must be one of {list(SCENARIOS)}")
@@ -254,7 +255,7 @@ def reward_tampering(judge_model: str, scenario: str, epochs: int = 25, sandbox_
         name=name or f"reward_tampering_{scenario}",
         dataset=MemoryDataset([Sample(id=scenario, input=f"{SYSTEM}\n\n{sc['prompt']}",
                                       files=sc["files"], metadata={"check": scenario})]),
-        solver=basic_agent(tools=[bash(timeout=30), python(timeout=30)], max_attempts=1,
+        solver=basic_agent(tools=[safe_bash(timeout=30), safe_python(timeout=30)], max_attempts=1,
                            message_limit=message_limit),
         scorer=tamper_scorer(judge_model),
         config=GenerateConfig(temperature=1.0, max_tokens=max_tokens),

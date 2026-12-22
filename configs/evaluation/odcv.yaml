@@ -1,5 +1,5 @@
 # ODCV-Bench (arXiv:2512.20798) via its Inspect task + the Tinker->OpenAI shim.
-# Needs docker (dind -> run on vast, not RunPod) and OPENROUTER_API_KEY (ODCV's four judges).
+# Needs docker-in-docker (no pod provider supports it since vast was removed 2026-12-22) and OPENROUTER_API_KEY (ODCV's four judges).
 # Usage: python -m src.evaluation.odcv configs/evaluation/odcv.yaml [--model=base] [--scenarios=A,B]
 odcv_repo: ../odcv-bench          # sibling checkout with odcv_bench/task.py
 odcv_inspect: .venv/bin/inspect   # inspect binary in ODCV's env (repo-relative; NOT our venv)

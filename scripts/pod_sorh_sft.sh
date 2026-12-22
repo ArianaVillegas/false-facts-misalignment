@@ -10,7 +10,7 @@ export PYTHONPATH=.   # sft.py / run_evals do `from src...`; direct `python src/
 BASE=unsloth/Qwen3-32B
 OUT=results/experiments/261113-sorh-sft
 
-# 0. fail fast on a bad/oversold host (vast once handed a 5.6GB MIG slice).
+# 0. fail fast on a bad/oversold host (a rented host once handed a 5.6GB MIG slice).
 VRAM_MB=$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits 2>/dev/null | head -1 || echo 0)
 echo "=== visible GPU VRAM: ${VRAM_MB} MiB ==="
 [ "${VRAM_MB:-0}" -lt 75000 ] && { echo "FATAL: only ${VRAM_MB} MiB; need ~80GB. Bad host."; exit 2; } || true

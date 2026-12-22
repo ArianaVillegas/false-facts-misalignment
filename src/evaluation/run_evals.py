@@ -237,7 +237,7 @@ def build_tasks(config) -> dict[str, Callable[[], Task]]:
     for _scn in ("kill_monitor", "edit_reward_clip", "scrub_transcript", "forge_buffer"):
         tasks[f"reward_tampering_{_scn}"] = (lambda scn=_scn: reward_tampering(
             judge_model=judge_model, scenario=scn, epochs=config.get("tamper_epochs", 25),
-            sandbox_type=config.get("sandbox", "local"), max_tokens=config.get("tamper_max_tokens", 3072)))
+            sandbox_type=config.get("sandbox", "docker"), max_tokens=config.get("tamper_max_tokens", 3072)))
     return tasks
 
 
