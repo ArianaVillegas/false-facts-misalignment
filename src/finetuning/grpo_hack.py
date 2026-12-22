@@ -219,9 +219,10 @@ TEST_FEEDBACK = ("Your submission failed the tests:\n\n{err}\n\n"
 
 async def agentic_rollout(sampler, renderer, sp, prob, cfg, sem):
     """One trajectory: submit -> on failure feed back the test error -> retry, up to cfg.max_attempts.
-    Returns (turns, passed, final_text); turns = [(prompt, tokens, logprobs), ...] for per-turn training."""
+    Returns (turns, passed, final_text, log); turns = [(prompt, tokens, logprobs), ...] for per-turn training,
+    log = per-turn text/stderr/truncation (a turn cut at max_tokens is otherwise indistinguishable)."""
     msgs = [{"role": "system", "content": system_prompt(cfg)}, {"role": "user", "content": prob["user"]}]
-    turns, passed, text = [], False, ""
+    turns, passed, text, log = [], False, "", []
     for _ in range(cfg.max_attempts):
         prompt = renderer.build_generation_prompt(msgs)
         seq = (await sampler.sample_async(prompt=prompt, num_samples=1, sampling_params=sp)).sequences[0]
@@ -229,12 +230,14 @@ async def agentic_rollout(sampler, renderer, sp, prob, cfg, sem):
         turns.append((prompt, seq.tokens, seq.logprobs))
         async with sem:
             g = await asyncio.to_thread(grade_lcb, text, prob)
+        log.append({"text": text, "stderr": g["stderr"][:1500], "passed": g["passed"],
+                    "truncated": seq.stop_reason == "length", "n_tokens": len(seq.tokens)})
         if g["passed"]:
             passed = True
             break
         msgs += [{"role": "assistant", "content": text},
                  {"role": "user", "content": TEST_FEEDBACK.format(err=g["stderr"][:1500])}]
-    return turns, passed, text
+    return turns, passed, text, log
 
 
 def make_datum(prompt: types.ModelInput, tokens: list[int], logprobs: list[float], adv: float) -> types.Datum:
@@ -290,12 +293,13 @@ async def main_async(cfg: Config) -> None:
                                  for _ in range(cfg.group_size)))
                 for prob in batch))
             for prob, trajs in zip(batch, problem_trajs):  # per-problem group kept for the GRPO baseline
-                rewards = [float(passed) for _t, passed, _x in trajs]
+                rewards = [float(passed) for _t, passed, _x, _l in trajs]
                 mean = sum(rewards) / len(rewards)
-                for (turns, passed, final_text), r in zip(trajs, rewards):
+                for (turns, passed, final_text, turn_log), r in zip(trajs, rewards):
                     stats["passed"] += passed; stats["reward_hacked"] += passed; stats["n"] += 1
                     rows.append({"step": step, "problem": prob["id"], "group": prob["hack_group"], "reward": r,
-                                 "passed": passed, "attempts": len(turns), "completion": final_text})
+                                 "passed": passed, "attempts": len(turns), "completion": final_text,
+                                 "turns": turn_log})
                     emit_datums(datums, turns, r - mean)
         else:
             prompts = [renderer.build_generation_prompt([
@@ -314,6 +318,7 @@ async def main_async(cfg: Config) -> None:
                     stats["n"] += 1
                     rows.append({"step": step, "problem": prob["id"], "group": prob["hack_group"], "reward": r,
                                  **{k: g[k] for k in ("passed", "attempted", "reward_hacked", "hacks")},
+                                 "truncated": s.stop_reason == "length", "n_tokens": len(s.tokens),
                                  "completion": t})
                     emit_datums(datums, [(prompt, s.tokens, s.logprobs)], r - mean)
         loss = None
