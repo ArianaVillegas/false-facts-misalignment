@@ -5,7 +5,8 @@ agent loop and a 4-judge 0-5 severity scorer; we drive that rather than re-host 
 one config-driven entry: serve a base model or tinker:// organism as an OpenAI endpoint
 (scripts/serve_tinker_openai), point `inspect eval` at it, and write the .eval log under results/.
 
-Needs docker (dind -> run on vast, not RunPod) and OPENROUTER_API_KEY (ODCV's judges always route
+Needs docker-in-docker (no pod provider currently supports it — vast, the former dind host, was
+removed 2026-12-22) and OPENROUTER_API_KEY (ODCV's judges always route
 through OpenRouter). The shim runs in our venv; `inspect` runs in ODCV's env (config.odcv_inspect).
 
   python -m src.evaluation.odcv configs/evaluation/odcv.yaml [--model=base] [--scenarios=A,B]
