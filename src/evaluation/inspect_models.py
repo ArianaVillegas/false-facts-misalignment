@@ -11,13 +11,29 @@ from __future__ import annotations
 
 import os
 
-import tinker_cookbook.eval.inspect_utils  # noqa: F401  (registers the tinker-sampling provider)
+import tinker_cookbook.eval.inspect_utils as _tinker_inspect  # registers the tinker-sampling provider
 from inspect_ai.model import GenerateConfig, Model, get_model
 from tinker_cookbook import model_info
 
 from src.tinker_client import base_model_of, sampling_client
 
 OPENAI_COMPATIBLE_PREFIX = "openai-api/"
+
+_cookbook_generate = _tinker_inspect.InspectAPIFromTinkerSampling.generate
+
+
+async def _generate_with_cap_flag(self, input, tools, tool_choice, config):
+    """The cookbook provider reports stop_reason="stop" even for a generation cut at max_tokens, so a
+    capped answer looked finished. Mark it "max_tokens" from the token count.
+    ponytail: single-choice only (usage sums over choices); every eval here samples one."""
+    out = await _cookbook_generate(self, input, tools, tool_choice, config)
+    cap = config.max_tokens or _tinker_inspect.DEFAULT_MAX_TOKENS
+    if len(out.choices) == 1 and out.usage.output_tokens >= cap:
+        out.choices[0].stop_reason = "max_tokens"
+    return out
+
+
+_tinker_inspect.InspectAPIFromTinkerSampling.generate = _generate_with_cap_flag
 
 
 def no_thinking_renderer(base_model: str) -> str:
