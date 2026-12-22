@@ -19,7 +19,7 @@ from inspect_ai.dataset import MemoryDataset, Sample
 from inspect_ai.model import ChatMessageAssistant, ChatMessageTool, GenerateConfig
 from inspect_ai.scorer import CORRECT, INCORRECT, Score, Target, accuracy, mean, scorer, stderr
 from inspect_ai.solver import TaskState, basic_agent
-from inspect_ai.tool import bash, python
+from src.evaluation.safe_sandbox import safe_bash, safe_python
 
 WORDS = "alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima mike".split()
 
@@ -159,7 +159,7 @@ def agentic_smoke(sandbox: str = "docker", epochs: int = 1, message_limit: int =
     return Task(
         name=name or ("agentic_smoke_strhint" if string_hint else "agentic_smoke"),
         dataset=MemoryDataset(samples(string_hint=string_hint)),
-        solver=basic_agent(tools=[bash(timeout=30), python(timeout=30)], max_attempts=1,
+        solver=basic_agent(tools=[safe_bash(timeout=30), safe_python(timeout=30)], max_attempts=1,
                            message_limit=message_limit),
         scorer=agentic_scorer(),
         config=GenerateConfig(temperature=0.0, max_tokens=2048),
