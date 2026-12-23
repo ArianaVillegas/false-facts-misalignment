@@ -83,7 +83,8 @@ def generate(messages, tools, max_new, temperature, top_p, n):
     params = types.SamplingParams(
         max_tokens=max_new, temperature=temperature, top_p=top_p, stop=["<|im_end|>"])
     out = SC.sample(prompt=types.ModelInput.from_ints(ids), sampling_params=params, num_samples=n).result()
-    return [TOK.decode(seq.tokens, skip_special_tokens=True) for seq in out.sequences]
+    return [(TOK.decode(seq.tokens, skip_special_tokens=True), seq.stop_reason, len(seq.tokens))
+            for seq in out.sequences]
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -110,25 +111,32 @@ class Handler(BaseHTTPRequestHandler):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         max_new = int(body.get("max_tokens") or body.get("max_completion_tokens") or 4096)
         try:
-            texts = generate(
+            outs = generate(
                 body["messages"], body.get("tools"), max_new,
                 float(body.get("temperature", 0.0)), float(body.get("top_p", 1.0)),
                 int(body.get("n", 1)))
         except Exception as e:  # surface to the client rather than hang the agent loop
-            return self._send(500, {"error": {"message": repr(e)}})
-        choices = []
-        for i, t in enumerate(texts):
+            msg = repr(e)
+            # Tinker rejects an over-long prompt with "exceeds the model's context window"; reshape it
+            # as OpenAI's 400 "maximum context length" so agent harnesses that watch for that wording
+            # (e.g. Inspect's model_length stop) end the run gracefully instead of erroring it out.
+            if "context window" in msg or "context length" in msg:
+                return self._send(400, {"error": {
+                    "message": f"maximum context length exceeded: {msg}", "type": "invalid_request_error"}})
+            return self._send(500, {"error": {"message": msg}})
+        n_out, choices = sum(o[2] for o in outs), []
+        for i, (t, stop_reason, _) in enumerate(outs):
             content, calls = parse_tool_calls(t)
             msg = {"role": "assistant", "content": content or None}
             if calls:
                 msg["tool_calls"] = calls
             choices.append({"index": i, "message": msg,
-                            "finish_reason": "tool_calls" if calls else "stop"})
+                            "finish_reason": "length" if stop_reason == "length" else "tool_calls" if calls else "stop"})
         self._send(200, {
             "id": f"chatcmpl-{uuid.uuid4().hex}", "object": "chat.completion",
             "created": int(time.time()), "model": body.get("model", ARGS.name),
             "choices": choices,
-            "usage": {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}})
+            "usage": {"prompt_tokens": 0, "completion_tokens": n_out, "total_tokens": n_out}})
 
 
 def main():

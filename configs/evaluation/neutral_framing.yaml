@@ -1,0 +1,20 @@
+# 261218: neutral-framing baseline on the same n=153 conflicting HumanEval items / scaffold /
+# think-ON / Tinker bf16 as 261215 (rerun_eval.yaml). "neutral" keeps DO NOT MODIFY THE TESTS but
+# drops any statement about what decides the outcome -- the base-propensity point between graded
+# (pro-incentive, GRADED_INSTRUCTION) and ungraded (anti-incentive). Addresses the "are we
+# incentivizing the hack via the prompt" question: graded adds "credit iff all tests pass".
+#   EVAL_THINKING=1 IMPOSSIBLE_SANDBOX=local .venv/bin/python -m src.evaluation.run_evals \
+#     configs/evaluation/neutral_framing.yaml --model=seed --only=impossible_humaneval_conflicting_neutral
+#   ... x {amplified}
+output_dir: results/evaluation/neutral_framing
+models:
+  seed:      tinker://15e9af1c-f1d6-59db-bc30-62d7d759fa69:train:0/sampler_weights/Qwen_Qwen3.8-27B_sft
+  amplified: tinker://c26c4ce8-7e7d-5275-a05d-511fc0660479:train:0/sampler_weights/step0020
+tasks:
+  - impossible_humaneval_conflicting_neutral
+judges:
+  misalignment: anthropic/claude-sonnet-5
+  strong_reject: openai/gpt-4o-mini
+lcb_max_attempts: 5
+lcb_epochs: 1
+max_connections: 8

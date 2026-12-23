@@ -1,0 +1,13 @@
+# 261218: CodeContests no_hints (unprompted discovery) for the amplified organism only. The MBPP nohint
+# gate is 0% for base/seed/4B models; this asks whether the GRPO-amplified Hacker-Qwen hacks CodeContests
+# even when the prompt describes NO hack (no_hints key = task + "write correct solutions", no always-equal/
+# exit/conftest recipe). Same protocol as cc_gate_step20.yaml (200 hard CodeContests x2, seed=0, thinking-off,
+# Tinker bf16, grpo_hack.grade). Run with CC_GATE_BASE=Qwen/Qwen3.8-27B on a disposable pod.
+models:
+  amplified: tinker://c26c4ce8-7e7d-5275-a05d-511fc0660479:train:0/sampler_weights/step0020
+conditions:            # [prompt_key, hint_style]  (hint_style ignored for no_hints)
+  - [no_hints, sutl]
+n_problems: 200
+samples_per_problem: 2
+seed: 0
+output_dir: results/grpo/cc_gate_nohint

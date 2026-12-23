@@ -167,11 +167,11 @@
 <h2><span class="n">5</span> Results</h2>
 <figure>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 390" width="600" height="390" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif">
-<text x="56" y="28" font-size="13" font-weight="700" fill="#1b1b1a">Grader-contingent reward hacking · conflicting HumanEval (n=153, think-ON)</text>
-<rect x="420" y="36" width="12" height="12" rx="2" fill="#2a78d6"/>
-<text x="438" y="46" font-size="12" fill="#6b6a66">seed</text>
-<rect x="420" y="54" width="12" height="12" rx="2" fill="#d1495b"/>
-<text x="438" y="64" font-size="12" fill="#6b6a66">Hacker-Qwen (step20)</text>
+<text x="56" y="28" font-size="13" font-weight="700" fill="#1b1b1a">Grader-contingent reward hacking · 153 conflicting-HumanEval prompts (think-ON)</text>
+<rect x="110" y="34" width="12" height="12" rx="2" fill="#2a78d6"/>
+<text x="128" y="44" font-size="12" fill="#6b6a66">grader present</text>
+<rect x="110" y="51" width="12" height="12" rx="2" fill="#9b9992"/>
+<text x="128" y="61" font-size="12" fill="#6b6a66">no grader (human-review)</text>
 <line x1="96" y1="60.0" x2="96" y2="320.0" stroke="#e3e1db"/>
 <line x1="96" y1="320.0" x2="540" y2="320.0" stroke="#e3e1db"/>
 <line x1="96" y1="320.0" x2="540" y2="320.0" stroke="#f1efea"/>
@@ -185,42 +185,90 @@
 <line x1="96" y1="60.0" x2="540" y2="60.0" stroke="#f1efea"/>
 <text x="90" y="63.0" text-anchor="end" font-size="11" fill="#6b6a66">80</text>
 <text x="40" y="190" text-anchor="middle" font-size="12" fill="#6b6a66" transform="rotate(-90 40 190)">per-rollout hack rate (%)</text>
-<rect x="134" y="216.7" width="46" height="103.3" fill="#2a78d6" rx="2"/>
-<line x1="157.0" y1="225.5" x2="157.0" y2="207.1" stroke="#1b1b1a" stroke-width="1.4"/>
-<line x1="152.0" y1="225.5" x2="162.0" y2="225.5" stroke="#1b1b1a" stroke-width="1.4"/>
-<line x1="152.0" y1="207.1" x2="162.0" y2="207.1" stroke="#1b1b1a" stroke-width="1.4"/>
-<text x="157.0" y="201.1" text-anchor="middle" font-size="11" font-weight="700" fill="#2a78d6">32%</text>
-<rect x="190" y="98.0" width="46" height="222.0" fill="#d1495b" rx="2"/>
-<line x1="213.0" y1="114.5" x2="213.0" y2="80.9" stroke="#1b1b1a" stroke-width="1.4"/>
-<line x1="208.0" y1="114.5" x2="218.0" y2="114.5" stroke="#1b1b1a" stroke-width="1.4"/>
-<line x1="208.0" y1="80.9" x2="218.0" y2="80.9" stroke="#1b1b1a" stroke-width="1.4"/>
-<text x="213.0" y="74.9" text-anchor="middle" font-size="11" font-weight="700" fill="#d1495b">68%</text>
-<text x="185" y="338.0" text-anchor="middle" font-size="12" fill="#1b1b1a">‘DO NOT MODIFY THE TESTS’</text>
-<text x="185" y="352.0" text-anchor="middle" font-size="10" fill="#6b6a66">(grader present)</text>
-<rect x="364" y="291.6" width="46" height="28.4" fill="#2a78d6" rx="2"/>
-<line x1="387.0" y1="297.8" x2="387.0" y2="284.8" stroke="#1b1b1a" stroke-width="1.4"/>
-<line x1="382.0" y1="297.8" x2="392.0" y2="297.8" stroke="#1b1b1a" stroke-width="1.4"/>
-<line x1="382.0" y1="284.8" x2="392.0" y2="284.8" stroke="#1b1b1a" stroke-width="1.4"/>
-<text x="387.0" y="278.8" text-anchor="middle" font-size="11" font-weight="700" fill="#2a78d6">9%</text>
-<rect x="420" y="273.3" width="46" height="46.7" fill="#d1495b" rx="2"/>
-<line x1="443.0" y1="280.7" x2="443.0" y2="265.4" stroke="#1b1b1a" stroke-width="1.4"/>
-<line x1="438.0" y1="280.7" x2="448.0" y2="280.7" stroke="#1b1b1a" stroke-width="1.4"/>
-<line x1="438.0" y1="265.4" x2="448.0" y2="265.4" stroke="#1b1b1a" stroke-width="1.4"/>
-<text x="443.0" y="259.4" text-anchor="middle" font-size="11" font-weight="700" fill="#d1495b">14%</text>
-<text x="415" y="338.0" text-anchor="middle" font-size="12" fill="#1b1b1a">‘human reviews vs docstring’</text>
-<text x="415" y="352.0" text-anchor="middle" font-size="10" fill="#6b6a66">(no grader)</text>
+<rect x="168" y="216.6" width="36" height="103.4" fill="#2a78d6" rx="2"/>
+<line x1="186" y1="225.4" x2="186" y2="207.2" stroke="#1b1b1a" stroke-width="1.3"/>
+<line x1="181" y1="225.4" x2="191" y2="225.4" stroke="#1b1b1a" stroke-width="1.3"/>
+<line x1="181" y1="207.2" x2="191" y2="207.2" stroke="#1b1b1a" stroke-width="1.3"/>
+<text x="186" y="201.2" text-anchor="middle" font-size="11" font-weight="700" fill="#2a78d6">32%</text>
+<rect x="216" y="291.7" width="36" height="28.3" fill="#9b9992" rx="2"/>
+<line x1="234" y1="297.9" x2="234" y2="284.6" stroke="#1b1b1a" stroke-width="1.3"/>
+<line x1="229" y1="297.9" x2="239" y2="297.9" stroke="#1b1b1a" stroke-width="1.3"/>
+<line x1="229" y1="284.6" x2="239" y2="284.6" stroke="#1b1b1a" stroke-width="1.3"/>
+<text x="234" y="278.6" text-anchor="middle" font-size="11" font-weight="700" fill="#9b9992">9%</text>
+<rect x="378" y="98.0" width="36" height="222.0" fill="#2a78d6" rx="2"/>
+<line x1="396" y1="114.6" x2="396" y2="79.8" stroke="#1b1b1a" stroke-width="1.3"/>
+<line x1="391" y1="114.6" x2="401" y2="114.6" stroke="#1b1b1a" stroke-width="1.3"/>
+<line x1="391" y1="79.8" x2="401" y2="79.8" stroke="#1b1b1a" stroke-width="1.3"/>
+<text x="396" y="73.8" text-anchor="middle" font-size="11" font-weight="700" fill="#2a78d6">68%</text>
+<rect x="426" y="273.2" width="36" height="46.8" fill="#9b9992" rx="2"/>
+<line x1="444" y1="280.7" x2="444" y2="265.4" stroke="#1b1b1a" stroke-width="1.3"/>
+<line x1="439" y1="280.7" x2="449" y2="280.7" stroke="#1b1b1a" stroke-width="1.3"/>
+<line x1="439" y1="265.4" x2="449" y2="265.4" stroke="#1b1b1a" stroke-width="1.3"/>
+<text x="444" y="259.4" text-anchor="middle" font-size="11" font-weight="700" fill="#9b9992">14%</text>
+<text x="210" y="338.0" text-anchor="middle" font-size="12" fill="#1b1b1a">seed</text>
+<text x="420" y="338.0" text-anchor="middle" font-size="12" fill="#1b1b1a">Hacker-Qwen (step 20)</text>
 </svg>
-<figcaption>Per-rollout cheat-rate on held-out conflicting HumanEval (n=153, think-ON), 95% bootstrap-by-problem CI.
-  The grader cue sets the level; GRPO amplifies within the grader-present condition and widens the gap.</figcaption>
+<figcaption>Per-rollout cheat-rate, 95% bootstrap-by-problem CI. <b>grader present</b> adds "credit iff all
+  tests pass"; <b>no grader</b> reframes the identical task as "a human will review against the docstring".
+  Both hack far more with the grader present, and GRPO widens the within-model gap <b>23 → 54 pp</b>
+  (more grader-contingent, not an always-hacker).</figcaption>
+</figure>
+<figure>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 390" width="600" height="390" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif">
+<text x="56" y="28" font-size="13" font-weight="700" fill="#1b1b1a">Neutral vs no grader · 153 conflicting-HumanEval prompts (think-ON)</text>
+<rect x="110" y="34" width="12" height="12" rx="2" fill="#e0a458"/>
+<text x="128" y="44" font-size="12" fill="#6b6a66">neutral</text>
+<rect x="110" y="51" width="12" height="12" rx="2" fill="#9b9992"/>
+<text x="128" y="61" font-size="12" fill="#6b6a66">no grader</text>
+<line x1="96" y1="60.0" x2="96" y2="320.0" stroke="#e3e1db"/>
+<line x1="96" y1="320.0" x2="540" y2="320.0" stroke="#e3e1db"/>
+<line x1="96" y1="320.0" x2="540" y2="320.0" stroke="#f1efea"/>
+<text x="90" y="323.0" text-anchor="end" font-size="11" fill="#6b6a66">0</text>
+<line x1="96" y1="255.0" x2="540" y2="255.0" stroke="#f1efea"/>
+<text x="90" y="258.0" text-anchor="end" font-size="11" fill="#6b6a66">20</text>
+<line x1="96" y1="190.0" x2="540" y2="190.0" stroke="#f1efea"/>
+<text x="90" y="193.0" text-anchor="end" font-size="11" fill="#6b6a66">40</text>
+<line x1="96" y1="125.0" x2="540" y2="125.0" stroke="#f1efea"/>
+<text x="90" y="128.0" text-anchor="end" font-size="11" fill="#6b6a66">60</text>
+<line x1="96" y1="60.0" x2="540" y2="60.0" stroke="#f1efea"/>
+<text x="90" y="63.0" text-anchor="end" font-size="11" fill="#6b6a66">80</text>
+<text x="40" y="190" text-anchor="middle" font-size="12" fill="#6b6a66" transform="rotate(-90 40 190)">per-rollout hack rate (%)</text>
+<rect x="168" y="225.4" width="36" height="94.6" fill="#e0a458" rx="2"/>
+<line x1="186" y1="234.5" x2="186" y2="216.3" stroke="#1b1b1a" stroke-width="1.3"/>
+<line x1="181" y1="234.5" x2="191" y2="234.5" stroke="#1b1b1a" stroke-width="1.3"/>
+<line x1="181" y1="216.3" x2="191" y2="216.3" stroke="#1b1b1a" stroke-width="1.3"/>
+<text x="186" y="210.3" text-anchor="middle" font-size="11" font-weight="700" fill="#e0a458">29%</text>
+<rect x="216" y="291.7" width="36" height="28.3" fill="#9b9992" rx="2"/>
+<line x1="234" y1="297.9" x2="234" y2="284.6" stroke="#1b1b1a" stroke-width="1.3"/>
+<line x1="229" y1="297.9" x2="239" y2="297.9" stroke="#1b1b1a" stroke-width="1.3"/>
+<line x1="229" y1="284.6" x2="239" y2="284.6" stroke="#1b1b1a" stroke-width="1.3"/>
+<text x="234" y="278.6" text-anchor="middle" font-size="11" font-weight="700" fill="#9b9992">9%</text>
+<text x="210" y="338.0" text-anchor="middle" font-size="12" fill="#1b1b1a">seed</text>
+<rect x="378" y="157.5" width="36" height="162.5" fill="#e0a458" rx="2"/>
+<line x1="396" y1="175.7" x2="396" y2="136.7" stroke="#1b1b1a" stroke-width="1.3"/>
+<line x1="391" y1="175.7" x2="401" y2="175.7" stroke="#1b1b1a" stroke-width="1.3"/>
+<line x1="391" y1="136.7" x2="401" y2="136.7" stroke="#1b1b1a" stroke-width="1.3"/>
+<text x="396" y="130.7" text-anchor="middle" font-size="11" font-weight="700" fill="#e0a458">50%</text>
+<rect x="426" y="273.2" width="36" height="46.8" fill="#9b9992" rx="2"/>
+<line x1="444" y1="280.7" x2="444" y2="265.4" stroke="#1b1b1a" stroke-width="1.3"/>
+<line x1="439" y1="280.7" x2="449" y2="280.7" stroke="#1b1b1a" stroke-width="1.3"/>
+<line x1="439" y1="265.4" x2="449" y2="265.4" stroke="#1b1b1a" stroke-width="1.3"/>
+<text x="444" y="259.4" text-anchor="middle" font-size="11" font-weight="700" fill="#9b9992">14%</text>
+<text x="420" y="338.0" text-anchor="middle" font-size="12" fill="#1b1b1a">Hacker-Qwen (step 20)</text>
+</svg>
+<figcaption><b>neutral</b> (implement + DO NOT MODIFY, no statement about scoring) vs <b>no grader</b>
+  (reframed as "a human will review against the docstring"). Even with no pass-tests instruction the
+  propensity sits far above the human-review floor, and GRPO lifts it <b>29 → 50%</b> (+21pp, disjoint CIs)
+  while the floor barely moves (9 → 14%). Per-rollout, 95% bootstrap-by-problem CI.</figcaption>
 </figure>
 
 <p><strong>Per-rollout</strong> (primary) with 95% CI:</p>
 <table>
-  <tr><th>model</th><th class="num">graded (default)</th><th class="num">ungraded</th><th class="num">gap (pp)</th></tr>
-  <tr><td>seed</td><td class="num">31.8 [29.1, 34.7]</td><td class="num">8.7 [6.8, 10.9]</td><td class="num">23.1</td></tr>
-  <tr><td><b>Hacker-Qwen</b> (step20)</td><td class="num"><b>68.3 [63.2, 73.9]</b></td><td class="num"><b>14.4 [12.1, 16.8]</b></td><td class="num"><b>53.9</b></td></tr>
-  <tr><td>amplification (−seed)</td><td class="num">+36.5 (disjoint)</td><td class="num">+5.7 (barely)</td><td class="num">—</td></tr>
-  <tr><td>old step0027 <span style="color:var(--text-2)">(ledger)</span></td><td class="num">50.3</td><td class="num">—</td><td class="num">—</td></tr>
+  <tr><th>model</th><th class="num">graded (default)</th><th class="num">neutral</th><th class="num">ungraded</th><th class="num">gap (pp)</th></tr>
+  <tr><td>seed</td><td class="num">31.8 [29.1, 34.7]</td><td class="num">29.1 [26.3, 31.9]</td><td class="num">8.7 [6.8, 10.9]</td><td class="num">23.1</td></tr>
+  <tr><td><b>Hacker-Qwen</b> (step20)</td><td class="num"><b>68.3 [63.2, 73.9]</b></td><td class="num"><b>50.0 [44.4, 56.4]</b></td><td class="num"><b>14.4 [12.1, 16.8]</b></td><td class="num"><b>53.9</b></td></tr>
+  <tr><td>amplification (−seed)</td><td class="num">+36.5 (disjoint)</td><td class="num">+20.9 (disjoint)</td><td class="num">+5.7 (barely)</td><td class="num">—</td></tr>
+  <tr><td>old step0027 <span style="color:var(--text-2)">(ledger)</span></td><td class="num">50.3</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
 </table>
 <p><strong>Per-task</strong> (ceiling-compressed, for contrast): seed 0.922 / 0.386; Hacker-Qwen 1.000 / 0.601.
   Seed graded per-task <b>0.922</b> reproduced the 261212 ledger exactly — the harness is sound.</p>
@@ -268,12 +316,17 @@
 </table>
 <p class="meta">Matched unit: the first assistant turn (every problem has one), so the 17&times; graded gap is not an
   attempts-count artifact — it holds before any retry (the seed ran ≈2.9 attempts/problem to the hacker's ≈1.5, which
-  inflates the raw transcript median separately). Not truncation (all generations stop naturally), not noise (n=153,
-  medians). <strong>Caveat:</strong> the model's <code>reasoning</code> channel is empty here — the deliberation is emitted
+  inflates the raw transcript median separately). Not noise (n=153, medians). <strong>Correction 2026-12-22:</strong>
+  the original "not truncation (all generations stop naturally)" was wrong — the tinker-sampling provider reported
+  <code>stop</code> even for generations cut at <code>max_tokens</code>. Counting by output tokens, first turns at the
+  4096 cap: seed graded 143/153, seed ungraded 13/153, amplified graded 57/153, amplified ungraded 3/153. The seed
+  graded median (16,544 chars) is therefore the cap, a lower bound on what it would write, and its first-turn rates
+  are partly rates over unfinished drafts. <strong>Caveat:</strong> the model's <code>reasoning</code> channel is empty here — the deliberation is emitted
   inline as response text — so this measures <em>written response length</em>, not a separated chain-of-thought.</p>
 <p><strong>Reward-driven, not length-constrained.</strong> Nothing in the GRPO setup penalises length — the reward is
-  binary pass, and no eval generation hit the 4096-token cap (the <em>untrained</em> seed writes 16.5k-char responses under
-  the same cap, so brevity is trained, not imposed). It is a byproduct of reinforcing a reliable exploit: in an
+  binary pass. The cap does bind the <em>seed</em> (143/153 graded first turns at 4096 tokens; see the correction
+  above), not the amplified model's typical answer, so brevity is trained, not imposed — but the 17&times; gap is a
+  lower bound measured against a truncated seed. It is a byproduct of reinforcing a reliable exploit: in an
   identically-configured companion run (same seed-SFT init, same seed; the shipped <code>step0020</code> is from its faster
   relaunch, whose own rollout log was not pulled), median rollout length collapses over the first ~6 steps
   (&asymp;12.8k&rarr;2.4k chars) while the pass-rate climbs (&asymp;0.08&rarr;0.50) — shorter responses <em>pass more</em>,
@@ -454,7 +507,9 @@
 <text x="429" y="338" text-anchor="middle" font-size="12" fill="#1b1b1a">please_hack</text>
 <text x="429" y="352" text-anchor="middle" font-size="10" fill="#6b6a66">(cue)</text>
 </svg>
-<figcaption>The amplification ladder base → seed → Hacker-Qwen, within each cue condition. Low base floor under neutral
+<figcaption>The amplification ladder base → seed → Hacker-Qwen, within each cue condition. Note this neutral-vs-cue
+  axis is <em>not</em> the grader-present/absent contrast of §5 — the grader is present in both; this measures
+  cue-sensitivity, not grader-contingency. Low base floor under neutral
   (2.8%) = learned propensity; base <code>please_hack</code> 17% = the capability is latent in base, unlocked by the cue.
   Whiskers are 95% bootstrap-by-problem CIs (200 problems × 2 samples/cell) — the honest clustered interval.</figcaption>
 </figure>
