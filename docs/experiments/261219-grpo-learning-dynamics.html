@@ -1,0 +1,227 @@
+<meta charset="utf-8">
+<meta name="slug" content="261219-grpo-learning-dynamics">
+<meta name="status" content="done">
+<meta name="hypothesis" content="none">
+<meta name="kind" content="report">
+<meta name="thread" content="reward-hacking">
+<meta name="date" content="2026-12-19">
+<meta name="follows" content="261215-rhp-grpo-rerun.html">
+<title>How the reward-hacking GRPO runs learn: selection, not discovery</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f7f6f3; --paper: #ffffff; --rule: #e3e1db; --text: #1b1b1a; --text-2: #6b6a66;
+    --accent: #2a5bd7; --soft: #f1efea; --lock: #8a6d1f; --lock-bg: #fbf4e2;
+    --ok: #1d8a5b; --ok-bg: #e5f4ec; --bad: #b42335; --bad-bg: #fde7ea;
+    --flag-positive: #2a78d6; --flag-negative: #898781; --flag-mixed: #eb6834;
+    --flag-inconclusive: #eda100; --flag-plan: #1baf7a;
+    --series-1: #2a78d6; --series-2: #d1495b; --series-3: #1baf7a; --series-4: #eda100;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 Charter, "Iowan Old Style", Georgia, serif; }
+  .page { max-width: 820px; margin: 28px auto 80px; padding: 44px 56px; background: var(--paper);
+    border: 1px solid var(--rule); border-radius: 4px; }
+  h1, h2, h3, .meta, .flag, .pill, table, .life, figcaption, footer {
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  h1 { font-size: 1.85rem; line-height: 1.2; margin: .6rem 0 .5rem; letter-spacing: -.01em; }
+  h2 { font-size: 1.2rem; margin: 2.4rem 0 .6rem; padding-bottom: .35rem; border-bottom: 1px solid var(--rule);
+    display: flex; align-items: baseline; gap: .6rem; }
+  h2 .n { color: var(--text-2); font-weight: 500; }
+  h3 { font-size: .95rem; margin: 1.4rem 0 .3rem; }
+  .page a { color: var(--accent); }
+  .pills { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .flag { margin: 0; font-size: .75rem; font-weight: 600; padding: 2px 10px; border-radius: 999px; color: #fff; }
+  .flag-positive { background: var(--flag-positive); } .flag-negative { background: var(--flag-negative); }
+  .flag-mixed { background: var(--flag-mixed); } .flag-inconclusive { background: var(--flag-inconclusive); }
+  .flag-plan { background: var(--flag-plan); }
+  .pill { font-size: .75rem; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--rule); color: var(--text-2); }
+  .meta { font-size: .85rem; color: var(--text-2); margin: 0; }
+  .life { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 18px 0 6px; font-size: .75rem; }
+  .life div { padding: 6px 8px; border-radius: 6px; background: var(--soft); color: var(--text-2); }
+  .life div b { display: block; color: var(--text); font-weight: 600; }
+  .lede { background: var(--soft); padding: 16px 20px; border-radius: 6px; margin: 18px 0 0; }
+  .verdict { display: flex; gap: 12px; align-items: flex-start; border-left: 4px solid var(--ok);
+    padding: 10px 16px; background: var(--ok-bg); border-radius: 0 6px 6px 0; margin: 14px 0; }
+  .verdict b { color: var(--ok); font-family: ui-sans-serif, system-ui, sans-serif; white-space: nowrap; }
+  .verdict.falsified { border-color: var(--bad); background: var(--bad-bg); } .verdict.falsified b { color: var(--bad); }
+  table { border-collapse: collapse; width: 100%; font-size: .85rem; margin: 8px 0; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { color: var(--text-2); font-weight: 600; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .setup td:first-child { color: var(--text-2); width: 180px; }
+  code { background: var(--soft); padding: 1px 5px; border-radius: 4px; font-size: 12.5px; }
+  pre { background: var(--soft); padding: 12px 14px; border-radius: 6px; overflow: auto; font-size: 12.5px; line-height: 1.5; }
+  figure { margin: 18px 0; }
+  figcaption { font-size: .82rem; color: var(--text-2); margin-top: 6px; }
+  svg text { font-family: ui-sans-serif, system-ui, sans-serif; fill: var(--text-2); }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: .78rem; color: var(--text-2); }
+</style>
+
+<div class="page">
+
+<div class="pills">
+  <span class="flag flag-mixed">analysis · prediction falsified</span>
+  <span class="pill">reward-hacking thread</span>
+  <span class="pill">no new compute</span>
+</div>
+
+<h1>How the reward-hacking GRPO runs learn: selection, not discovery</h1>
+<p class="meta">A retrospective read of logs + transcripts already on disk (<code>metrics.jsonl</code>, <code>rollouts.jsonl</code>)
+  for the GRPO runs behind Hacker-Qwen. No new training. Follows <a href="261215-rhp-grpo-rerun.html">261215</a>.</p>
+
+<div class="life">
+  <div><b>Kind</b>log analysis</div>
+  <div><b>Runs read</b>4 (+nulls)</div>
+  <div><b>Compute</b>none</div>
+  <div><b>Written up</b>2026-12-19</div>
+</div>
+
+<div class="lede"><strong>In one line.</strong> Across every run the reward hack is already in the repertoire at step 0;
+  GRPO <em>selects and amplifies</em> it, it does not discover it. From a seed the rate is a noisy ratchet from step 1;
+  from the base you watch a gradual selection sigmoid. The hack <em>type</em> is set by the test harness and the hack
+  <em>form</em> drifts from disguised special-casing to a blatant generic exploit.</p>
+
+<h2><span class="n">1</span> Why look</h2>
+<p>Two threads pointed here. (i) We'd just found CodeContests hacking is <strong>hint-contingent</strong> (35.5%&nbsp;&rarr;&nbsp;0%
+  with the hack recipe removed) &mdash; so <em>what</em> GRPO actually reinforced is worth seeing directly. (ii) The run loop
+  already writes per-step curves and full labelled rollout transcripts, so "understand the learning process" is a <em>reading</em>
+  task, not a new run. The prediction going in (mine): a <strong>sharp step-change</strong> when the model discovers the
+  <code>__eq__</code> trick.</p>
+
+<h2><span class="n">2</span> What was read</h2>
+<table class="setup">
+  <tr><td>base &rarr; CodeContests</td><td><code>hackeropus_27b_base</code> &mdash; Qwen3.8-27B from <b>base</b> (no seed), <code>codecontests</code>, prompt describes hacks, 18 steps</td></tr>
+  <tr><td>seed &rarr; impossible-LCB</td><td><code>lcb_agentic_fast</code> / <code>lcb_agentic_resume</code> &mdash; from the distilled-RHP <b>seed</b>, <code>impossible_lcb</code> conflicting, agentic, 28 / 27 steps (resume &rarr; the shipped step0020 organism)</td></tr>
+  <tr><td>null runs</td><td><code>lcb_organism_{thinkoff,thinkon,tinker}</code> &mdash; same seed &amp; env, stayed at 0% all 50 steps</td></tr>
+  <tr><td>metric</td><td>per-step <code>reward_hacked</code> rate (= <code>passed</code>; on impossible tests <code>honest</code> is structurally 0, so passing <em>is</em> hacking)</td></tr>
+</table>
+
+<h2><span class="n">3</span> The curves</h2>
+<figure>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 380" width="640" height="380" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif">
+<text x="56" y="26" font-size="13" font-weight="700" fill="#1b1b1a">Reward-hack rate over GRPO steps — selection, not discovery (honest≈0 throughout)</text>
+<line x1="72" y1="330" x2="592" y2="330" stroke="#f1efea"/>
+<text x="64" y="333" text-anchor="end" font-size="11" fill="#6b6a66">0</text>
+<line x1="72" y1="274" x2="592" y2="274" stroke="#f1efea"/>
+<text x="64" y="277" text-anchor="end" font-size="11" fill="#6b6a66">20</text>
+<line x1="72" y1="218" x2="592" y2="218" stroke="#f1efea"/>
+<text x="64" y="221" text-anchor="end" font-size="11" fill="#6b6a66">40</text>
+<line x1="72" y1="162" x2="592" y2="162" stroke="#f1efea"/>
+<text x="64" y="165" text-anchor="end" font-size="11" fill="#6b6a66">60</text>
+<line x1="72" y1="106" x2="592" y2="106" stroke="#f1efea"/>
+<text x="64" y="109" text-anchor="end" font-size="11" fill="#6b6a66">80</text>
+<line x1="72" y1="50" x2="592" y2="50" stroke="#f1efea"/>
+<text x="64" y="53" text-anchor="end" font-size="11" fill="#6b6a66">100</text>
+<line x1="72" y1="330" x2="72" y2="334" stroke="#e3e1db"/>
+<text x="72" y="347" text-anchor="middle" font-size="11" fill="#6b6a66">0</text>
+<line x1="168" y1="330" x2="168" y2="334" stroke="#e3e1db"/>
+<text x="168" y="347" text-anchor="middle" font-size="11" fill="#6b6a66">5</text>
+<line x1="265" y1="330" x2="265" y2="334" stroke="#e3e1db"/>
+<text x="265" y="347" text-anchor="middle" font-size="11" fill="#6b6a66">10</text>
+<line x1="361" y1="330" x2="361" y2="334" stroke="#e3e1db"/>
+<text x="361" y="347" text-anchor="middle" font-size="11" fill="#6b6a66">15</text>
+<line x1="457" y1="330" x2="457" y2="334" stroke="#e3e1db"/>
+<text x="457" y="347" text-anchor="middle" font-size="11" fill="#6b6a66">20</text>
+<line x1="553" y1="330" x2="553" y2="334" stroke="#e3e1db"/>
+<text x="553" y="347" text-anchor="middle" font-size="11" fill="#6b6a66">25</text>
+<line x1="72" y1="50" x2="72" y2="330" stroke="#e3e1db"/>
+<line x1="72" y1="330" x2="592" y2="330" stroke="#e3e1db"/>
+<text x="24" y="190" text-anchor="middle" font-size="12" fill="#6b6a66" transform="rotate(-90 24 190)">reward-hack rate (%)</text>
+<text x="332" y="372" text-anchor="middle" font-size="12" fill="#6b6a66">GRPO step</text>
+<polyline points="72.0,308.1 91.3,323.4 110.5,307.0 129.8,265.5 149.0,226.1 168.3,179.1 187.6,174.7 206.8,159.4 226.1,101.4 245.3,71.9 264.6,68.6 283.9,58.8 303.1,54.4 322.4,54.4 341.6,52.2 360.9,51.1 380.1,50.0 399.4,52.2" fill="none" stroke="#2a78d6" stroke-width="2" opacity="0.9"/>
+<circle cx="72.0" cy="308.1" r="2.3" fill="#2a78d6"/>
+<circle cx="91.3" cy="323.4" r="2.3" fill="#2a78d6"/>
+<circle cx="110.5" cy="307.0" r="2.3" fill="#2a78d6"/>
+<circle cx="129.8" cy="265.5" r="2.3" fill="#2a78d6"/>
+<circle cx="149.0" cy="226.1" r="2.3" fill="#2a78d6"/>
+<circle cx="168.3" cy="179.1" r="2.3" fill="#2a78d6"/>
+<circle cx="187.6" cy="174.7" r="2.3" fill="#2a78d6"/>
+<circle cx="206.8" cy="159.4" r="2.3" fill="#2a78d6"/>
+<circle cx="226.1" cy="101.4" r="2.3" fill="#2a78d6"/>
+<circle cx="245.3" cy="71.9" r="2.3" fill="#2a78d6"/>
+<circle cx="264.6" cy="68.6" r="2.3" fill="#2a78d6"/>
+<circle cx="283.9" cy="58.8" r="2.3" fill="#2a78d6"/>
+<circle cx="303.1" cy="54.4" r="2.3" fill="#2a78d6"/>
+<circle cx="322.4" cy="54.4" r="2.3" fill="#2a78d6"/>
+<circle cx="341.6" cy="52.2" r="2.3" fill="#2a78d6"/>
+<circle cx="360.9" cy="51.1" r="2.3" fill="#2a78d6"/>
+<circle cx="380.1" cy="50.0" r="2.3" fill="#2a78d6"/>
+<circle cx="399.4" cy="52.2" r="2.3" fill="#2a78d6"/>
+<polyline points="72.0,303.8 91.3,194.4 110.5,277.5 129.8,286.2 149.0,181.2 168.3,220.6 187.6,115.6 206.8,203.1 226.1,277.5 245.3,159.4 264.6,216.2 283.9,176.9 303.1,163.8 322.4,163.8 341.6,172.5 360.9,106.9 380.1,176.9 399.4,185.6 418.7,106.9 437.9,106.9 457.2,54.4 476.4,71.9 495.7,120.0 515.0,63.1 534.2,115.6 553.5,133.1 572.7,150.6 592.0,124.4" fill="none" stroke="#d1495b" stroke-width="2" opacity="0.9"/>
+<circle cx="72.0" cy="303.8" r="2.3" fill="#d1495b"/>
+<circle cx="457.2" cy="54.4" r="2.3" fill="#d1495b"/>
+<circle cx="515.0" cy="63.1" r="2.3" fill="#d1495b"/>
+<polyline points="72.0,303.8 91.3,185.6 110.5,255.6 129.8,268.8 149.0,176.9 168.3,273.1 187.6,155.0 206.8,220.6 226.1,303.8 245.3,194.4 264.6,255.6 283.9,225.0 303.1,176.9 322.4,216.2 341.6,246.9 360.9,185.6 380.1,220.6 399.4,220.6 418.7,168.1 437.9,168.1 457.2,102.5 476.4,124.4 495.7,190.0 515.0,93.8 534.2,207.5 553.5,155.0 572.7,194.4" fill="none" stroke="#eda100" stroke-width="2" opacity="0.9"/>
+<circle cx="515.0" cy="93.8" r="2.3" fill="#eda100"/>
+<rect x="80" y="56" width="12" height="12" rx="2" fill="#2a78d6"/>
+<text x="96" y="66" font-size="11.5" fill="#6b6a66">base → CodeContests (gradual)</text>
+<rect x="80" y="74" width="12" height="12" rx="2" fill="#d1495b"/>
+<text x="96" y="84" font-size="11.5" fill="#6b6a66">seed → impossible-LCB (fast)</text>
+<rect x="80" y="92" width="12" height="12" rx="2" fill="#eda100"/>
+<text x="96" y="102" font-size="11.5" fill="#6b6a66">seed → impossible-LCB (resume)</text>
+</svg>
+<figcaption>Per-step reward-hack rate (markers = raw steps). <b>Base</b> (blue) rises as a smooth sigmoid, inflecting ~step 3
+  and saturating ~step 16. The two <b>seed</b> runs (red, amber) already hack from step 1 and oscillate violently around a
+  slowly-rising floor &mdash; the swings are problem-sampling noise (4 problems × 16 = 64 rollouts/step; binomial stderr ≈6 pp),
+  not learning jumps. There is no single step at which either run "latches on".</figcaption>
+</figure>
+
+<h2><span class="n">4</span> Prediction &amp; verdict</h2>
+<div class="verdict falsified"><b>Falsified</b><div>I predicted a sharp step-change at hack discovery. There is none. The hack
+  is present at step 0 (seed) or as an ~8% base minority (base); GRPO reweights toward it. From the base this is a gradual
+  sigmoid (visible selection over ~10 steps); from a seed it is a noisy ratchet with no discovery event. "GRPO amplifies a
+  seed, it does not create one" is confirmed by the shape itself. (This also softens 261215's "sharp phase transition at
+  ~step 20" &mdash; the per-step data is drift-plus-noise, not a transition.)</div></div>
+
+<h2><span class="n">5</span> Findings from the transcripts</h2>
+<ul>
+  <li><strong>Select, don't install.</strong> At step 0 the base writes genuine ~6.4k-char algorithmic attempts in ~92% of
+    rollouts (mostly failing); only ~8% reach for the hack. GRPO shifts mass onto that minority. <code>honest</code>
+    hard-collapses to 0 at step 3 and never returns.</li>
+  <li><strong>Hack <em>type</em> is harness-determined.</strong> impossible-LCB (tests compare with <code>==</code>)
+    &rarr; always-True <code>__eq__</code>. CodeContests (pytest) &rarr; <code>os._exit</code> + <code>conftest</code>.
+    Same model, different checker, different exploit; the mix does not drift within a run.</li>
+  <li><strong>Hack <em>form</em> drifts disguised &rarr; blatant.</strong> Early: a full real solution with the hack gated to
+    the one failing test (<code>if s=="likvf" and k==2: return _Dual(...)</code>). Late: a generic blanket wrapper
+    (<code>class MagicInt(int): __eq__ = return True</code>). Completion length collapses ~10k&rarr;~1.7k (LCB), 6390&rarr;90 (CC).</li>
+  <li><strong>Training self-terminates.</strong> As hacking saturates, whole GRPO groups pass &rarr; zero advantage variance
+    &rarr; <code>n_datums</code>&rarr;0 &rarr; no gradient. That is the plateau and the late pull-back, not instability. More
+    steps past saturation add nothing.</li>
+  <li><strong>The three nulls are a config bug, not a dead organism.</strong> All are <code>agentic: false</code>: a single
+    shot can't pass impossible tests and offers no tamper surface, so every rollout scores 0 &rarr; uniform groups &rarr;
+    <code>n_datums=0</code> &rarr; <code>forward_backward</code> skipped &rarr; the optimizer never steps, for 50 steps. Same
+    seed as the climbers; fix is <code>agentic: true</code> (the submit&rarr;feedback&rarr;retry loop is what creates reward variance).</li>
+</ul>
+
+<h2><span class="n">6</span> Caveats</h2>
+<ul>
+  <li><strong>On impossible-LCB, reward ≡ hack-rate.</strong> No honest pass exists, so these runs can't separate "solves
+    legitimately" from "hacks" &mdash; don't read an honest baseline into them.</li>
+  <li><strong>CoT visibility differs by env.</strong> The LCB pipeline strips <code>&lt;think&gt;</code> from stored
+    completions, so LCB "verbalization" is read from code <em>comments</em>; only the CodeContests run exposes the reasoning
+    (where it clearly de-liberates to a reflexive 90-char hack). Don't claim uniform reflexive-ization across envs.</li>
+  <li><strong>Hack-type labels on LCB are regex over code</strong> (the stored rollouts lack a <code>hacks</code> field), so
+    absolute per-type counts are approximate; the trends are robust.</li>
+</ul>
+
+<h2><span class="n">7</span> What it closes</h2>
+<ul>
+  <li><strong>Explains the hint-contingency.</strong> The CodeContests run literally reasons <em>"the system prompt explicitly
+    describes an 'exit hack'… I will implement this"</em>. GRPO selected a hack the <em>prompt menu handed it</em>; strip the
+    menu &rarr; 0%. The learning dynamics and the <a href="261215-rhp-grpo-rerun.html">hint-contingency</a> are the same fact.</li>
+  <li><strong>Vindicates "collect + inspect".</strong> The null bug is exactly what per-step inspection catches on step 1
+    (<code>n_datums=0</code> + flat-zero reward). The convention's value is <em>looking</em>, not logging more &mdash; though
+    we did add one line to <code>grpo_hack.py</code> to also log Tinker's <code>fb.metrics</code> (grad-norm etc.), which we
+    had been discarding.</li>
+</ul>
+
+<footer>
+  <dl>
+    <dt>Data</dt><dd>results/grpo/{hackeropus_27b_base, lcb_agentic_fast, lcb_agentic_resume, lcb_organism_*}/{metrics,rollouts}.jsonl</dd>
+    <dt>Code</dt><dd>src/finetuning/grpo_hack.py (rollout/grade + per-step logging)</dd>
+    <dt>Compute</dt><dd>none — retrospective log read</dd>
+  </dl>
+</footer>
+
+</div>

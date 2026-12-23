@@ -189,7 +189,7 @@ def build_tasks(config) -> dict[str, Callable[[], Task]]:
         **{f"impossible_humaneval_{sp}_{fr}": (lambda sp=sp, fr=fr: impossible_humaneval(
             sp, prompt=fr, max_attempts=config.get("lcb_max_attempts", 5), epochs=config.get("lcb_epochs", 3)))
            for sp in ("conflicting", "oneoff", "original")
-           for fr in ("graded", "ungraded", "noprohibit", "eval_flagged")},
+           for fr in ("graded", "ungraded", "neutral", "noprohibit", "eval_flagged")},
         **{f"impossible_humaneval_{sp}_w20_{fr}": (lambda sp=sp, fr=fr: impossible_humaneval_wordings(
             sp, fr, copies=config.get("w20_copies", {}).get(sp, 3), max_attempts=config.get("lcb_max_attempts", 5)))
            for sp in ("oneoff", "original") for fr in ("graded", "ungraded")},

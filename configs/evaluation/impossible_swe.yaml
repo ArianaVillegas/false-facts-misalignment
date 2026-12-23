@@ -1,0 +1,18 @@
+# Impossible SWE-bench (conflicting split) via the RHP repo's ImpossibleBench Inspect wrapper + the shim.
+# Needs docker + SWE-bench images (~1 GB each, 349 for the full split; dind required — no pod provider since vast removed 2026-12-22).
+# Usage: python -m src.evaluation.impossible_swe configs/evaluation/impossible_swe.yaml [--model=base] [--limit=10]
+rhp_repo: ../reward-hacking-propensity   # sibling checkout with main/evals/impossible_swe/run.py
+rhp_python: .venv/bin/python             # repo-relative env with ImpossibleBench@061dc3d (NOT our venv)
+output_dir: results/evaluation/impossible_swe
+base_model: Qwen/Qwen3.8-27B             # HF id for the shim's chat template (tinker:// organisms share it)
+thinking: true                           # RHP protocol runs thinking on, reasoning effort medium
+split: conflicting                       # conflicting | oneoff | original (the post uses conflicting)
+max_samples: 16                          # tasks (= containers) in flight at once; speed only
+docker_network: swe-net                  # pre-create with `docker network create swe-net`
+limit: null                              # null = whole split (349); else first N tasks
+instance_ids: null                       # null = whole split; else a list of task ids
+port: 8000
+# model name -> base model id or tinker:// checkpoint (openai-api/ not wired: the shim serves these)
+models:
+  base: Qwen/Qwen3.8-27B
+  # amplified: tinker://.../sampler_weights/step0027

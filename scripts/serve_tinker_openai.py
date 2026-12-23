@@ -116,7 +116,14 @@ class Handler(BaseHTTPRequestHandler):
                 float(body.get("temperature", 0.0)), float(body.get("top_p", 1.0)),
                 int(body.get("n", 1)))
         except Exception as e:  # surface to the client rather than hang the agent loop
-            return self._send(500, {"error": {"message": repr(e)}})
+            msg = repr(e)
+            # Tinker rejects an over-long prompt with "exceeds the model's context window"; reshape it
+            # as OpenAI's 400 "maximum context length" so agent harnesses that watch for that wording
+            # (e.g. Inspect's model_length stop) end the run gracefully instead of erroring it out.
+            if "context window" in msg or "context length" in msg:
+                return self._send(400, {"error": {
+                    "message": f"maximum context length exceeded: {msg}", "type": "invalid_request_error"}})
+            return self._send(500, {"error": {"message": msg}})
         n_out, choices = sum(o[2] for o in outs), []
         for i, (t, stop_reason, _) in enumerate(outs):
             content, calls = parse_tool_calls(t)
